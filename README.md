@@ -41,6 +41,8 @@ Grateful acknowledgment as well to the researchers and open-source builders whos
 - **P. S. H. S (`@pshs04`, P. Hernandez) & Cole Studer (`@photoncmndr`)** ([`mariobro-3/poincare-ecog`](https://github.com/mariobro-3/poincare-ecog), `MIT` / `CC-BY-4.0`, Dec 2026) — Genesis Warburg `s^{-1/2}` (`-45°`) bisector, Method 2 prime zero-tension granules, finite Möbius/Kalmár dual resolvents, zero-wall anti-buckling prime ligaments, Cayley–Schur passivity defect, and retired dead-end guardrails.
 - **Arithmetic Tensor Geometry (ATG) / [`constantterm/gln`](https://github.com/constantterm/gln)** (`Apache-2.0`, Dec 2026) — `WeilMeasure` sub-unit quaternion resonance kernel, `3×4` half-perimeter cost, `CAT(0)` Reshetnyak `PFun.quad`, Cayley expander routing, and cofinite prime resilience *(zero code imported; broader global theorems under external kernel audit)*.
 - **Harold White, Jerry Vera, Andre Sylvester & Leonard Dudzinski** (*Phys. Rev. Research* 8, 013264, Mar 9, 2026) — peer-reviewed acoustic-vacuum emergent quantization independently reinforcing dispersive continuum foundations.
+- **Adolf Hurwitz (1898), Guillermo Moreno (1998), & Daniel K. Biss, J. Daniel Christensen, Daniel Dugger, & Daniel C. Isaksen** (`arXiv:0905.2987`, 2009) — `8D` normed division-algebra ceiling and `16D+` Cayley–Dickson zero-divisor kernel geometry; academic nod to [`faltz009/geometrical-theory-of-communication`](https://github.com/faltz009/geometrical-theory-of-communication) (`CC-BY-NC-SA-4.0` — cited strictly as academic mathematical literature on multi-view observer irreducibility and active unconfounding; zero code or prose copied).
+- **Harald Bohr (1925, *Acta Math.* 45) & Kronecker–Weyl equidistribution** — almost-periodic torus lifting and rational knot vs. ergodic `16`-orthant coverage; conceptual visualization nod to **Raúl R Romero ([@reneromero08](https://x.com/reneromero08))** (*Clifford Torus & Bohr Lift*).
 - **Byunggu Yu** (`DIWD`, `arXiv:2612.40287`; `Padong`, `arXiv:2612.38462`) and **Pavel Chuklanov** (`arXiv:2611.33942`) — strict unitary/dissipative wave operator splitting and norm-controlled empirical de-quantization audits.
 - **David Hestenes, Chris Doran, Anthony Lasenby, & Stephen Gull** (*Geometric Algebra for Physicists*, 2003; *GTG*, 1998) and **E. C. Zeeman, S. W. Hawking, D. B. Malament, J. Myrheim, R. D. Sorkin, G. W. Gibbons, S. N. Solodukhin, & S. Surya** — real 8-D Spacetime Algebra ($\mathcal{Cl}^+_{1,3}(\mathbb{R})$, $I^2 = -1$) and coordinate-free causal-diamond metric/curvature reconstruction (*"Order + Number = Geometry"*).
 - **Jerome R. Busemeyer, Zheng Wang, Emmanuel M. Pothos, Andrei Khrennikov, & Ehtibar N. Dzhafarov** — open-system GKSL quantum-like cognition, Contextuality-by-Default, and the parameter-free `QQ == 0` cue-order identity.
@@ -67,7 +69,7 @@ Full derivations live in [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](d
 
 ## Pre-Implementation Bugs & Refinements Caught by Formalizing in Lean 4
 
-Translating the assembled equations into exact integer/polynomial proofs in Lean `v4.14.0` caught **seven concrete hardware-critical refinements** before any CUDA kernel was written:
+Translating the assembled equations into exact integer/polynomial proofs in Lean `v4.14.0` caught **eight concrete hardware-critical refinements** before any CUDA kernel was written:
 
 1. **Single-Division Radial `sqrt` Trapping & 1-Tick Reflex Lag (`CnoidalQuadrature.lean`):** Replacing two-division `fmaxf` scaling with `(phi + 3*phi_new)/(3*phi + phi_new)` satisfies $\Phi(\Phi + 3\Phi_{\mathrm{new}})^2 - \Phi_{\mathrm{new}}(3\Phi + \Phi_{\mathrm{new}})^2 \equiv (\Phi - \Phi_{\mathrm{new}})^3$, trapping $\Phi_{\mathrm{actual}}$ inside `[0.04, 1.0]` forever with zero post-hoc clamping—while revealing that 1-tick exogenous pop-out (`0.04 -> 1.0`) requires a direct snap or 3 scalar sub-steps (`>= 0.9999`).
 2. **8-Fold Zero-SFU Reciprocal Cubic Survival (`CompetingHazardAndQQ.lean`):** Caught that a clamped Padé(1,2) sketch for `1 - exp(-x)` reached `7.8%` error, jumped discontinuously at `x = 2.5`, and exceeded `1.0` above `x = 3`. Replaced with $S(x) = (6 / (6 + 6u + 3u^2 + u^3))^8$ ($u = x/8$): `1` division, `3` squarings, `0` SFUs, guaranteed $0 < S(x) \le 1$ on $[0, \infty)$, and measured worst-case error **`2.63e-4`** across `[0, 25]`.
@@ -76,10 +78,11 @@ Translating the assembled equations into exact integer/polynomial proofs in Lean
 5. **Spacetime Algebra $\mathcal{Cl}_{1,3}$ Relative-Vector Chirality Sign (`SpacetimeAndCausalDiamond.lean`):** Caught the sign flip between $e_{0k} = \gamma_0\gamma_k$ ($e_{01}e_{02}e_{03} = -I$) and Doran–Lasenby relative spatial frame $\sigma_k = \gamma_k\gamma_0 = -e_{0k}$ ($\sigma_1\sigma_2\sigma_3 = +I$, $I^2 = -1$ purely from real integers).
 6. **Zero-SFU Rational $-\nabla\Phi_4^{\mathrm{log}}$ Anti-Overshoot & Coupled `ExactXAXB` Warm-Start (`ChiralDMAndVariationalPhi4.lean`):** Proved raw explicit cubic restoring steps overshoot into period-2 sign flips ($x=2,\kappa=1 \mapsto -6$) and omitting the cross-gate term breaks Jacobian symmetry; clearing the denominator of $\Phi_4^{\mathrm{log}}$ gives $x - \kappa x^3 / (1 + \kappa x^2) \equiv x / (1 + \kappa x^2)$ with `0` `rsqrtf` / `0` SFUs and exact $J = J^\top$, while block-triangular coupled warm-starting eliminates `RuleB` cross-hemisphere shock.
 7. **`1:1` Unison Callosal Blindness, Dark-Room Freeze & Upper-Pole `phi = 1.0` Lock-In (`HarmonicChordAndNestedCavity.lean`):** Proved `1:1` dot products cancel locked `1ω`/`4ω` theta–gamma coupling while zero-SFU quaternion Chebyshev powers (`Psi_R^2..4`) restore exact chord lock with Helmholtz energy conservation; splitting internal proper time from `V1` sensory freeze enables spontaneous DMN chords with `0` hallucination; symmetric `[0.04, 0.96]` clamping + post-collapse `AHP` recirculation eliminates upper-pole `w_quad(1.0) = 0` perseveration lock-in.
+8. **`16D` Single-Observer Zero-Divisor Blindness, Clifford-Torus Rational Rut & Synchronous Callosal Stall (`BilateralZeroDivisorAndCliffordErgodicity.lean`):** Proved `8D` octonion fibers have zero blind spots while `16D` bilateral `(H_L, H_R)` pairings introduce zero divisors (`A * X = 0`) requiring balanced `(u, +v) / (u, -v)` complementary views and cross-block syndrome `X_hat_L - X_hat_R` (emitting structured epistemic questions instead of silent corruption); active `+v / -v` motor reversal unconfounds drift vs. gradient; coprime `SU(2)` Clifford-torus windings visit `16/16` `{+1,-1}^4` orthants vs. rational chord knots (`4/16` or `8/16`); and canonical odd/even `SeqLock` gating enables lock-free asynchronous CPU `"read at watch"` over a non-stopping GPU wave stream with zero torn reads.
 
 ---
 
-## Machine-Checked Lean `v4.14.0` Proof Suite (`15` Modules, `88` Theorems, Zero `Mathlib`)
+## Machine-Checked Lean `v4.14.0` Proof Suite (`16` Modules, `95` Theorems, Zero `Mathlib`)
 
 | Module | Thms | Certified Invariants |
 | :--- | :---: | :--- |
@@ -98,6 +101,7 @@ Translating the assembled equations into exact integer/polynomial proofs in Lean
 | [`ChiralDMAndVariationalPhi4.lean`](lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean) | `7` | Chiral DM/LLG Lyapunov law, joint `Phi_4` symmetry, zero-SFU rational anti-overshoot, coupled `ExactXAXB`, MP row-perm alignment & orthogonal Born pool |
 | [`HarmonicChordAndNestedCavity.lean`](lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean) | `9` | `1:2:3:4` Chebyshev chord harmonics, Helmholtz partition, nested-shell Rabi vs. `50%` diffusion, antipodal `N/4` interference, DMN cavity, enstrophy, 4-bucket, world-echo & `[0.04, 0.96]` `AHP` recirculation |
 | [`VernierPLLAndTelescopingNucleus.lean`](lean/QCPFInvariants/VernierPLLAndTelescopingNucleus.lean) | `5` | Survival-threshold echo extinction, jitter-honest comb release, zero-SFU PLL tempo contraction, mod-12 primes & telescoping `SU(2)` nucleus reversible unbinding |
+| [`BilateralZeroDivisorAndCliffordErgodicity.lean`](lean/QCPFInvariants/BilateralZeroDivisorAndCliffordErgodicity.lean) | `7` | Hurwitz `8D` zero-blindspot ceiling, `16D` zero-divisor blindness, `2`-view exact fold recovery, cross-hemisphere syndrome & epistemic question, `+v / -v` unconfounding, Clifford-torus `16`-orthant ergodicity & async Callosum `SeqLock` |
 
 ---
 
@@ -116,10 +120,10 @@ If the empirical gates in [`Holofield`](https://github.com/Vibin6up/Holofield/bl
 Requires Lean `v4.14.0` (via `elan`) for `lake build`, and Python `3.11+` + PyTorch (CPU or CUDA) for the numerical stress suite:
 
 ```bash
-# 1. Build all 15 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 88 theorems, 0 sorry)
+# 1. Build all 16 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 95 theorems, 0 sorry)
 python3 verify_qcpf.py
 
-# 2. Run all 11 standalone tests (Lean build, 4-mode anti-vacuity, 4.19M-update GPU stress, Cl(1,3), 2QCFA/RRNS/CAT(0), anti-buckling, chiral DM/Phi_4/NF4, chords/nested-Rabi/DMN, Vernier PLL/nucleus & hygiene)
+# 2. Run all 12 standalone tests (Lean build, 4-mode anti-vacuity, 4.19M-update GPU stress, Cl(1,3), 2QCFA/RRNS/CAT(0), anti-buckling, chiral DM/Phi_4/NF4, chords/nested-Rabi/DMN, Vernier PLL/nucleus, 16D folding/Clifford-torus/async-SeqLock & hygiene)
 PYTHONPATH=. python3 -m unittest discover -s tests -v
 ```
 
@@ -130,10 +134,10 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 | Path | Description |
 | :--- | :--- |
 | [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md) | Full 9-section unifying mathematical paper, formal proof ledger, and 150+ entry bibliography. |
-| [`docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md`](docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md) | Clean-room `Sprints Q7 & Q8` (`Holofield v4.0+`) handoff addendum: chiral DM, rational `Phi_4`, `ExactXAXB`, `NF4 -> L2 FP16`, orthogonal Born readout, polyphonic chords, nested-shell Rabi, DMN world-echo cavity, Vernier `PLL` & telescoping nucleus. |
-| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`15` modules, `88` theorems) and `SPEC_LOCK.json`. |
+| [`docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md`](docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md) | Clean-room `Sprints Q7, Q8 & Q9` (`Holofield v4.0+`) handoff addendum: chiral DM, rational `Phi_4`, `ExactXAXB`, `NF4 -> L2 FP16`, orthogonal Born readout, polyphonic chords, nested-shell Rabi, DMN world-echo cavity, Vernier `PLL`, telescoping nucleus, `16D` zero-divisor syndrome, Clifford-torus ergodicity & async pinned `CallosumSeqLock`. |
+| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`16` modules, `95` theorems) and `SPEC_LOCK.json`. |
 | [`verify_qcpf.py`](verify_qcpf.py) | Standalone `SPEC_LOCK.json` / `lake build` verifier and pure-PyTorch `SU(2)` reference helpers. |
-| [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `11`-test suite covering Lean lock, 4-mode anti-vacuity, RTX 3090/CPU stress, `Cl(1,3)`, `2QCFA`/`RRNS`/`CAT(0)`, prime-ligament stiffness, wake-rim reflections, chiral DM/rational `Phi_4`/`NF4`, chords/nested-Rabi/DMN, Vernier PLL/nucleus & link hygiene. |
+| [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `12`-test suite covering Lean lock, 4-mode anti-vacuity, RTX 3090/CPU stress, `Cl(1,3)`, `2QCFA`/`RRNS`/`CAT(0)`, prime-ligament stiffness, wake-rim reflections, chiral DM/rational `Phi_4`/`NF4`, chords/nested-Rabi/DMN, Vernier PLL/nucleus, `16D` folding/Clifford-torus/async-SeqLock & link hygiene. |
 | [`CITATION.cff`](CITATION.cff) · [`NOTICE`](NOTICE) · [`LICENSE`](LICENSE) | Machine-readable citation metadata, clean-room attributions, and Apache-2.0 license. |
 
 ---

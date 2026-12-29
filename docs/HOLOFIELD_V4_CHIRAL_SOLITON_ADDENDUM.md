@@ -133,3 +133,38 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 | Open toroidal throat & `AHP` non-lock-in | `w_quad >= 0.0384` across `[0.04, 0.96]`; `0` frozen upper-pole slots; post-burst `AHP` returns `0.96 -> |phi - 0.5| < 0.01` without undershoot | Asymmetric `[0.04, 1.0]` clamp freezes `phi == 1.0` permanently (`d_phi == 0`) |
 | Vernier `PLL` `+18%` tempo lock, survival extinction & jitter honesty | `|tempo_est - 1.18| < 1e-3`; sub-threshold decoy `== 0.0`; extreme jitter releases all `8/8` combs (`0` false CRT periods) | Fixed-rate drift `> 0.15`; leaky trace keeps decoy `> 0.10` |
 | `16`-level telescoping nucleus unbinding | Recovered Episode `0` error `< 1e-6` | Unchained flat overwrites lose origin provenance |
+
+---
+
+## 5. `Sprint Q9` (`Holofield v4.2`) — Asynchronous CPU/GPU Callosum Wave Daemon, `16D` Bilateral Zero-Divisor Syndrome & Clifford-Torus Ergodic-to-Knot Dynamics (`Gate Q-11`)
+
+### Task Q9.1 — Sync `Module 16` (`BilateralZeroDivisorAndCliffordErgodicity.lean`) into `Holofield`
+- **Target files:** `lean/HolofieldInvariants/BilateralZeroDivisorAndCliffordErgodicity.lean`, `lean/HolofieldInvariants/lakefile.lean`, `lean/HolofieldInvariants/SPEC_LOCK.json`, `lean/HolofieldInvariants/README.md`, `tests/test_holofield_lean_v4_invariants.py`.
+- **Change:** Sync `QCPF` Module 16 (`7` theorems, zero `Mathlib`, zero `sorry`) into `HolofieldInvariants` under namespace `Holofield.*` or `QCPF.*` matching repo convention (`16` modules / `95` theorems total) and re-sign `SPEC_LOCK.json`.
+
+### Task Q9.2 — `16D` Bilateral `(u, +v) / (u, -v)` Complementary Fold-Back, Hallucination Syndrome & Structured Epistemic Questions
+- **Target files:** `holofield/hemispheres.py`, `holofield/evidence_ledger.py`.
+- **Change:** Treat each `8D` hemisphere fiber (`H_L`, `H_R`) as operating at the exact Hurwitz zero-blindspot ceiling (`8D`) and their combined `16D` bilateral state as a Cayley–Dickson sedenion pair equipped with orthogonal balanced sign views `(a_L, +a_R)` and `(a_L, -a_R)`. Compute the ground-truth-free cross-hemisphere syndrome $\Sigma_{\mathrm{bilat}} = \|\hat{X}_L - \hat{X}_R\|_2$ on every callosal exchange. When $\Sigma_{\mathrm{bilat}} > \theta_{\mathrm{syn}}$ (or sub-unit abstention $1 - P_L - P_R$ dominates), hold the discrepancy open as a first-class **`EpistemicQuestion(why_syndrome, what_anchor, where_slot)`** in `EvidenceLedger` rather than forcing a noisy action commit.
+
+### Task Q9.3 — Clifford-Torus `{+1, -1}^4` (`16`-Orthant) Ergodic Coverage Tracker & `AHP` Rational-Knot Detuning
+- **Target files:** `holofield/holosphere.py`, `holofield/wave_bus.py`.
+- **Change:** Track live `{+1, -1}^4` sign-orthant occupancy (`0..16` basins) on the `1/2`-balanced `SU(2)` Clifford torus (`|z_1| = |z_2| = 1 / sqrt(2)`). Enforce **quasi-periodic Bohr-lift exploration** (`>= 14/16` orthants over `128` ticks via coprime `RNSPhaseClock` ratios) during `CREATIVE` mode, allow temporary collapse onto low-order rational torus knots (`<= 6/16` orthants) during `LOGIC` `1:2:3:4` chord locks, and trigger automatic post-burst `AHP` ratio detuning back to `>= 14/16` orthants so no insight freezes into perseveration.
+
+### Task Q9.4 — Active Motor Heading-Reversal (`+v -> -v`) Unconfounding Micro-Probe
+- **Target files:** `holofield/developmental_agent.py`, `holofield/locomotion3d.py`.
+- **Change:** When `EpistemicQuestion` flags ambiguous sensory drift vs. spatial gradient (`dc/dt = d_t c + v * grad c`), issue a low-cost symmetric `+v / -v` head-saccade or step-back micro-probe to separate true environmental drift `(d_+ + d_-) / 2` from ego-motion spatial gradient `(d_+ - d_-) / (2v)` before promoting memory to `VERIFIED`.
+
+### Task Q9.5 — Persistent Asynchronous GPU Wave Daemon & Zero-Copy Pinned `CallosumSeqLock`
+- **Target files:** `holofield/async_callosum.py` *(new clean-room module)*, `holofield/sanctuary_transport.py`, `holofield/observatory.py`.
+- **Change:** Run the GPU `SM_86` spinor-soliton wave/DMN loop continuously on a dedicated non-blocking `torch.cuda.Stream` (`> 10 kHz` background micro-stepping when idle), publishing compact snapshots (`SU(2)` chord summary, $\Sigma_{\mathrm{bilat}}$, `16`-orthant coverage, `Glial` tension, checksum) into a page-locked (`pin_memory=True`) host-mapped buffer guarded by a canonical odd/even **`CallosumSeqLock`**. The CPU symbolic executive (`SchemaCompiler`, `MoRAM`, `RRNS` CRT, `EvidenceLedger`, world I/O) calls lock-free **`read_watch()`** with zero `torch.cuda.synchronize()` stop-the-world stalls, dropping any odd or straddling snapshot (`0` torn reads).
+
+### Preregistered Falsification Gate `Q-11`
+
+| Metric | Target (`PASS`) | Falsification Control |
+| :--- | :--- | :--- |
+| `16` Lean modules / `95` theorems (`SPEC_LOCK.json`) | `lake build` exit `0`, `0` `sorry`/`admit`/`axiom`, SHA-256 verified | Tampered digest or false algebra rejected |
+| `16D` zero-divisor recovery & dirty syndrome | Clean `||X_hat_L - X_hat_R|| < 1e-6` (`2`-view error `< 1e-6`); `100%` unshared corruption caught (`> 0.5`) | Single-observer view blinds `A * X == 0` subspace |
+| `EpistemicQuestion` discipline | High-$\Sigma_{\mathrm{bilat}}$ contradiction emits structured `(why, what, where)` question (`0` forced hallucination commit) | Forced argmax commits unverified state |
+| Clifford-torus ergodic-to-knot switching | `CREATIVE` visits `>= 14/16` orthants; `LOGIC` knot `<= 6/16`; `AHP` detune recovers `>= 14/16` within `64` ticks | Fixed rational lock stalls `<= 4/16` orthants |
+| Active `+v / -v` unconfounding | Drift & gradient error `< 1e-4` | Passive `+v`-only confounds `d_t c` and `v * grad c` |
+| Async GPU wave daemon + `CallosumSeqLock` | `0` torn reads across `>= 10,000` polls; `0` host `cuda.synchronize()` stalls on `read_watch()`; non-blocking GPU wave keeps advancing during CPU sleep | Unlocked shared buffer tears quaternion norms |

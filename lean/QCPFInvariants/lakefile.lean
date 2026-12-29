@@ -21,5 +21,6 @@ lean_lib QCPFInvariants where
     `GenesisPrimeTensionAndCayleyPassivity,
     `ChiralDMAndVariationalPhi4,
     `HarmonicChordAndNestedCavity,
-    `VernierPLLAndTelescopingNucleus
+    `VernierPLLAndTelescopingNucleus,
+    `BilateralZeroDivisorAndCliffordErgodicity
   ]

@@ -68,6 +68,17 @@ Key Foundational References & Conceptual Acknowledgments:
     resilience (zero code imported; broader global claims under external audit).
   - White, H., Vera, J., Sylvester, A., & Dudzinski, L. (2026, Phys. Rev.
     Research 8, 013264): peer-reviewed dynamic-vacuum emergent quantization.
+  - Hurwitz, A. (1898); Moreno, G. (1998); Biss, D. K., Christensen, J. D.,
+    Dugger, D., & Isaksen, D. C. (2009, arXiv:0905.2987): normed division
+    algebra 8D ceiling and Cayley-Dickson zero-divisor kernel geometry;
+    faltz009/geometrical-theory-of-communication (2026, CC-BY-NC-SA-4.0 —
+    cited strictly as academic mathematical literature on multi-view observer
+    irreducibility and active unconfounding; zero source code or prose copied).
+  - Bohr, H. (1925, Acta Math. 45) & Kronecker-Weyl torus equidistribution;
+    conceptual visualization nod to Raul R Romero (@reneromero08) for the
+    Clifford Torus & Bohr Lift 16-orthant geometric intuition.
+  - Standard Linux kernel seqlock.h (odd/even generation counter) and CUDA
+    asynchronous pinned zero-copy stream patterns.
 
 Full bibliography (150+ verified citations) is maintained in
 docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md Section 9.

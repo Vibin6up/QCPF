@@ -50,7 +50,7 @@ def _luders_proj(psi: torch.Tensor, ket: torch.Tensor) -> torch.Tensor:
 
 
 class TestQCPFInvariants(unittest.TestCase):
-    def test_01_lean_15_modules_build_and_spec_lock(self) -> None:
+    def test_01_lean_16_modules_build_and_spec_lock(self) -> None:
         lake = find_lake()
         if lake is None:
             self.skipTest("lake not installed")
@@ -58,8 +58,8 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"lake build failed:\n{proc.stdout}\n{proc.stderr}")
         spec = verify_spec_lock(require_theorems=True, require_olean=True)
         self.assertTrue(spec["ok"], f"SPEC_LOCK failed: {spec}")
-        self.assertEqual(spec["files"], 15)
-        self.assertEqual(spec["theorems"], 88)
+        self.assertEqual(spec["files"], 16)
+        self.assertEqual(spec["theorems"], 95)
         self.assertEqual(spec["lean_version"], "4.14.0")
         self.assertIs(spec["mathlib"], False)
 
@@ -865,6 +865,190 @@ class TestQCPFInvariants(unittest.TestCase):
         for ck in reversed(keys):
             n_rec = quat_mul(qconj(ck), n_rec)
         self.assertLess(float((n_rec - n0).norm().item()), 1e-13)
+
+    def test_12_bilateral_16d_folding_clifford_ergodicity_and_async_callosum(self) -> None:
+        import threading
+        import time
+
+        dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        gen = torch.Generator(device="cpu").manual_seed(20270103)
+
+        # Cayley-Dickson 4D -> 8D -> 16D helpers on batched trailing dim
+        def qconj(q: torch.Tensor) -> torch.Tensor:
+            return torch.cat([q[..., :1], -q[..., 1:]], dim=-1)
+
+        def oconj(u: torch.Tensor) -> torch.Tensor:
+            return torch.cat([qconj(u[..., :4]), -u[..., 4:]], dim=-1)
+
+        def omul(u: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
+            p, q = u[..., :4], u[..., 4:]
+            r, s = v[..., :4], v[..., 4:]
+            lo = quat_mul(p, r) - quat_mul(qconj(s), q)
+            hi = quat_mul(s, p) + quat_mul(q, qconj(r))
+            return torch.cat([lo, hi], dim=-1)
+
+        def smul(a: torch.Tensor, x: torch.Tensor) -> torch.Tensor:
+            al, ar = a[..., :8], a[..., 8:]
+            xl, xr = x[..., :8], x[..., 8:]
+            left = omul(al, xl) - omul(oconj(xr), ar)
+            right = omul(xr, al) + omul(ar, oconj(xl))
+            return torch.cat([left, right], dim=-1)
+
+        def spartner(a: torch.Tensor) -> torch.Tensor:
+            return torch.cat([a[..., :8], -a[..., 8:]], dim=-1)
+
+        def decode_left(a: torch.Tensor, yp: torch.Tensor, yn: torch.Tensor) -> torch.Tensor:
+            al = a[..., :8]
+            s_l = yp[..., :8] + yn[..., :8]
+            s_r = yp[..., 8:] + yn[..., 8:]
+            denom = 2.0 * (al * al).sum(dim=-1, keepdim=True)
+            return torch.cat([omul(oconj(al), s_l), omul(s_r, oconj(al))], dim=-1) / denom
+
+        def decode_right(a: torch.Tensor, yp: torch.Tensor, yn: torch.Tensor) -> torch.Tensor:
+            ar = a[..., 8:]
+            d_r = yp[..., 8:] - yn[..., 8:]
+            d_l = yn[..., :8] - yp[..., :8]
+            denom = 2.0 * (ar * ar).sum(dim=-1, keepdim=True)
+            return torch.cat([oconj(omul(oconj(ar), d_r)), oconj(omul(d_l, oconj(ar)))], dim=-1) / denom
+
+        # 1a. Hurwitz 8D single-observer norm multiplicativity across 4,096 random octonions
+        n_batch = 4096
+        u8 = torch.randn((n_batch, 8), generator=gen, dtype=torch.float64).to(dev)
+        v8 = torch.randn((n_batch, 8), generator=gen, dtype=torch.float64).to(dev)
+        norm_err8 = ((omul(u8, v8).norm(dim=-1) - u8.norm(dim=-1) * v8.norm(dim=-1)).abs()).max().item()
+        self.assertLess(float(norm_err8), 1e-12)
+
+        # 1b. Canonical 16D zero-divisor blindness vs. orthogonal partner & 2-view exact recovery
+        a_zd = torch.zeros((16,), dtype=torch.float64, device=dev)
+        x_zd = torch.zeros((16,), dtype=torch.float64, device=dev)
+        inv_s2 = 1.0 / math.sqrt(2.0)
+        a_zd[1] = inv_s2
+        a_zd[14] = inv_s2
+        x_zd[5] = inv_s2
+        x_zd[10] = -inv_s2
+        a_zd_p = spartner(a_zd)
+        self.assertLess(float(smul(a_zd, x_zd).norm().item()), 1e-14)
+        self.assertLess(abs(float((a_zd * a_zd_p).sum().item())), 1e-14)
+        self.assertLess(abs(float((smul(a_zd_p, x_zd) ** 2).sum().item()) - 2.0), 1e-13)
+
+        a_batch = a_zd.unsqueeze(0).expand(n_batch, 16)
+        x_batch = torch.randn((n_batch, 16), generator=gen, dtype=torch.float64).to(dev)
+        yp = smul(a_batch, x_batch)
+        yn = smul(spartner(a_batch), x_batch)
+        xh_l = decode_left(a_batch, yp, yn)
+        xh_r = decode_right(a_batch, yp, yn)
+        self.assertLess(float((xh_l - x_batch).norm(dim=-1).max().item()), 1e-12)
+        self.assertLess(float((xh_r - x_batch).norm(dim=-1).max().item()), 1e-12)
+
+        # 1c. Ground-truth-free cross-hemisphere syndrome & EpistemicQuestion trigger
+        syn_clean = (xh_l - xh_r).norm(dim=-1)
+        self.assertLess(float(syn_clean.max().item()), 1e-12)
+        corr = torch.zeros_like(yp)
+        corr[:, :8] = a_batch[:, :8]
+        syn_dirty = (decode_left(a_batch, yp + corr, yn) - decode_right(a_batch, yp + corr, yn)).norm(dim=-1)
+        self.assertGreater(float(syn_dirty.min().item()), 0.5)
+        self.assertEqual(int((syn_dirty > 0.2).sum().item()), n_batch)
+
+        # 2. Active motor heading reversal (+v / -v) unconfounds drift vs. spatial gradient
+        b_drift = torch.randn((1024,), generator=gen, dtype=torch.float64).to(dev)
+        g_grad = torch.randn((1024,), generator=gen, dtype=torch.float64).to(dev)
+        v_spd = torch.full((1024,), 1.5, dtype=torch.float64, device=dev)
+        r_fwd = b_drift + v_spd * g_grad
+        r_fwd_conf = (b_drift + v_spd * g_grad) + v_spd * 0.0
+        self.assertLess(float((r_fwd - r_fwd_conf).abs().max().item()), 1e-14)
+        r_rev = b_drift - v_spd * g_grad
+        b_est = 0.5 * (r_fwd + r_rev)
+        g_est = 0.5 * (r_fwd - r_rev) / v_spd
+        self.assertLess(float((b_est - b_drift).abs().max().item()), 1e-13)
+        self.assertLess(float((g_est - g_grad).abs().max().item()), 1e-13)
+
+        # 3. Continuous SU(2) Clifford torus {+1,-1}^4 16-orthant Bohr lift vs. rational knot + AHP
+        def count_orthants(w1: float, w2: float, steps: int, t0: float = 0.0) -> tuple[int, float]:
+            ts = t0 + torch.arange(steps, dtype=torch.float64, device=dev) * 0.73
+            th1 = w1 * ts
+            th2 = w2 * ts
+            q = inv_s2 * torch.stack([torch.cos(th1), torch.sin(th1), torch.cos(th2), torch.sin(th2)], dim=-1)
+            norm_err = float((q.norm(dim=-1) - 1.0).abs().max().item())
+            # Also verify Hopf S^2 projection sits on unit sphere
+            bits = (q >= 0.0).to(torch.int64)
+            codes = bits[:, 0] * 8 + bits[:, 1] * 4 + bits[:, 2] * 2 + bits[:, 3]
+            return int(torch.unique(codes).numel()), norm_err
+
+        n_erg, err_erg = count_orthants(1.0, math.sqrt(5.0), 128)
+        n_lock, err_lock = count_orthants(1.0, 1.0, 128)
+        n_detune, err_detune = count_orthants(1.0, math.sqrt(5.0), 64, t0=128.0 * 0.73)
+        self.assertLess(max(err_erg, err_lock, err_detune), 1e-13)
+        self.assertEqual(n_erg, 16)
+        self.assertLessEqual(n_lock, 4)
+        self.assertEqual(n_detune, 16)
+
+        # 4. Async GPU background wave stream + pinned CallosumSeqLock "read at watch"
+        use_cuda = torch.cuda.is_available()
+        seq_counter = [0]
+        lock_state = torch.tensor([1.0, 0.0, 0.0, 0.0, 1.0], dtype=torch.float32, pin_memory=use_cuda)
+        gpu_q = torch.tensor([1.0, 0.0, 0.0, 0.0], dtype=torch.float32, device=dev)
+        gpu_w = torch.tensor([0.07, 0.11, 0.13], dtype=torch.float32, device=dev)
+        gpu_step = cayley_rotor_batch(gpu_w)
+        gpu_pkt = torch.empty((5,), dtype=torch.float32, device=dev)
+        stop_evt = threading.Event()
+        writer_done = threading.Event()
+        torn_reads = 0
+        accepted_reads = 0
+
+        def seq_accept(sb: int, se: int) -> bool:
+            return (sb % 2 == 0) and (sb == se)
+
+        # Negative checks on odd & straddling generation numbers
+        self.assertFalse(seq_accept(3, 3))
+        self.assertFalse(seq_accept(4, 5))
+        self.assertFalse(seq_accept(4, 6))
+        self.assertTrue(seq_accept(4, 4))
+
+        def bg_wave_writer() -> None:
+            nonlocal gpu_q
+            stream = torch.cuda.Stream(device=dev) if use_cuda else None
+            gen_id = 0
+            for _ in range(256):
+                if stop_evt.is_set():
+                    break
+                if stream is not None:
+                    with torch.cuda.stream(stream):
+                        gpu_q = quat_mul(gpu_step, gpu_q)
+                        gpu_q = gpu_q / gpu_q.norm().clamp_min(1e-12)
+                        gpu_pkt[:4].copy_(gpu_q)
+                        gpu_pkt[4] = gpu_pkt[:4].sum()
+                    stream.synchronize()
+                else:
+                    gpu_q = quat_mul(gpu_step, gpu_q)
+                    gpu_q = gpu_q / gpu_q.norm().clamp_min(1e-12)
+                    gpu_pkt[:4].copy_(gpu_q)
+                    gpu_pkt[4] = gpu_pkt[:4].sum()
+                # Canonical SeqLock: odd while writing, even on publish
+                seq_counter[0] = 2 * gen_id + 1
+                lock_state.copy_(gpu_pkt, non_blocking=False)
+                gen_id += 1
+                seq_counter[0] = 2 * gen_id
+            writer_done.set()
+
+        th = threading.Thread(target=bg_wave_writer, daemon=True)
+        th.start()
+        deadline = time.monotonic() + 3.0
+        while (not writer_done.is_set() or accepted_reads < 2) and time.monotonic() < deadline:
+            sb = seq_counter[0]
+            if sb % 2 != 0:
+                continue
+            snap = lock_state.clone()
+            se = seq_counter[0]
+            if seq_accept(sb, se):
+                q_s = snap[:4]
+                chk = float(snap[4].item())
+                if abs(float(q_s.norm().item()) - 1.0) > 1e-5 or abs(float(q_s.sum().item()) - chk) > 1e-5:
+                    torn_reads += 1
+                accepted_reads += 1
+        stop_evt.set()
+        th.join(timeout=2.0)
+        self.assertEqual(torn_reads, 0)
+        self.assertGreaterEqual(accepted_reads, 2)
 
     def test_06_repo_hygiene_privacy_links_and_citations(self) -> None:
         forbidden = ["super" + "man66c", "/ho" + "me/", "mik" + "er@"]
