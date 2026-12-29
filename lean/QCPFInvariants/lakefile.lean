@@ -23,5 +23,6 @@ lean_lib QCPFInvariants where
     `HarmonicChordAndNestedCavity,
     `VernierPLLAndTelescopingNucleus,
     `BilateralZeroDivisorAndCliffordErgodicity,
-    `VortexDipoleSwizzleAndDualPrimeGraph
+    `VortexDipoleSwizzleAndDualPrimeGraph,
+    `SpinorLoopedLoxoRelAndLLB
   ]

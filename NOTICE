@@ -21,6 +21,20 @@ Key Foundational References & Conceptual Acknowledgments:
     the SpinorFlow reference architecture, and evaccorp/HexODE (Dec 29, 2026,
     LicenseRef-MITNC-1.0 — cited strictly as clean-room mathematical and
     spectroscopic literature; zero source code, PTX, or weights copied).
+  - Gemini Neon & Korobochka (@cirnosad) (Dec 2026, working paper): "From
+    Non-Local Open Spinor Dynamics to the Looped Transformer" — cited strictly
+    as clean-room mathematical literature for the non-local continuum looped
+    transformer reduction, epsilon-Loxo-Rel loxodromic relative phase,
+    Poincare-regularized LLB gyro-anchor, Chiral-Pair 2:1 GQA, pure bilinear
+    local fields, and MP-2S(p=1/2) optimizer (zero prose or code copied).
+  - Garanin, D. A. (1997, Phys. Rev. B 55, 3050, LLB); Ungar, A. A. (2008,
+    Analytic Hyperbolic Geometry and Albert Einstein's Special Theory of
+    Relativity, Mobius gyrogroup); Lowdin, P.-O. (1950, J. Chem. Phys. 18,
+    365, symmetric orthogonalization); LaSalle, J. P. (1960, invariance
+    principle); Vainberg, M. M. (1964, variational gradient operators);
+    Geiping, J., et al. (2025, Huginn recurrent-depth latent reasoning);
+    Higham, N. J. (2008, Functions of Matrices); Jordan, K., et al. (2024,
+    Muon optimizer); Liu, J., et al. (2025, Moonlight Muon scaling).
   - Landau, L. D., & Lifshitz, E. M. (1935); Gilbert, T. L. (2004);
     Dzyaloshinskii, I. (1958); Moriya, T. (1960); Bogdanov, A. N., &
     Yablonskii, D. A. (1989); Marchenko, V. A., & Pastur, L. A. (1967);

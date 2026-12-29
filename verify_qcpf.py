@@ -52,7 +52,7 @@ def verify_spec_lock(
         txt = fp.read_text(encoding="utf-8")
         no_block = re.sub(r"/-.*?-/", "", txt, flags=re.DOTALL)
         code_only = re.sub(r"--.*", "", no_block)
-        for banned in ("sorry", "admit", "axiom"):
+        for banned in ("sorry", "admit", "axiom", "unsafe", "extern", "implemented_by"):
             if re.search(rf"\b{banned}\b", code_only):
                 return {"ok": False, "reason": f"banned token '{banned}' in {fname}"}
         if require_theorems:
@@ -64,6 +64,8 @@ def verify_spec_lock(
             olean = target_dir / ".lake" / "build" / "lib" / fname.replace(".lean", ".olean")
             if not olean.exists():
                 return {"ok": False, "reason": f"missing compiled artifact {olean.name}"}
+    if set(files_map.keys()) != set(theorems_map.keys()):
+        return {"ok": False, "reason": "files/theorems key mismatch in SPEC_LOCK.json"}
     return {
         "ok": True,
         "files": len(files_map),

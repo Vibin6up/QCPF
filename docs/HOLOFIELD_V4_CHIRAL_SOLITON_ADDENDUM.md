@@ -14,12 +14,12 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 
-# `Holofield v4.0+` Clean-Room Addendum (`Sprints Q7 & Q8`): Chiral DM Exchange, Zero-SFU Rational $\Phi_4^{\mathrm{log}}$, `ExactXAXB`, `NF4` L2-Hot Packing, Orthogonal Born Readout & Spontaneous Harmonic Cognition
+# `Holofield v4.0+` Clean-Room Addendum (`Sprints Q7–Q11`, `Holofield v4.0–v4.4`): Chiral DM Exchange, Zero-SFU Rational $\Phi_4^{\mathrm{log}}$, `ExactXAXB`, `NF4` L2-Hot Packing, Orthogonal Born Readout, Spontaneous Harmonic Cognition & Non-Local Looped Spinor Dynamics
 
 **Author:** Michael Rainwater  
 **License:** Apache License, Version 2.0 (100% clean-room; zero code, PTX, or weights copied from `LicenseRef-MITNC-1.0` sources)  
-**Upstream Formal Proofs:** [`ChiralDMAndVariationalPhi4.lean`](../lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean) (`7` thms), [`HarmonicChordAndNestedCavity.lean`](../lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean) (`9` thms) & [`VernierPLLAndTelescopingNucleus.lean`](../lean/QCPFInvariants/VernierPLLAndTelescopingNucleus.lean) (`5` thms) — **`15` modules / `88` theorems total** in [`SPEC_LOCK.json`](../lean/QCPFInvariants/SPEC_LOCK.json)  
-**Mathematical Basis:** §2.5, §6.5 & §8 of [`QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md)
+**Upstream Formal Proofs:** [`ChiralDMAndVariationalPhi4.lean`](../lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean) (`7` thms), [`HarmonicChordAndNestedCavity.lean`](../lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean) (`9` thms), [`VernierPLLAndTelescopingNucleus.lean`](../lean/QCPFInvariants/VernierPLLAndTelescopingNucleus.lean) (`5` thms), [`BilateralZeroDivisorAndCliffordErgodicity.lean`](../lean/QCPFInvariants/BilateralZeroDivisorAndCliffordErgodicity.lean) (`9` thms), [`VortexDipoleSwizzleAndDualPrimeGraph.lean`](../lean/QCPFInvariants/VortexDipoleSwizzleAndDualPrimeGraph.lean) (`6` thms) & [`SpinorLoopedLoxoRelAndLLB.lean`](../lean/QCPFInvariants/SpinorLoopedLoxoRelAndLLB.lean) (`7` thms) — **`18` modules / `110` theorems total** in [`SPEC_LOCK.json`](../lean/QCPFInvariants/SPEC_LOCK.json)  
+**Mathematical Basis:** §2.5, §6.5–§6.7 & §8 of [`QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md)
 
 ---
 
@@ -50,7 +50,7 @@ All five upgrades remain behind opt-in flags until Gate **`Q-09`** clears.
 - **Target files:** `holofield/spinor_math.py`, `holofield/holosphere.py`, `holofield/cuda/su2_cayley_kernel.cu`.
 - **Change:** Replace any unguarded explicit cubic restoring term with the exact gradient of $\Phi_4^{\mathrm{log}}(\mathbf{x}) = \sum_m \frac{\ln(1 + \alpha\kappa_m g_m^2 u_m^2)}{4\alpha}$:
   $$-\nabla_{\mathbf{x}}\Phi_4^{\mathrm{log}}(\mathbf{x}) = -\sum_m \frac{\kappa_m g_m u_m\,(u_m\mathbf{g}_m + g_m\mathbf{u}_m)}{2\,(1 + \alpha\kappa_m g_m^2 u_m^2)}.$$
-- **Properties:** `0` `rsqrtf` / `0` `logf` / `0` SFUs (`1` rational divide), `100%` exact symmetric Jacobian ($J = J^\top$), non-positive Euler dissipation, and eliminates discrete-time period-2 Euler spike ringing ($x - \frac{\kappa x^3}{1 + \kappa x^2} \equiv \frac{x}{1 + \kappa x^2}$).
+- **Properties:** `0` `rsqrtf` / `0` `logf` / `0` SFUs (`1` rational divide), `100%` exact symmetric Jacobian ($J = J^\top$), and non-positive Euler dissipation. Keep the **two stability identities distinct**: (i) for a unit-partner quadratic step (`g_m = 1`, `α = 1`), $x - \frac{\kappa x^3}{1 + \kappa x^2} \equiv \frac{x}{1 + \kappa x^2}$ eliminates discrete-time period-2 Euler spike ringing unconditionally; (ii) for the full bilinear quartic gradient $-\nabla_{\mathbf{x}}\Phi_4^{\mathrm{log}}$ (degree `4` in `x`), enforce the AM–GM step guard $\alpha \ge \frac{1}{4}\Delta t^2 \kappa_m \|\mathbf{g}_m\|^2 \|\mathbf{u}_m\|^2$ so every sub-step remains non-overshooting under `5×` spike injection.
 
 ### Task Q7.3 — Coupled Block-Triangular `ExactXAXB` Bilateral Warm-Start Pool
 - **Target files:** `holofield/hemispheres.py`, `holofield/connectome.py`, `holofield/brain3d.py`.
@@ -96,7 +96,7 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 
 ### Task Q8.1 — Zero-SFU `1:2:3:4` Quaternion Chord Bank & Helmholtz Consonance/Dissonance
 - **Target files:** `holofield/hemispheres.py`, `holofield/spinor_math.py`.
-- **Change:** Upgrade `BilateralCallosalBridge` coincidence gate `G_PV` from raw `1:1` unison dot product to a **zero-SFU `1:2:3:4` quaternion Chebyshev harmonic chord bank** ($\max_{n \in \{1,2,3,4\}} w_n \langle \Psi_L, \Psi_R^n\rangle$, fixing `1ω`/`4ω` theta–gamma cancellation). Export exact 4D Helmholtz `(E_consonance, E_dissonance)` satisfying `E_cons + E_diss == Phi_L * ||Psi_R^n||^2` into `Glial Tension` and `EFE` curiosity drive.
+- **Change:** Upgrade `BilateralCallosalBridge` coincidence gate `G_PV` from raw `1:1` unison dot product to a **zero-SFU `1:2:3:4` quaternion Chebyshev harmonic chord bank** ($\max_{n \in \{1,2,3,4\}} w_n \langle \Psi_L, \Psi_R^n\rangle$, using unit-normalized chord overlap $\langle \Psi_L, \Psi_R^n\rangle / (\|\Psi_L\|\|\Psi_R^n\| + \varepsilon)$ or unit rotor $q_R^n$ so sub-unit amplitudes do not collapse at $n = 4$; fixes `1ω`/`4ω` theta–gamma cancellation). Export exact 4D Helmholtz `(E_consonance, E_dissonance)` satisfying `E_cons + E_diss == Phi_L * ||Psi_R^n||^2` into `Glial Tension` and `EFE` curiosity drive.
 
 ### Task Q8.2 — Concentric Nested-Shell Coherent Rabi Transfer & Nested-Wheel Multi-Chord Routing
 - **Target files:** `holofield/connectome.py`, `holofield/wave_bus.py`.
@@ -148,7 +148,7 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 
 ### Task Q9.3 — Clifford-Torus `{+1, -1}^4` (`16`-Orthant) Ergodic Coverage Tracker & `AHP` Rational-Knot Detuning
 - **Target files:** `holofield/holosphere.py`, `holofield/wave_bus.py`.
-- **Change:** Track live `{+1, -1}^4` sign-orthant occupancy (`0..16` basins) on the `1/2`-balanced `SU(2)` Clifford torus (`|z_1| = |z_2| = 1 / sqrt(2)`). Enforce **quasi-periodic Bohr-lift exploration** (`>= 14/16` orthants over `128` ticks via coprime `RNSPhaseClock` ratios) during `CREATIVE` mode, allow temporary collapse onto low-order rational torus knots (`<= 6/16` orthants) during `LOGIC` `1:2:3:4` chord locks, and trigger automatic post-burst `AHP` ratio detuning back to `>= 14/16` orthants so no insight freezes into perseveration.
+- **Change:** Track live `{+1, -1}^4` sign-orthant occupancy (`0..16` basins) on the `1/2`-balanced `SU(2)` Clifford torus (`|z_1| = |z_2| = 1 / sqrt(2)`). Enforce **quasi-periodic Bohr-lift exploration** (`>= 14/16` orthants over `128` ticks via coprime `RNSPhaseClock` ratios) during `CREATIVE` mode, allow temporary collapse onto low-order rational torus knots (`<= 6/16` orthants measured on the **Chebyshev-demodulated** `(Psi_L, Psi_R^n)` pair — note that the raw rational `(1, 5)` winding surjects onto all `16/16` orthants while irrational `(1, sqrt(5))` is topologically ergodic on the full torus) during `LOGIC` `1:2:3:4` chord locks, and trigger automatic post-burst `AHP` ratio detuning back to `>= 14/16` orthants so no insight freezes into perseveration.
 
 ### Task Q9.4 — Active Motor Heading-Reversal (`+v -> -v`) Unconfounding Micro-Probe
 - **Target files:** `holofield/developmental_agent.py`, `holofield/locomotion3d.py`.
@@ -169,23 +169,23 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 | `16` Lean modules / `97` theorems (`SPEC_LOCK.json`) | `lake build` exit `0`, `0` `sorry`/`admit`/`axiom`, SHA-256 verified | Tampered digest or false algebra rejected |
 | `16D` zero-divisor recovery & dirty syndrome | Clean `||X_hat_L - X_hat_R|| < 1e-6` (`2`-view error `< 1e-6`); `100%` unshared corruption caught (`> 0.5`) | Single-observer view blinds `A * X == 0` subspace |
 | `EpistemicQuestion` discipline | High-$\Sigma_{\mathrm{bilat}}$ contradiction emits structured `(why, what, where)` question (`0` forced hallucination commit) | Forced argmax commits unverified state |
-| Clifford-torus ergodic-to-knot switching | `CREATIVE` visits `>= 14/16` orthants; `LOGIC` knot `<= 6/16`; `AHP` detune recovers `>= 14/16` within `64` ticks | Fixed rational lock stalls `<= 4/16` orthants |
+| Clifford-torus ergodic-to-knot switching | `CREATIVE` visits `>= 14/16` orthants; **Chebyshev-demodulated** `LOGIC` knot `<= 6/16`; `AHP` detune recovers `>= 14/16` within `64` ticks | Fixed rational lock stalls `<= 4/16` orthants |
 | Active `+v / -v` unconfounding | Drift & gradient error `< 1e-4` | Passive `+v`-only confounds `d_t c` and `v * grad c` |
 | Async GPU wave daemon + `CallosumSeqLock` | `0` torn reads across `>= 10,000` polls; `0` host `cuda.synchronize()` stalls on `read_watch()`; non-blocking GPU wave keeps advancing during CPU sleep | Unlocked shared buffer tears quaternion norms |
 | Zero-SFU FMA unit polisher & `HPP/TLM` wave sheet | `4,096`-step biased `float32` carrier norm err `< 1e-4` (`0` SFU/div); `HPP` `L2` energy conserved `< 1e-11`, double-slit peak/trough `> 8×` | Unpolished carrier drifts `> 0.20`; periodic wrap-around washes out fringes |
 
 ---
 
-## 6. `Sprint Q10` (`Holofield v4.3`) — Saved Post-Build Backlog: Vortex-Dipole Steering, `GF(2)` `SM_86` SMEM Swizzle & Dual Near/Far Prime-Graph Bias Gate (`Gate Q-12`)
+## 6. `Sprint Q10` (`Holofield v4.3`) — Vortex-Dipole Steering, 2-Tap Cyclic `GF(2)` `SM_86` SMEM Swizzle & Dual Near/Far Prime-Graph Bias Gate (`Gate Q-12`)
 
-> **Status:** Formally proven and locked in `QCPF` (`Module 17`, `103` total Lean theorems, `test_13` PASS on RTX 3090). **Held intentionally as post-`v4.2` backlog** so active `Holofield v4.2` runs proceed uninterrupted.
+> **Status:** Formally proven and locked in `QCPF v1.0.0` (`Module 17` upgraded to 2-tap cyclic `swz256`, `test_13` PASS across all six dyadic strides `{1, 2, 4, 8, 16, 32}`).
 
 ### Task Q10.1 — Sync `Module 17` (`VortexDipoleSwizzleAndDualPrimeGraph.lean`)
-- Sync `6` theorems into `Holofield/lean/HolofieldInvariants/` (`17` modules / `103` theorems) and update `SPEC_LOCK.json`.
+- Sync `6` theorems (with upgraded 2-tap cyclic `swz256`) into `Holofield/lean/HolofieldInvariants/` and update `SPEC_LOCK.json`.
 
-### Task Q10.2 — `GF(2)` Disjoint-Bit XOR Swizzle on `SM_86` Shared-Memory Chord Reads
+### Task Q10.2 — 2-Tap Cyclic `GF(2)` Disjoint-Bit XOR Swizzle on `SM_86` Shared-Memory Chord Reads
 - **Target:** `holofield/cuda/su2_cayley_kernel.cu` (`s_q[256]`, `s_psi[256]`).
-- Apply `slot ^ ((slot >> 3) & 7)` to dyadic chord shared-memory indices (`±8, ±16, ±32, ±64`) to eliminate `8-way` bank conflicts in 1 instruction with `0 B` extra SMEM while preserving `0 B` spills.
+- Apply the **2-tap cyclic involution** `slot ^ ((slot >> 3) & 7) ^ ((slot >> 6) & 7)` to **strided-across-lane** dyadic chord shared-memory gathers (`{1, 2, 4, 8, 16, 32}`) to eliminate `8-way` bank conflicts (`8/8` conflict-free banks across all six dyadic strides; note that contiguous `(tid + stride) & 255` reads are already conflict-free) in `2` shifts + `2` XORs with `0 B` extra SMEM and `0 B` spills.
 
 ### Task Q10.3 — 2D-to-3D Counter-Rotating Vortex-Dipole Wave Steering
 - **Target:** `holofield/wave_bus.py`, `holofield/vision3d.py`.
@@ -194,3 +194,49 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 ### Task Q10.4 — Dual Near/Far Prime-Graph Contradiction & Masked Variance-Drop Detector
 - **Target:** `holofield/wave_bus.py`, `holofield/evidence_ledger.py`.
 - Wire Near-Prime `{3, 5, 7}` masked variance-drop checks (`1.0 -> 0.5`) against Far-Prime `{17, 19, 23}` periodic cost telescoping (`0.0`) on the `RNSPhaseClock` stream, plus optional `3`-side leave-one-digit-out `2/3` observer redundancy, flagging uncancelled low-order periodic biases or hallucinations without ground-truth labels.
+
+---
+
+## 7. `Sprint Q11` (`Holofield v4.4`) — Non-Local Looped Spinor Dynamics, Monotonic Möbius–`LLB` Gyro-Anchor, `ε-Loxo-Rel` `2:1` Chiral GQA, Huginn Wave Loops & `MP-2S(p = 1/2)` (`Gate Q-13`)
+
+> **Status:** Formally proven and locked in `QCPF v1.0.0` (`Module 18`, `18` modules / `110` total Lean theorems, `test_14` PASS). **Clean-room synthesis** of Gemini Neon & Korobochka (`@cirnosad`, Dec 2026, working paper: *"From Non-Local Open Spinor Dynamics to the Looped Transformer"*), Garanin (1997), Ungar (2008), Löwdin (1950), Geiping et al. (2025), Jordan et al. (2024), and Liu et al. (2025) — zero prose or code copied.
+
+### Task Q11.1 — Sync `Module 18` (`SpinorLoopedLoxoRelAndLLB.lean`) & Upgraded `swz256`
+- **Target files:** `lean/HolofieldInvariants/SpinorLoopedLoxoRelAndLLB.lean`, `lean/HolofieldInvariants/VortexDipoleSwizzleAndDualPrimeGraph.lean`, `lean/HolofieldInvariants/lakefile.lean`, `lean/HolofieldInvariants/SPEC_LOCK.json`, `lean/HolofieldInvariants/README.md`, `tests/test_holofield_lean_v4_invariants.py`.
+- **Change:** Sync `Module 18` (`7` theorems, zero `Mathlib`, zero `sorry`) plus the upgraded 2-tap cyclic `swz256` theorem in `Module 17` (`18` modules / `110` theorems total), re-sign `SPEC_LOCK.json`, and mirror `test_14` (`float64` numerical checks for all 7 laws) + the `{1, 2, 4, 8, 16, 32}` `8/8` bank check from `test_13`.
+
+### Task Q11.2 — Monotonic `ṽ_max = 0.40` Möbius Saturation, Even-`D` Gyroscopic Precession & Poincaré `LLB` Gyro-Anchor
+- **Target files:** `holofield/spinor_math.py`, `holofield/holosphere.py`, `holofield/cuda/su2_cayley_kernel.cu`.
+- **Change:**
+  - Replace any non-monotonic `a = u / (1 + ||u||^2)` radial-turnover retraction in `mobius_retraction_sd` with the strictly monotonic **Poincaré–Möbius saturation cap** at $\tilde{v}_{\max} = 0.40$ ($49/9$ contraction margin on the unit ball, zero slope reversal for large updates).
+  - Add skew-symmetric **even-$D$ gyroscopic precession** keeping trajectories tangent to the energy shell without spurious radial pumping.
+  - Anchor Stage-II envelope updates to the **Poincaré-regularized Landau–Lifshitz–Bloch (`LLB`)** longitudinal + transverse relaxation form (preserving monotonic free-energy descent and avoiding hard pole pinning).
+
+### Task Q11.3 — Shifted `32`-Plane `ε-Loxo-Rel`, Chiral-Pair `2:1` GQA `(k, Jk)` & Pure Bilinear Local Fields
+- **Target files:** `holofield/hemispheres.py`, `holofield/wave_bus.py`, `holofield/frame_readout.py`.
+- **Change:**
+  - Replace unshifted RoPE/phase decay with **shifted `32`-plane `ε-Loxo-Rel`** loxodromic relative phase/damping ensuring strictly positive horizon contrast and improving error as context extends (exact determinant/ratio identity verified in `Module 18`).
+  - Use **Chiral-Pair `2:1` GQA** pairing every key/value head with its canonical symplectic partner `(k, Jk)` (halving KV footprint while preserving full complex/spinor phase covariance).
+  - Enforce **pure bilinear local fields** (`H_loc` linear in neighbor states, zero unguarded additive bias leak) so zero-input silent cavities remain strictly null.
+
+### Task Q11.4 — Huginn-Style Detached Pre-Loop Fixed-Point Wave Loops
+- **Target files:** `holofield/connectome.py`, `holofield/brain3d.py`, `holofield/wave_bus.py`.
+- **Change:** Run warm-up latent wave iterations with detached gradients (Huginn-style pre-loop burn-in) before committing a fixed-depth differentiable unroll around the converged fixed point, cutting training activation memory while preserving exact implicit-like steady-state gradients and avoiding unrolled gradient explosion.
+
+### Task Q11.5 — `MP-2S(p = 1/2)` Optimizer, Moonlight `c_rms = 0.45`, `W_Q`-Only Soft-Stiefel & Optional Causal Ewald Far-Field
+- **Target files:** `holofield/spinor_muon.py`, `holofield/wave_bus.py`.
+- **Change:**
+  - Implement clean-room **`MP-2S(p = 1/2)`** two-stage matrix-polar / spectral-power preconditioning in `spinor_muon.py` with **Moonlight RMS scaling `c_rms = 0.45`** for width-invariant update magnitude.
+  - Apply **Soft-Stiefel** orthogonality regularization strictly to `W_Q` projections (preventing over-constraining value/output projections).
+  - Optionally enable the compact **`609`-float/head causal Ewald far-field accumulator** for long-horizon non-local tail aggregation in $O(1)$ registers per head with exact AM–GM positivity bound verified in `Module 18` Theorem 7.
+
+### Preregistered Falsification Gate `Q-13`
+
+| Metric | Target (`PASS`) | Falsification Control |
+| :--- | :--- | :--- |
+| `18` Lean modules / `110` theorems (`SPEC_LOCK.json`) | `lake build` exit `0`, `0` `sorry`/`admit`/`axiom`/`unsafe`/`extern`/`implemented_by` | Tampered digest or unupgraded `swz256` rejected |
+| `2`-tap cyclic `swz256` bank conflict audit | `8/8` conflict-free banks on all six dyadic strides `{1, 2, 4, 8, 16, 32}` | 3-tap shift leaves stride-`16` bit-`6` collisions |
+| Monotonic Möbius `ṽ_max = 0.40` retraction | Zero radial turnover across `||u|| in [0, 10]` | Uncapped `u / (1 + ||u||^2)` turns over above `||u|| = 1` |
+| `ε-Loxo-Rel` + `(k, Jk)` `2:1` GQA | Strictly lower long-context drift vs. baseline RoPE; `2×` smaller KV cache with `< 1e-6` symplectic phase err | Unpaired GQA breaks `J`-covariance |
+| Huginn detached pre-loop + `MP-2S(p=1/2)` | Stable loss/grad norm vs. full unroll; `<= 0.5×` activation RAM; `c_rms = 0.45` matched step RMS | Full unroll spikes activation memory or drifts step scale |
+| Causal Ewald `609`-float/head accumulator | Exact non-negative kernel energy & `< 1e-6` AM–GM bound; `0 B` `SM_86` spills | Missing factor-4 AM–GM bound allows negative tail spikes |

@@ -41,7 +41,7 @@ theorem stokes_2d_sheet_rolls_up_into_counter_rotating_vortex_dipole_and_aspect_
     simp only [Int.sub_eq_add_neg, Int.mul_add, Int.mul_neg]
   omega
 
-def swz256 (i : Nat) : Nat := Nat.xor i ((i / 8) % 8)
+def swz256 (i : Nat) : Nat := Nat.xor i (Nat.xor ((i / 8) % 8) ((i / 64) % 8))
 
 def float4BankGroup (slot : Nat) : Nat := slot % 8
 
@@ -56,17 +56,21 @@ def distinctBankGroups (stride : Nat) (useSwizzle : Bool) : Nat :=
       addUniqueNat acc (float4BankGroup phys))
     []).length
 
-/-- Theorem 2 (GF(2) Disjoint-Bit XOR Swizzle & SMEM Bank-Conflict Elimination):
-    swz256(i) = i xor ((i / 8) % 8) is an exact involution on 0..255, turning 8-way
-    shared-memory bank collisions at dyadic strides {8, 16, 32} into conflict-free
-    8-of-8 disjoint bank accesses while preserving stride-1 bank spread. -/
+/-- Theorem 2 (GF(2) 2-Tap Cyclic Disjoint-Bit XOR Swizzle & SMEM Bank-Conflict Elimination):
+    swz256(i) = i xor ((i / 8) % 8) xor ((i / 64) % 8) is an exact involution on 0..255,
+    turning 8-way shared-memory bank collisions at dyadic strides {8, 16, 32} into
+    conflict-free 8-of-8 disjoint bank accesses across all six dyadic strides {1, 2, 4, 8, 16, 32}. -/
 theorem gf2_disjoint_xor_swizzle_bijection_and_smem_bank_conflict_free :
     ((List.range 256).all (fun i => (swz256 i < 256) && (swz256 (swz256 i) == i))) = true ∧
     distinctBankGroups 8 false = 1 ∧
     distinctBankGroups 16 false = 1 ∧
     distinctBankGroups 32 false = 1 ∧
+    distinctBankGroups 1 true = 8 ∧
+    distinctBankGroups 2 true = 8 ∧
+    distinctBankGroups 4 true = 8 ∧
     distinctBankGroups 8 true = 8 ∧
-    distinctBankGroups 1 true = 8 := by
+    distinctBankGroups 16 true = 8 ∧
+    distinctBankGroups 32 true = 8 := by
   native_decide
 
 structure Quat4 where

@@ -50,7 +50,7 @@ def _luders_proj(psi: torch.Tensor, ket: torch.Tensor) -> torch.Tensor:
 
 
 class TestQCPFInvariants(unittest.TestCase):
-    def test_01_lean_17_modules_build_and_spec_lock(self) -> None:
+    def test_01_lean_18_modules_build_and_spec_lock(self) -> None:
         lake = find_lake()
         if lake is None:
             self.skipTest("lake not installed")
@@ -58,8 +58,8 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"lake build failed:\n{proc.stdout}\n{proc.stderr}")
         spec = verify_spec_lock(require_theorems=True, require_olean=True)
         self.assertTrue(spec["ok"], f"SPEC_LOCK failed: {spec}")
-        self.assertEqual(spec["files"], 17)
-        self.assertEqual(spec["theorems"], 103)
+        self.assertEqual(spec["files"], 18)
+        self.assertEqual(spec["theorems"], 110)
         self.assertEqual(spec["lean_version"], "4.14.0")
         self.assertIs(spec["mathlib"], False)
 
@@ -1191,17 +1191,19 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertTrue(cdi[0] > cdi[1] > cdi[2])
         self.assertLess(abs(cdi[0] / cdi[2] - 16.0), 1e-12)
 
-        # 2. GF(2) disjoint-bit XOR SMEM swizzle & Spivak (bucket, rns_residue) widening
+        # 2. GF(2) 2-tap cyclic disjoint-bit XOR SMEM swizzle & Spivak (bucket, rns_residue) widening
         idx_all = torch.arange(256, dtype=torch.int64, device=dev)
-        swz = idx_all ^ ((idx_all >> 3) & 7)
-        swz_twice = swz ^ ((swz >> 3) & 7)
+        swz = idx_all ^ (((idx_all >> 3) ^ (idx_all >> 6)) & 7)
+        swz_twice = swz ^ (((swz >> 3) ^ (swz >> 6)) & 7)
         self.assertTrue(bool((swz_twice == idx_all).all().item()))
         lanes = torch.arange(8, dtype=torch.int64, device=dev)
         for stride in (8, 16, 32):
             raw_banks = (stride * lanes) % 8
             self.assertEqual(int(torch.unique(raw_banks).numel()), 1)
-        swz_stride8 = (8 * lanes) ^ (((8 * lanes) >> 3) & 7)
-        self.assertEqual(int(torch.unique(swz_stride8 % 8).numel()), 8)
+        for stride in (1, 2, 4, 8, 16, 32):
+            s_idx = stride * lanes
+            swz_s = s_idx ^ (((s_idx >> 3) ^ (s_idx >> 6)) & 7)
+            self.assertEqual(int(torch.unique(swz_s % 8).numel()), 8)
 
         # Coarse bucket collision vs. RNS residue widening across 4,096 distinct ticks
         ticks = torch.arange(4096, dtype=torch.int64, device=dev) * 257
@@ -1301,6 +1303,247 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertLess(de_f_biased, 0.02)
         self.assertGreater(abs(de_n_biased - de_f_biased), 0.33)
 
+    def test_14_spinor_looped_mobius_gyro_llb_loxorel_gqa_bilinear_huginn_mp2s_and_ewald(self) -> None:
+        dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        gen = torch.Generator(device="cpu").manual_seed(20261229)
+
+        def randn(*shape: int) -> torch.Tensor:
+            return torch.randn(*shape, generator=gen, dtype=torch.float64).to(dev)
+
+        # 1. Conformal Spin+(D,1) Mobius update on S^63 + rapidity cap 49/9 + u/(1+u^2) turnover
+        b_cnt, d_dim = 1024, 64
+        s = randn(b_cnt, d_dim)
+        s = s / s.norm(dim=-1, keepdim=True)
+        b_vec = randn(b_cnt, d_dim)
+        b_norm = b_vec.norm(dim=-1, keepdim=True)
+        v_tilde_max = 0.40
+        gamma_dt = 0.65
+        p_tilde = (v_tilde_max * torch.tanh((gamma_dt * b_norm) / (2.0 * v_tilde_max))) * (b_vec / b_norm)
+
+        def mobius_boost(x: torch.Tensor, p: torch.Tensor) -> torch.Tensor:
+            p2 = (p * p).sum(dim=-1, keepdim=True)
+            ps = (p * x).sum(dim=-1, keepdim=True)
+            num = (1.0 - p2) * x + 2.0 * (1.0 + ps) * p
+            den = 1.0 + 2.0 * ps + p2
+            return num / den
+
+        s_out = mobius_boost(s, p_tilde)
+        self.assertLess(float((s_out.norm(dim=-1) - 1.0).abs().max().item()), 1e-13)
+
+        # Tangent Jacobian isotropy at a single state & cross-sphere ratio <= 49/9
+        s0 = s[0]
+        p0 = (v_tilde_max * (b_vec[0] / b_norm[0]))
+        p0_u = p0 / p0.norm()
+        u_basis = torch.linalg.qr(torch.cat([s0.unsqueeze(1), randn(d_dim, d_dim - 1)], dim=1))[0][:, 1:]
+        jac_cols = torch.autograd.functional.jacobian(lambda x: mobius_boost(x, p0), s0) @ u_basis
+        sv = torch.linalg.svdvals(jac_cols)
+        self.assertLess(float((sv.max() / sv.min() - 1.0).abs().item()), 1e-11)
+        sigma_min = float(torch.linalg.svdvals(
+            torch.autograd.functional.jacobian(lambda x: mobius_boost(x, p0), p0_u)
+            @ torch.linalg.qr(torch.cat([p0_u.unsqueeze(1), randn(d_dim, d_dim - 1)], dim=1))[0][:, 1:]
+        ).min().item())
+        sigma_max = float(torch.linalg.svdvals(
+            torch.autograd.functional.jacobian(lambda x: mobius_boost(x, p0), -p0_u)
+            @ torch.linalg.qr(torch.cat([p0_u.unsqueeze(1), randn(d_dim, d_dim - 1)], dim=1))[0][:, 1:]
+        ).max().item())
+        self.assertLess(abs(sigma_max / sigma_min - (49.0 / 9.0)), 1e-9)
+
+        # Turnover of u/(1+u^2) vs monotonicity of odd-saturated tanh ceiling
+        u_grid = torch.linspace(0.0, 10.0, 1001, dtype=torch.float64, device=dev)
+        a_naive = u_grid / (1.0 + u_grid * u_grid)
+        self.assertLess(float(a_naive[200].item()), float(a_naive[100].item()))  # 2.0 < 1.0
+        a_sat = v_tilde_max * torch.tanh(u_grid / v_tilde_max)
+        self.assertTrue(bool((a_sat[1:] >= a_sat[:-1]).all().item()))
+        self.assertTrue(bool((a_sat[1:601] > a_sat[:600]).all().item()))
+        a_rat = (v_tilde_max * u_grid) / (v_tilde_max + u_grid)
+        self.assertTrue(bool((a_rat[1:] > a_rat[:-1]).all().item()))
+        self.assertTrue(bool((a_rat < v_tilde_max).all().item()))
+
+        # 2. All-even-D (D=64) zero-sqrt Rodrigues-Cayley gyroscopic precession
+        def j_apply(x: torch.Tensor) -> torch.Tensor:
+            xr = x.reshape(*x.shape[:-1], -1, 2)
+            return torch.stack([-xr[..., 1], xr[..., 0]], dim=-1).reshape_as(x)
+
+        def gyro_m(b_f: torch.Tensor, x: torch.Tensor) -> torch.Tensor:
+            bn2 = (b_f * b_f).sum(dim=-1, keepdim=True)
+            jb = j_apply(b_f)
+            c1 = (jb * x).sum(dim=-1, keepdim=True)
+            c2 = (b_f * x).sum(dim=-1, keepdim=True)
+            return bn2 * j_apply(x) + c1 * b_f - c2 * jb
+
+        eps_g = 1e-3
+        dt_w = 0.25
+        scale_g = 0.5 * dt_w / torch.sqrt(b_norm * b_norm + eps_g * eps_g)
+        r_w2 = (0.5 * dt_w * b_norm * b_norm) ** 2 / (b_norm * b_norm + eps_g * eps_g)
+        w1 = scale_g * gyro_m(b_vec, s)
+        w2 = scale_g * gyro_m(b_vec, w1)
+        s_gyro = s + (2.0 / (1.0 + r_w2)) * (w1 + w2)
+        self.assertLess(float((s_gyro.norm(dim=-1) - 1.0).abs().max().item()), 1e-13)
+        self.assertLess(float(((b_vec * (s_gyro - s)).sum(dim=-1)).abs().max().item()), 1e-12)
+        # Commutation M_p(R(s)) == R(M_p(s))
+        p_par = (0.30 / b_norm) * b_vec
+        s_mr = mobius_boost(s_gyro, p_par)
+        s_m = mobius_boost(s, p_par)
+        w1m = scale_g * gyro_m(b_vec, s_m)
+        w2m = scale_g * gyro_m(b_vec, w1m)
+        s_rm = s_m + (2.0 / (1.0 + r_w2)) * (w1m + w2m)
+        self.assertLess(float((s_mr - s_rm).abs().max().item()), 1e-12)
+
+        # 3. Poincare-ball LLB Mobius purity identity, L^16 trap & gyrogroup Zeeman inward pull
+        c_curv = 0.45
+        q_max = 0.90
+
+        def mob_add(a_v: torch.Tensor, b_v: torch.Tensor, c: float) -> torch.Tensor:
+            a2 = (a_v * a_v).sum(dim=-1, keepdim=True)
+            b2 = (b_v * b_v).sum(dim=-1, keepdim=True)
+            ab = (a_v * b_v).sum(dim=-1, keepdim=True)
+            return ((1.0 + 2.0 * c * ab + c * b2) * a_v + (1.0 - c * a2) * b_v) / (
+                1.0 + 2.0 * c * ab + (c * c) * a2 * b2
+            )
+
+        xv = randn(b_cnt, 16)
+        xv = xv / xv.norm(dim=-1, keepdim=True) * (0.7 / math.sqrt(c_curv))
+        vv = randn(b_cnt, 16)
+        vv = vv / vv.norm(dim=-1, keepdim=True) * (0.35 / math.sqrt(c_curv))
+        x_mob = mob_add(vv, xv, c_curv)
+        lhs_p = 1.0 - c_curv * (x_mob * x_mob).sum(dim=-1)
+        a_p = c_curv * (vv * vv).sum(dim=-1)
+        b_p = c_curv * (xv * xv).sum(dim=-1)
+        t_p = c_curv * (vv * xv).sum(dim=-1)
+        rhs_p = (1.0 - a_p) * (1.0 - b_p) / (1.0 + 2.0 * t_p + a_p * b_p)
+        self.assertLess(float((lhs_p - rhs_p).abs().max().item()), 1e-13)
+        self.assertTrue(bool((lhs_p > 0.0).all().item()))
+        # L^16 safety trap on moderate (4x) and extreme (100x) spikes (strictly inside Poincare horizon < 1.0)
+        x_spike = xv * 4.0
+        z_s = c_curv * (x_spike * x_spike).sum(dim=-1, keepdim=True) / q_max
+        x_spike_trapped = x_spike * (1.0 + z_s.pow(8)).pow(-1.0 / 16.0)
+        self.assertLess(float((c_curv * (x_spike_trapped * x_spike_trapped).sum(dim=-1)).max().item()), q_max)
+        x_huge = xv * 100.0
+        z_t = c_curv * (x_huge * x_huge).sum(dim=-1, keepdim=True) / q_max
+        x_trapped = x_huge * (1.0 + z_t.pow(8)).pow(-1.0 / 16.0)
+        q_trapped = float((c_curv * (x_trapped * x_trapped).sum(dim=-1)).max().item())
+        self.assertLessEqual(q_trapped, q_max + 1e-14)
+        self.assertLess(q_trapped, 1.0)
+        # Gyrogroup Zeeman anchor equilibrium & inward pull
+        u_eq = mob_add(-xv, xv, c_curv)
+        self.assertLess(float(u_eq.abs().max().item()), 1e-14)
+        x_outer = randn(b_cnt, 16)
+        x_outer = x_outer / x_outer.norm(dim=-1, keepdim=True) * (0.88 / math.sqrt(c_curv))
+        u_in = mob_add(-x_outer, xv, c_curv)
+        self.assertTrue(bool(((x_outer * u_in).sum(dim=-1) < 0.0).all().item()))
+
+        # 4. Shifted 32-plane Gilbert-damped eps-Loxo-Rel at dt=65536, 148.41x Doppler & RoPE limit
+        m_pl = 32
+        k_hat = randn(16, 2 * m_pl)
+        k_hat = k_hat / k_hat.norm(dim=-1, keepdim=True)
+        eps_rel2 = 1e-4
+        k_pl2 = (k_hat.reshape(16, m_pl, 2) ** 2).sum(dim=-1)
+        p_j = (k_pl2 + eps_rel2 / m_pl) / (1.0 + eps_rel2)
+        lam_r = 0.02 + 0.05 * torch.linspace(0.0, 1.0, m_pl, dtype=torch.float64, device=dev)
+        dlam = lam_r - lam_r.min()
+        dt_long = 65536.0
+        k_tilde = (p_j * torch.exp(-dlam * dt_long)).sum(dim=-1)
+        self.assertTrue(bool(torch.isfinite(k_tilde).all().item()))
+        self.assertGreaterEqual(float(k_tilde.min().item()), eps_rel2 / (m_pl * (1.0 + eps_rel2)) - 1e-15)
+        # S^2 Doppler 148.41x gap
+        gamma_d, eta_d, dt_d = 0.7, 0.5, 5.0
+        k_plus = math.exp(-(gamma_d - eta_d) * dt_d)
+        k_minus = math.exp(-(gamma_d + eta_d) * dt_d)
+        self.assertLess(abs(k_plus / k_minus - math.exp(5.0)), 1e-12)
+        # Abelian RoPE exact collapse when lam_r == 0
+        q_h = randn(16, 2 * m_pl)
+        thetas = torch.arange(m_pl, dtype=torch.float64, device=dev) * 0.13
+        def rope_rot(x: torch.Tensor, ang: torch.Tensor) -> torch.Tensor:
+            xr = x.reshape(*x.shape[:-1], m_pl, 2)
+            ca, sa = torch.cos(ang), torch.sin(ang)
+            return torch.stack([ca * xr[..., 0] - sa * xr[..., 1], sa * xr[..., 0] + ca * xr[..., 1]], dim=-1).reshape_as(x)
+        lhs_rope = (q_h * rope_rot(k_hat, -(3.0 - 1.0) * thetas)).sum(dim=-1)
+        rhs_rope = (rope_rot(q_h, 3.0 * thetas) * rope_rot(k_hat, 1.0 * thetas)).sum(dim=-1)
+        self.assertLess(float((lhs_rope - rhs_rope).abs().max().item()), 1e-13)
+
+        # 5. Chiral-Pair 2:1 GQA (k, Jk) rank-4 de-crushing vs Naive colinear rank-2 collapse
+        q1_g = randn(1, 64)
+        q1_g = q1_g / q1_g.norm()
+        q2_g = randn(1, 64)
+        q2_g = q2_g / q2_g.norm()
+        keys_g = randn(128, 64)
+        keys_g = keys_g / keys_g.norm(dim=-1, keepdim=True)
+        # Naive 2:1 GQA (tied beta = 1.0, k2 = k1): Pauli coords (h0, hx, hy, hz)
+        s11_n = keys_g @ q1_g[0]
+        s22_n = keys_g @ q2_g[0]
+        pauli_naive = torch.stack([0.5 * (s11_n + s22_n), 0.5 * (s11_n + s22_n), 0.5 * (s11_n - s22_n), 0.5 * (s11_n - s22_n)], dim=-1)
+        sv_naive = torch.linalg.svdvals(pauli_naive)
+        self.assertLess(float(sv_naive[2].item()), 1e-13)
+        # Chiral-Pair 2:1 GQA (k2 = J k1): full rank-4 Pauli span
+        j_keys = j_apply(keys_g)
+        c12_c = j_keys @ q1_g[0]
+        c21_c = keys_g @ q2_g[0]
+        s22_c = j_keys @ q2_g[0]
+        pauli_chiral = torch.stack([0.5 * (s11_n + s22_c), 0.5 * (c12_c + c21_c), 0.5 * (c12_c - c21_c), 0.5 * (s11_n - s22_c)], dim=-1)
+        sv_chiral = torch.linalg.svdvals(pauli_chiral)
+        self.assertGreater(float(sv_chiral[3].item()), 0.15)
+        # 2x2 Born-Lowdin POVM normalization sum A_ij == I_2
+        h_mats = torch.zeros(8, 2, 2, dtype=torch.complex128, device=dev)
+        for idx_j in range(8):
+            h0, hx, hy, hz = pauli_chiral[idx_j]
+            h_mats[idx_j] = torch.stack([
+                torch.stack([h0 + hz, hx - 1j * hy]),
+                torch.stack([hx + 1j * hy, h0 - hz]),
+            ])
+        w_mats = torch.stack([torch.linalg.matrix_exp(h_mats[j]) for j in range(8)])
+        z_mat = w_mats.sum(dim=0)
+        evals_z, evecs_z = torch.linalg.eigh(z_mat)
+        z_inv_sqrt = evecs_z @ torch.diag(evals_z.rsqrt().to(torch.complex128)) @ evecs_z.conj().T
+        a_sum = sum((z_inv_sqrt @ w_mats[j] @ z_inv_sqrt) for j in range(8))
+        self.assertLess(float((a_sum - torch.eye(2, dtype=torch.complex128, device=dev)).abs().max().item()), 1e-12)
+
+        # 6. Pure bilinear chiral parity & (1+eps) Hessian warm-unroll valve gradient
+        w_lin, w_g, w_1, w_2 = randn(16, 16), randn(24, 16), randn(24, 16), randn(16, 24)
+        def pure_bilin(x: torch.Tensor) -> torch.Tensor:
+            return x @ w_lin.T + ((x @ w_g.T) * (x @ w_1.T)) @ w_2.T
+        x_t = randn(32, 16)
+        odd_part = 0.5 * (pure_bilin(x_t) - pure_bilin(-x_t))
+        even_part = 0.5 * (pure_bilin(x_t) + pure_bilin(-x_t))
+        self.assertLess(float((odd_part - x_t @ w_lin.T).abs().max().item()), 1e-12)
+        self.assertLess(float((even_part - ((x_t @ w_g.T) * (x_t @ w_1.T)) @ w_2.T).abs().max().item()), 1e-12)
+        # Positive (1+eps) valve gradient at strict optimum
+        eps_val = torch.tensor(0.01, dtype=torch.float64, device=dev, requires_grad=True)
+        loss_h = 0.5 * 3.2 * eps_val * eps_val
+        loss_h.backward()
+        self.assertGreater(float(eps_val.grad.item()), 0.0)
+
+        # 7. Ewald far-field AM-GM positivity (c_perp = 1/(2*sqrt(2))) & Higham coupled NS whitening
+        q_ew = randn(4096, 32)
+        q_ew = q_ew / q_ew.norm(dim=-1, keepdim=True)
+        k_ew = randn(4096, 32)
+        k_ew = k_ew / k_ew.norm(dim=-1, keepdim=True)
+        q_p, q_m = 0.5 * (1.0 + q_ew[:, 0]), 0.5 * (1.0 - q_ew[:, 0])
+        k_p, k_m = 0.5 * (1.0 + k_ew[:, 0]), 0.5 * (1.0 - k_ew[:, 0])
+        delta_e, eta_e, lag_e = 0.05, 0.12, 32.0
+        c_perp = 1.0 / (2.0 * math.sqrt(2.0))
+        w_far = (
+            q_p * k_p * math.exp(-delta_e * lag_e)
+            + q_m * k_m * math.exp(-(delta_e + 2.0 * eta_e) * lag_e)
+            + c_perp * (q_ew[:, 1:] * k_ew[:, 1:]).sum(dim=-1) * math.exp(-(delta_e + eta_e) * lag_e)
+        )
+        self.assertTrue(bool((w_far >= -1e-15).all().item()))
+        z_far = w_far + 0.5 * 1e-4 * (k_p * math.exp(-delta_e * lag_e) + k_m * math.exp(-(delta_e + 2.0 * eta_e) * lag_e))
+        self.assertTrue(bool((z_far > 0.0).all().item()))
+
+        # Higham coupled Newton-Schulz inverse square root whitening
+        r_mat = randn(16, 16)
+        a_spd = (r_mat @ r_mat.T) / 16.0 + 0.10 * torch.eye(16, dtype=torch.float64, device=dev)
+        alpha = 0.5 * torch.linalg.norm(a_spd, ord="fro")
+        yk = a_spd / alpha
+        zk = torch.eye(16, dtype=torch.float64, device=dev)
+        for _ in range(12):
+            tk = 0.5 * (3.0 * torch.eye(16, dtype=torch.float64, device=dev) - zk @ yk)
+            yk = yk @ tk
+            zk = tk @ zk
+        p_inv = 0.5 * (zk + zk.T) / torch.sqrt(alpha)
+        err_whiten = float(torch.linalg.norm(p_inv @ a_spd @ p_inv - torch.eye(16, dtype=torch.float64, device=dev), ord="fro").item())
+        self.assertLess(err_whiten, 1e-11)
+
     def test_06_repo_hygiene_privacy_links_and_citations(self) -> None:
         forbidden = ["super" + "man66c", "/ho" + "me/", "mik" + "er@"]
         md_files = [REPO_ROOT / "README.md", REPO_ROOT / "lean" / "QCPFInvariants" / "README.md"] + sorted(
@@ -1338,7 +1581,24 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertIn("Copyright 2026 Michael Rainwater", (REPO_ROOT / "LICENSE").read_text(encoding="utf-8"))
         self.assertIn("Copyright 2026 Michael Rainwater", readme)
         paper = (REPO_ROOT / "docs" / "QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md").read_text(encoding="utf-8")
+        addendum = (REPO_ROOT / "docs" / "HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md").read_text(encoding="utf-8")
+        lean_readme = (REPO_ROOT / "lean" / "QCPFInvariants" / "README.md").read_text(encoding="utf-8")
         self.assertIn("**Authoring Workspace:** [`Vibin6up/QCPF`]", paper)
+
+        # Dynamic SPEC_LOCK module/theorem count consistency across all top-level docs
+        lock = json.loads((DEFAULT_LEAN_DIR / "SPEC_LOCK.json").read_text(encoding="utf-8"))
+        n_mods = len(lock["files"])
+        n_thms = sum(len(v) for v in lock["theorems"].values())
+        self.assertIn(f"`{n_mods}` Modules, `{n_thms}` Theorems", readme)
+        self.assertIn(f"`{n_mods}` modules, `{n_thms}` theorems", lean_readme)
+        self.assertIn(f"`{n_mods}` self-contained, zero-`Mathlib` Lean `v4.14.0` modules (`{n_thms}` theorems", paper)
+        self.assertIn(f"`{n_mods}` modules / `{n_thms}` theorems", addendum)
+        self.assertNotIn("`15` modules / `88` theorems", addendum)
+        self.assertNotIn("`15` self-contained", paper)
+        # Canonical BibTeX key consistency between README and paper
+        self.assertIn("@techreport{rainwater2026qcpf,", readme)
+        self.assertIn("@techreport{rainwater2026qcpf,", paper)
+        self.assertNotIn("rainwater2026biphasic", paper)
         for lp in sorted((REPO_ROOT / "lean" / "QCPFInvariants").glob("*.lean")):
             if lp.name == "lakefile.lean":
                 continue

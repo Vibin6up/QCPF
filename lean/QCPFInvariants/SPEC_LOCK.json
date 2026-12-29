@@ -1,58 +1,27 @@
 {
-  "package": "QCPFInvariants",
   "lean_version": "4.14.0",
   "mathlib": false,
+  "files": {
+    "BilateralSheafAndBAC.lean": "f8d9f1c07844286c071c43d41fdccbe69b3a3a000c405aa9b58c3f7e7a5583d6",
+    "BilateralZeroDivisorAndCliffordErgodicity.lean": "c6e630fae0e091436e1258e445a5921dcadc5488600505e2ece123fb5f965eaf",
+    "ChiralDMAndVariationalPhi4.lean": "215d0c7e84cb074258f5065c3097e1496d9298a4dbd95c339d9d05ed7d868a06",
+    "CnoidalQuadrature.lean": "e342ba4fa0f4340f63dc0993b1dcb7fda670ceac11b54b8d2b2e82d60b4771ad",
+    "CompetingHazardAndQQ.lean": "5f7482266f80055d787f3e5e831ca798407c5812f638ea2ac88439b448ad3864",
+    "DarkSectorAndHolonomy.lean": "3e49d8823122e73c4a87e35db98347c64504b4e2a99962605a2eafed590d17ef",
+    "FLINTAndIkedaStencils.lean": "900d2b49567cc8b571fabc327f5d46b97c6af270658531917f9f3e7b577703b0",
+    "GenesisPrimeTensionAndCayleyPassivity.lean": "ccd484fb1d233d898fe3f5be9691d7811f5323ab4d66233f29097b51172f1e8c",
+    "GudermannianBridge.lean": "755c9ec8aa26ffc07c5ca894a94599c92dbf55dfc8c19f68abe56d164eb9dc34",
+    "HarmonicChordAndNestedCavity.lean": "8b87a600c3b243abd3ad6d3b468988f87597a5a607f01f1a63d6aab5f37341a9",
+    "JointNullspace.lean": "8d1d68e244a8f826e5cfc338e4e8825134229524c49211657ca34d1d2eb1fe61",
+    "ModularLanglandsAndContextuality.lean": "d9a12dfe01f5f7993ecc7cb6224f56193921d5dc5166ed70c89f3f0bd6359aea",
+    "RNSClockPeriod.lean": "6ff6cd13ada166757dc4ca8bb44c60c9ccf5d2a4e53c0dac1ee36dd2de111be2",
+    "SU2CayleyNorm.lean": "9d7227572b809e0852396d030754570c806c444680a644a4d4f94f74497dcb52",
+    "SpacetimeAndCausalDiamond.lean": "603bbfc93a9a9963566aff5d7b7392191e0270e62a894ec60dc7de6eee57a346",
+    "SpinorLoopedLoxoRelAndLLB.lean": "d18c28972d7c76e492e37fc77a9fead620438ab332605ba35b614a0b20bd372d",
+    "VernierPLLAndTelescopingNucleus.lean": "7cd3af66ab4e2a359bde5e1e6c7a869cf99760806982f70ee48b673413fecab2",
+    "VortexDipoleSwizzleAndDualPrimeGraph.lean": "efe343bb519bd4c040fcea46ac2549124b5c58f8215e05cd58abbc4f5b367726"
+  },
   "theorems": {
-    "SU2CayleyNorm.lean": [
-      "qmul_normSq",
-      "cayley_rotor_normSq",
-      "cayley_step_preserves_scaled_norm",
-      "hopf_fiber_normSq"
-    ],
-    "JointNullspace.lean": [
-      "vecScale_length",
-      "dot_scale_left",
-      "dot_add_left",
-      "alphaedit_zero_interference",
-      "dual_gradmax_zero_step0_shock"
-    ],
-    "RNSClockPeriod.lean": [
-      "rns_period_exact",
-      "rns_lcm_exact",
-      "rrns_min_six_prime_period",
-      "rns_crt_collision_free",
-      "rrns_any_6_of_8_collision_free",
-      "rrns_single_error_unique_correction"
-    ],
-    "GudermannianBridge.lean": [
-      "gc_cayley_normSq",
-      "gc_positive_depth_clamp"
-    ],
-    "CnoidalQuadrature.lean": [
-      "stereographic_quadrature_unit",
-      "quadrature_circle_identity",
-      "quadrature_vanishes_at_endpoints",
-      "quadrature_max_at_midpoint",
-      "flatt_pythagorean_rail_64",
-      "pade_sqrt_cubic_residual",
-      "pade_sqrt_growth_trapped",
-      "pade_sqrt_shrink_trapped"
-    ],
-    "DarkSectorAndHolonomy.lean": [
-      "hopfZ_normSq_exact",
-      "hopfZ_erases_z2_sign",
-      "hopfZ_erases_right_u1_fiber",
-      "cayley_xy_commutator",
-      "closed_loop_return_ne_erasure",
-      "jia_cone_half_pi_safe"
-    ],
-    "CompetingHazardAndQQ.lean": [
-      "hazard_denom_positive",
-      "hazard_three_channel_simplex",
-      "rational_cubic_survival_bounded",
-      "luders_subunit_qq_zero",
-      "luders_cue_order_asymmetry_witness"
-    ],
     "BilateralSheafAndBAC.lean": [
       "callosal_two_sided_scales_normSq",
       "event_boundary_overlapSq_sign_invariant",
@@ -61,65 +30,6 @@
       "meissner_antiphase_vs_locked",
       "l5_bac_zero_hallucination",
       "gaba_b_fork_shunt_bounds"
-    ],
-    "FLINTAndIkedaStencils.lean": [
-      "householder4_normSq_preserved",
-      "householder4_involution_exact",
-      "ikeda_odd_stencil_cancels_gradient_bias"
-    ],
-    "SpacetimeAndCausalDiamond.lean": [
-      "sta_gamma_clifford_relations",
-      "sta_pseudoscalar_sq_neg_one",
-      "sta_even8_spatial_rotor_norm",
-      "conformal_null_cone_blind_to_scale",
-      "conformal_diamond_volume_locks_scale",
-      "causal_diamond_idle_zero_and_pinch_deficit"
-    ],
-    "ModularLanglandsAndContextuality.lean": [
-      "weil_subunit_denom_pos_and_z2_character",
-      "cnoidal_fork_elliptic_cross_ratio",
-      "elliptic_x3_minus_x_modular_rns_primes",
-      "atg_rect3x4_triple_six_vs_hull_seven",
-      "cat0_reshetnyak_quad_detects_4cycle_lie",
-      "anselmi_midpoint_deadzone_bifurcation",
-      "disjunction_sure_thing_interference_violation",
-      "leggett_garg_classical_vs_cayley_spinor"
-    ],
-    "GenesisPrimeTensionAndCayleyPassivity.lean": [
-      "method2_zero_tension_iff_prime_witness",
-      "mobius_kalmar_dual_resolvents_exact",
-      "local_springs_buckle_at_zero_wall",
-      "prime_ligaments_restore_positive_stiffness",
-      "lps_eight_primes_four_squares_ramanujan",
-      "cayley_schur_passivity_defect_identity",
-      "warburg_half_order_bisector_passivity"
-    ],
-    "ChiralDMAndVariationalPhi4.lean": [
-      "chiral_dm_antisymmetric_and_variational",
-      "llg_lyapunov_dissipation_exact",
-      "joint_quartic_lg4_exact_gradient_and_lyapunov",
-      "rational_saturating_phi4_cures_period2_overshoot",
-      "coupled_exact_xaxb_fixed_point_vs_cross_stage_shock",
-      "marchenko_pastur_cross_alignment_row_perm_collapse",
-      "born_weighted_orthogonal_value_pool_decomposition"
-    ],
-    "HarmonicChordAndNestedCavity.lean": [
-      "quaternion_chebyshev_chord_harmonics_exact",
-      "helmholtz_consonance_dissonance_conservation",
-      "nested_shell_coherent_rabi_vs_classical_diffusion",
-      "antipodal_quarter_turn_phase_interference",
-      "default_mode_reflective_cavity_mode_selection_and_seam_escape",
-      "selective_enstrophy_damping_preserves_fundamental_chord",
-      "four_bucket_nested_cavity_energy_conservation",
-      "world_echo_efference_copy_reality_verification",
-      "toroidal_throat_symmetric_poles_and_ahp_recirculation"
-    ],
-    "VernierPLLAndTelescopingNucleus.lean": [
-      "survival_threshold_extinguishes_echo_vs_leaky_tail",
-      "jitter_washout_selective_comb_release",
-      "zero_sfu_pll_tempo_stretch_contraction",
-      "mod12_counter_rotating_shells_isolate_primes",
-      "telescoping_nucleus_reversible_unbinding_to_origin"
     ],
     "BilateralZeroDivisorAndCliffordErgodicity.lean": [
       "hurwitz_octonion_8d_single_observer_zero_blindspot",
@@ -132,6 +42,124 @@
       "zero_sfu_fma_unit_polisher_quadratic_contraction",
       "hpp_tlm_90deg_headon_unitary_wave_scattering"
     ],
+    "ChiralDMAndVariationalPhi4.lean": [
+      "chiral_dm_antisymmetric_and_variational",
+      "llg_lyapunov_dissipation_exact",
+      "joint_quartic_lg4_exact_gradient_and_lyapunov",
+      "rational_saturating_phi4_cures_period2_overshoot",
+      "coupled_exact_xaxb_fixed_point_vs_cross_stage_shock",
+      "marchenko_pastur_cross_alignment_row_perm_collapse",
+      "born_weighted_orthogonal_value_pool_decomposition"
+    ],
+    "CnoidalQuadrature.lean": [
+      "stereographic_quadrature_unit",
+      "quadrature_circle_identity",
+      "quadrature_vanishes_at_endpoints",
+      "quadrature_max_at_midpoint",
+      "flatt_pythagorean_rail_64",
+      "pade_sqrt_cubic_residual",
+      "pade_sqrt_growth_trapped",
+      "pade_sqrt_shrink_trapped"
+    ],
+    "CompetingHazardAndQQ.lean": [
+      "hazard_denom_positive",
+      "hazard_three_channel_simplex",
+      "rational_cubic_survival_bounded",
+      "luders_subunit_qq_zero",
+      "luders_cue_order_asymmetry_witness"
+    ],
+    "DarkSectorAndHolonomy.lean": [
+      "hopfZ_normSq_exact",
+      "hopfZ_erases_z2_sign",
+      "hopfZ_erases_right_u1_fiber",
+      "cayley_xy_commutator",
+      "closed_loop_return_ne_erasure",
+      "jia_cone_half_pi_safe"
+    ],
+    "FLINTAndIkedaStencils.lean": [
+      "householder4_normSq_preserved",
+      "householder4_involution_exact",
+      "ikeda_odd_stencil_cancels_gradient_bias"
+    ],
+    "GenesisPrimeTensionAndCayleyPassivity.lean": [
+      "method2_zero_tension_iff_prime_witness",
+      "mobius_kalmar_dual_resolvents_exact",
+      "local_springs_buckle_at_zero_wall",
+      "prime_ligaments_restore_positive_stiffness",
+      "lps_eight_primes_four_squares_ramanujan",
+      "cayley_schur_passivity_defect_identity",
+      "warburg_half_order_bisector_passivity"
+    ],
+    "GudermannianBridge.lean": [
+      "gc_cayley_normSq",
+      "gc_positive_depth_clamp"
+    ],
+    "HarmonicChordAndNestedCavity.lean": [
+      "quaternion_chebyshev_chord_harmonics_exact",
+      "helmholtz_consonance_dissonance_conservation",
+      "nested_shell_coherent_rabi_vs_classical_diffusion",
+      "antipodal_quarter_turn_phase_interference",
+      "default_mode_reflective_cavity_mode_selection_and_seam_escape",
+      "selective_enstrophy_damping_preserves_fundamental_chord",
+      "four_bucket_nested_cavity_energy_conservation",
+      "world_echo_efference_copy_reality_verification",
+      "toroidal_throat_symmetric_poles_and_ahp_recirculation"
+    ],
+    "JointNullspace.lean": [
+      "vecScale_length",
+      "dot_scale_left",
+      "dot_add_left",
+      "alphaedit_zero_interference",
+      "dual_gradmax_zero_step0_shock"
+    ],
+    "ModularLanglandsAndContextuality.lean": [
+      "weil_subunit_denom_pos_and_z2_character",
+      "cnoidal_fork_elliptic_cross_ratio",
+      "elliptic_x3_minus_x_modular_rns_primes",
+      "atg_rect3x4_triple_six_vs_hull_seven",
+      "cat0_reshetnyak_quad_detects_4cycle_lie",
+      "anselmi_midpoint_deadzone_bifurcation",
+      "disjunction_sure_thing_interference_violation",
+      "leggett_garg_classical_vs_cayley_spinor"
+    ],
+    "RNSClockPeriod.lean": [
+      "rns_period_exact",
+      "rns_lcm_exact",
+      "rrns_min_six_prime_period",
+      "rns_crt_collision_free",
+      "rrns_any_6_of_8_collision_free",
+      "rrns_single_error_unique_correction"
+    ],
+    "SU2CayleyNorm.lean": [
+      "qmul_normSq",
+      "cayley_rotor_normSq",
+      "cayley_step_preserves_scaled_norm",
+      "hopf_fiber_normSq"
+    ],
+    "SpacetimeAndCausalDiamond.lean": [
+      "sta_gamma_clifford_relations",
+      "sta_pseudoscalar_sq_neg_one",
+      "sta_even8_spatial_rotor_norm",
+      "conformal_null_cone_blind_to_scale",
+      "conformal_diamond_volume_locks_scale",
+      "causal_diamond_idle_zero_and_pinch_deficit"
+    ],
+    "SpinorLoopedLoxoRelAndLLB.lean": [
+      "conformal_mobius_sphere_norm_and_rapidity_conditioning_vs_turnover",
+      "even_dim_gyroscopic_cubic_minimal_polynomial_and_cayley_orthogonality",
+      "poincare_llb_mobius_purity_identity_and_gyrogroup_zeeman_inward_pull",
+      "loxo_rel_doppler_passivity_and_gilbert_decay_ordering",
+      "chiral_pair_2to1_gqa_quadrature_decrushing_vs_naive_colinear_collapse",
+      "pure_bilinear_chiral_parity_and_hessian_overshoot_valve_closure",
+      "ewald_far_field_am_gm_positivity_and_mp2s_trace_optimality"
+    ],
+    "VernierPLLAndTelescopingNucleus.lean": [
+      "survival_threshold_extinguishes_echo_vs_leaky_tail",
+      "jitter_washout_selective_comb_release",
+      "zero_sfu_pll_tempo_stretch_contraction",
+      "mod12_counter_rotating_shells_isolate_primes",
+      "telescoping_nucleus_reversible_unbinding_to_origin"
+    ],
     "VortexDipoleSwizzleAndDualPrimeGraph.lean": [
       "stokes_2d_sheet_rolls_up_into_counter_rotating_vortex_dipole_and_aspect_drag",
       "gf2_disjoint_xor_swizzle_bijection_and_smem_bank_conflict_free",
@@ -140,24 +168,5 @@
       "leave_one_digit_out_three_side_two_thirds_coverage_and_blind_shift",
       "dual_near_far_prime_graph_energy_incompatibility_detector"
     ]
-  },
-  "files": {
-    "SU2CayleyNorm.lean": "9d7227572b809e0852396d030754570c806c444680a644a4d4f94f74497dcb52",
-    "JointNullspace.lean": "8d1d68e244a8f826e5cfc338e4e8825134229524c49211657ca34d1d2eb1fe61",
-    "RNSClockPeriod.lean": "6ff6cd13ada166757dc4ca8bb44c60c9ccf5d2a4e53c0dac1ee36dd2de111be2",
-    "GudermannianBridge.lean": "755c9ec8aa26ffc07c5ca894a94599c92dbf55dfc8c19f68abe56d164eb9dc34",
-    "CnoidalQuadrature.lean": "e342ba4fa0f4340f63dc0993b1dcb7fda670ceac11b54b8d2b2e82d60b4771ad",
-    "DarkSectorAndHolonomy.lean": "3e49d8823122e73c4a87e35db98347c64504b4e2a99962605a2eafed590d17ef",
-    "CompetingHazardAndQQ.lean": "5f7482266f80055d787f3e5e831ca798407c5812f638ea2ac88439b448ad3864",
-    "BilateralSheafAndBAC.lean": "f8d9f1c07844286c071c43d41fdccbe69b3a3a000c405aa9b58c3f7e7a5583d6",
-    "FLINTAndIkedaStencils.lean": "900d2b49567cc8b571fabc327f5d46b97c6af270658531917f9f3e7b577703b0",
-    "SpacetimeAndCausalDiamond.lean": "603bbfc93a9a9963566aff5d7b7392191e0270e62a894ec60dc7de6eee57a346",
-    "ModularLanglandsAndContextuality.lean": "d9a12dfe01f5f7993ecc7cb6224f56193921d5dc5166ed70c89f3f0bd6359aea",
-    "GenesisPrimeTensionAndCayleyPassivity.lean": "ccd484fb1d233d898fe3f5be9691d7811f5323ab4d66233f29097b51172f1e8c",
-    "ChiralDMAndVariationalPhi4.lean": "215d0c7e84cb074258f5065c3097e1496d9298a4dbd95c339d9d05ed7d868a06",
-    "HarmonicChordAndNestedCavity.lean": "8b87a600c3b243abd3ad6d3b468988f87597a5a607f01f1a63d6aab5f37341a9",
-    "VernierPLLAndTelescopingNucleus.lean": "7cd3af66ab4e2a359bde5e1e6c7a869cf99760806982f70ee48b673413fecab2",
-    "BilateralZeroDivisorAndCliffordErgodicity.lean": "c6e630fae0e091436e1258e445a5921dcadc5488600505e2ece123fb5f965eaf",
-    "VortexDipoleSwizzleAndDualPrimeGraph.lean": "901dcc6c4d1b69c66d8c5b780766ec00f184fd5364618bdb821a177b872b69b3"
   }
 }
