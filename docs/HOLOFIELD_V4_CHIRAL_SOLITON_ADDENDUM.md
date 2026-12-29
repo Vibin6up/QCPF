@@ -18,21 +18,21 @@ limitations under the License.
 
 **Author:** Michael Rainwater  
 **License:** Apache License, Version 2.0 (100% clean-room; zero code, PTX, or weights copied from `LicenseRef-MITNC-1.0` sources)  
-**Upstream Formal Proofs:** [`ChiralDMAndVariationalPhi4.lean`](../lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean) (`7` thms) & [`HarmonicChordAndNestedCavity.lean`](../lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean) (`9` thms) — **`14` modules / `83` theorems total** in [`SPEC_LOCK.json`](../lean/QCPFInvariants/SPEC_LOCK.json)  
+**Upstream Formal Proofs:** [`ChiralDMAndVariationalPhi4.lean`](../lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean) (`7` thms), [`HarmonicChordAndNestedCavity.lean`](../lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean) (`9` thms) & [`VernierPLLAndTelescopingNucleus.lean`](../lean/QCPFInvariants/VernierPLLAndTelescopingNucleus.lean) (`5` thms) — **`15` modules / `88` theorems total** in [`SPEC_LOCK.json`](../lean/QCPFInvariants/SPEC_LOCK.json)  
 **Mathematical Basis:** §2.5, §6.5 & §8 of [`QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md)
 
 ---
 
-## 1. Safe Integration Timing (Zero Collision With Active `v4.0` Build)
+## 1. Safe Integration Timing (Status: `Holofield` `eef9be2` Already Includes `Sprint Q7`)
 
-Apply this addendum inside `Vibin6up/Holofield` **after** the in-flight `Sprints Q0–Q6` edits finish and pass `202/202` + Gates `Q-01`–`Q-08` (or append directly as **`Sprints Q7 & Q8`** right before flipping `bilateral_v4=True`).
+`Vibin6up/Holofield` commit **`eef9be2`** already merged `v4.0 + Sprint Q7` (`13` Lean modules / `74` theorems, Gates `Q-01`–`Q-09`). Upgrading `Holofield` to **`v4.1` (`Sprint Q8`, `Gate Q-10`)** only requires syncing **Modules 14 & 15** and implementing **`Tasks Q8.1–Q8.7`**.
 
 ### 1.1 Sync Checklist From Companion Repo `Vibin6up/QCPF`
 
-1. Copy both `lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean` and `lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean` into `Holofield`'s `lean/HolofieldInvariants/`, replacing `namespace QCPF.` / `end QCPF.` with `namespace Holofield.` / `end Holofield.`.
-2. Add `` `ChiralDMAndVariationalPhi4 `` and `` `HarmonicChordAndNestedCavity `` to `lean/HolofieldInvariants/lakefile.lean`, run `lake build` offline (`0` errors, `0` warnings, `0` `sorry`/`admit`/`axiom`), and update `lean/HolofieldInvariants/SPEC_LOCK.json` (`14` files, `83` theorems).
-3. Update `tests/test_holofield_lean_v4_invariants.py` to assert `files == 14`, `theorems == 83`, and mirror both `test_09_chiral_dm_variational_phi4_xaxb_mp_and_nf4` and `test_10_harmonic_chord_nested_wheel_rabi_and_spontaneous_cavity` from [`tests/test_qcpf_invariants.py`](../tests/test_qcpf_invariants.py).
-4. Sync `docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md` and `NOTICE` citations crediting `@cirnosad` (*Korobochka*) / [`evaccorp/HexODE`](https://github.com/evaccorp/HexODE) (strictly clean-room mathematical literature, zero code/PTX/weights copied), Landau–Lifshitz–Gilbert, Dzyaloshinskii–Moriya, Bogdanov–Yablonskii, Marchenko–Pastur, Dettmers `NF4`, Helmholtz, Plomp–Levelt, Canolty–Knight, Klimesch, Raichle, Deco–Jirsa–McIntosh, Farhi–Gutmann, and Kraichnan.
+1. Copy both `lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean` and `lean/QCPFInvariants/VernierPLLAndTelescopingNucleus.lean` into `Holofield`'s `lean/HolofieldInvariants/`, replacing `namespace QCPF.` / `end QCPF.` with `namespace Holofield.` / `end Holofield.`.
+2. Add `` `HarmonicChordAndNestedCavity `` and `` `VernierPLLAndTelescopingNucleus `` to `lean/HolofieldInvariants/lakefile.lean`, run `lake build` offline (`0` errors, `0` warnings, `0` `sorry`/`admit`/`axiom`), and update `lean/HolofieldInvariants/SPEC_LOCK.json` (`15` files, `88` theorems).
+3. Update `tests/test_holofield_lean_v4_invariants.py` to assert `files == 15`, `theorems == 88`, and mirror both `test_10_harmonic_chord_nested_wheel_rabi_and_spontaneous_cavity` and `test_11_vernier_pll_jitter_honesty_and_telescoping_nucleus` from [`tests/test_qcpf_invariants.py`](../tests/test_qcpf_invariants.py).
+4. Sync `docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md` and `NOTICE` citations adding Helmholtz, Plomp–Levelt, Canolty–Knight, Klimesch, Raichle, Deco–Jirsa–McIntosh, Farhi–Gutmann, Kraichnan, Fiete–Burak–Brookings (2008), and Gardner (2005).
 
 ---
 
@@ -114,6 +114,14 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 - **Target files:** `holofield/spinor_math.py`, `holofield/holosphere.py`, `holofield/cuda/su2_cayley_kernel.cu`.
 - **Change:** Replace the asymmetric `[0.04f, 1.0f]` Stage-II clamp (where `phi == 1.0f` forces `w_quad = phi * (1 - phi) == 0.0f` perseverative lock-in) with symmetric `[0.04f, 0.96f]` (`w_quad >= 0.0384f` at both poles) and apply a post-burst refractory `AHP` recirculation current `-dt * gamma_ahp * post_burst_mask * (phi - 0.5f)` immediately after action/BTSP emission, smoothly recycling committed solitons back to the $\Phi = 0.5$ Clifford-torus possibility equator (`Implosion -> Emit -> Expansion`).
 
+### Task Q8.6 — Adaptive Vernier Comb `PLL` Tempo Tracker & Survival-Threshold Jitter Drop-to-Silence
+- **Target files:** `holofield/wave_bus.py`, `holofield/holosphere.py`.
+- **Change:** Add a zero-SFU master tempo scale `alpha_tempo` `PLL` tracking blind tempo stretches on `RRNS`/`2QCFA` streams, replace linear leaky echo retention with hard **survival-threshold bonds** (`theta_surv`, extinguishing sub-threshold decoys identically to `0.0`), and enforce a **Debye–Waller jitter gate** releasing fast combs smoothly to `0.0` / `P_abstain` when timing jitter washes out their phase coherence.
+
+### Task Q8.7 — Telescoping Cycle-Close Nucleus Promotion (`SU(2)`/`GHRR` Provenance Anchor)
+- **Target files:** `holofield/holon.py`, `holofield/recursive_language.py`, `holofield/wave_bus.py`.
+- **Change:** When `ExecutiveEventBoundaryDetector` closes a cycle, bind the resolved ring into a promoted `SU(2)`/`GHRR` summary nucleus $N_t = C_t \cdot N_{t-1}$ pinned as the next shell's fixed `c_0` anchor (protected in `Holon` nullspace), storing conjugate key $\bar{C}_t$ so episodic provenance unbinds losslessly back to Episode `0` (honestly bounded by `Holon`/`MoRAM` orthogonal rank capacity).
+
 ### Preregistered Falsification Gate `Q-10`
 
 | Metric | Target (`PASS`) | Falsification Control |
@@ -123,3 +131,5 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 | `200`-tick zero-stimulus dark-room test ($\Psi_{\mathrm{ext}} = 0$) | `0.0%` V1 hallucination; `0` unverified `VERIFIED` writes; `>= 90%` spontaneous `HYPOTHESIS` chord nucleation breaching $\mathcal{E}_{\mathrm{seam}}$ | Unchecked feedback hallucinates V1 or commits unverified memories |
 | World-echo promotion | Promotes strictly after matching sensory reflection (`G_real > theta_echo`) | Zero-echo daydream stays `HYPOTHESIS` (`G_real == 0`) |
 | Open toroidal throat & `AHP` non-lock-in | `w_quad >= 0.0384` across `[0.04, 0.96]`; `0` frozen upper-pole slots; post-burst `AHP` returns `0.96 -> |phi - 0.5| < 0.01` without undershoot | Asymmetric `[0.04, 1.0]` clamp freezes `phi == 1.0` permanently (`d_phi == 0`) |
+| Vernier `PLL` `+18%` tempo lock, survival extinction & jitter honesty | `|tempo_est - 1.18| < 1e-3`; sub-threshold decoy `== 0.0`; extreme jitter releases all `8/8` combs (`0` false CRT periods) | Fixed-rate drift `> 0.15`; leaky trace keeps decoy `> 0.10` |
+| `16`-level telescoping nucleus unbinding | Recovered Episode `0` error `< 1e-6` | Unchained flat overwrites lose origin provenance |

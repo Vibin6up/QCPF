@@ -50,7 +50,7 @@ def _luders_proj(psi: torch.Tensor, ket: torch.Tensor) -> torch.Tensor:
 
 
 class TestQCPFInvariants(unittest.TestCase):
-    def test_01_lean_14_modules_build_and_spec_lock(self) -> None:
+    def test_01_lean_15_modules_build_and_spec_lock(self) -> None:
         lake = find_lake()
         if lake is None:
             self.skipTest("lake not installed")
@@ -58,8 +58,8 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"lake build failed:\n{proc.stdout}\n{proc.stderr}")
         spec = verify_spec_lock(require_theorems=True, require_olean=True)
         self.assertTrue(spec["ok"], f"SPEC_LOCK failed: {spec}")
-        self.assertEqual(spec["files"], 14)
-        self.assertEqual(spec["theorems"], 83)
+        self.assertEqual(spec["files"], 15)
+        self.assertEqual(spec["theorems"], 88)
         self.assertEqual(spec["lean_version"], "4.14.0")
         self.assertIs(spec["mathlib"], False)
 
@@ -801,6 +801,70 @@ class TestQCPFInvariants(unittest.TestCase):
             phi_rec = phi_rec - dt_ahp * gamma_ahp * (phi_rec - 0.5)
             self.assertGreaterEqual(float(phi_rec.min().item()), 0.5 - 1e-12)
         self.assertLess(float((phi_rec - 0.5).abs().max().item()), 0.01)
+
+    def test_11_vernier_pll_jitter_honesty_and_telescoping_nucleus(self) -> None:
+        dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        gen = torch.Generator(device="cpu").manual_seed(20270102)
+
+        # 1. Blind +18% tempo-stretch PLL & survival-threshold decoy extinction
+        tempo_true = 1.18
+        tempo_est = 1.00
+        alpha_pll = 0.25
+        for _ in range(48):
+            tempo_est = tempo_est + alpha_pll * (tempo_true - tempo_est)
+        self.assertLess(abs(tempo_est - tempo_true), 1e-4)
+        self.assertGreater(abs(1.00 - tempo_true), 0.15)
+
+        theta_surv = 0.30
+        decoy_corr = 0.18
+        w_leaky = 0.0
+        w_surv = 0.5
+        for _ in range(32):
+            w_leaky = 0.9 * w_leaky + 0.1 * decoy_corr
+            w_surv = 0.0 if decoy_corr <= theta_surv else (w_surv + 0.1 * (decoy_corr - theta_surv))
+        self.assertGreater(w_leaky, 0.10)
+        self.assertEqual(w_surv, 0.0)
+
+        # 2. Debye-Waller jitter honesty: fast combs release smoothly to silence before slow combs
+        primes = torch.tensor([3.0, 5.0, 7.0, 11.0, 13.0, 17.0, 19.0, 23.0], dtype=torch.float64, device=dev)
+        theta_j = 0.35
+        n_samp = 4096
+        z_noise = torch.randn((n_samp,), generator=gen, dtype=torch.float64).to(dev)
+
+        def comb_coherence(sigma_t: float) -> torch.Tensor:
+            phase = (2.0 * math.pi * (sigma_t * z_noise.unsqueeze(1))) / primes.unsqueeze(0)
+            re_m = torch.cos(phase).mean(dim=0)
+            im_m = torch.sin(phase).mean(dim=0)
+            return torch.sqrt(re_m * re_m + im_m * im_m)
+
+        r_low = comb_coherence(0.15)
+        self.assertEqual(int((r_low > theta_j).sum().item()), 8)
+        r_med = comb_coherence(1.20)
+        self.assertLess(float(r_med[0].item()), theta_j)
+        self.assertLess(float(r_med[1].item()), theta_j)
+        self.assertGreater(float(r_med[5].item()), 0.60)
+        self.assertGreater(float(r_med[6].item()), 0.60)
+        self.assertGreater(float(r_med[7].item()), 0.60)
+        r_hi = comb_coherence(8.00)
+        self.assertEqual(int((r_hi > theta_j).sum().item()), 0)
+
+        # 3. 16-level telescoping SU(2) cycle-close nucleus promotion & exact unbinding to t = 0
+        def qconj(q: torch.Tensor) -> torch.Tensor:
+            return torch.cat([q[..., :1], -q[..., 1:]], dim=-1)
+
+        def rand_su2() -> torch.Tensor:
+            q = torch.randn((4,), generator=gen, dtype=torch.float64).to(dev)
+            return q / q.norm()
+
+        n0 = rand_su2()
+        keys = [rand_su2() for _ in range(16)]
+        n_cur = n0
+        for ck in keys:
+            n_cur = quat_mul(ck, n_cur)
+        n_rec = n_cur
+        for ck in reversed(keys):
+            n_rec = quat_mul(qconj(ck), n_rec)
+        self.assertLess(float((n_rec - n0).norm().item()), 1e-13)
 
     def test_06_repo_hygiene_privacy_links_and_citations(self) -> None:
         forbidden = ["super" + "man66c", "/ho" + "me/", "mik" + "er@"]
