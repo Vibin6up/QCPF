@@ -25,6 +25,10 @@ Key Foundational References & Conceptual Acknowledgments:
     Dzyaloshinskii, I. (1958); Moriya, T. (1960); Bogdanov, A. N., &
     Yablonskii, D. A. (1989); Marchenko, V. A., & Pastur, L. A. (1967);
     Dettmers, T., et al. (NeurIPS 2023, QLoRA NF4).
+  - Helmholtz, H. von (1863); Plomp, R., & Levelt, W. J. M. (1965);
+    Canolty, R. T., & Knight, R. T. (2010); Klimesch, W. (2013);
+    Raichle, M. E. (2015); Deco, G., Jirsa, V. K., & McIntosh, A. R. (2011);
+    Farhi, E., & Gutmann, S. (1998); Kraichnan, R. H. (1967).
   - Flatt, M. T. (2026, arXiv:2612.41419): "Quantum Yang-Mills Existence,
     Non-Classical Duality, and the 1/64 Spectral Mass Gap."
   - Say, A. C. C. (2026, arXiv:2612.42871): "Polynomial-time quantum advantage

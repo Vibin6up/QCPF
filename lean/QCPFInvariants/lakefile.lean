@@ -19,5 +19,6 @@ lean_lib QCPFInvariants where
     `SpacetimeAndCausalDiamond,
     `ModularLanglandsAndContextuality,
     `GenesisPrimeTensionAndCayleyPassivity,
-    `ChiralDMAndVariationalPhi4
+    `ChiralDMAndVariationalPhi4,
+    `HarmonicChordAndNestedCavity
   ]

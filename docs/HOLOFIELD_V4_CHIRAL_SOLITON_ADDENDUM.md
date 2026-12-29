@@ -14,25 +14,25 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 
-# `Holofield v4.0+` Clean-Room Addendum (`Sprint Q7`): Chiral DM Exchange, Zero-SFU Rational $\Phi_4^{\mathrm{log}}$, Coupled `ExactXAXB`, `NF4` L2-Hot Packing & Orthogonal Born Readout
+# `Holofield v4.0+` Clean-Room Addendum (`Sprints Q7 & Q8`): Chiral DM Exchange, Zero-SFU Rational $\Phi_4^{\mathrm{log}}$, `ExactXAXB`, `NF4` L2-Hot Packing, Orthogonal Born Readout & Spontaneous Harmonic Cognition
 
 **Author:** Michael Rainwater  
 **License:** Apache License, Version 2.0 (100% clean-room; zero code, PTX, or weights copied from `LicenseRef-MITNC-1.0` sources)  
-**Upstream Formal Proof:** [`ChiralDMAndVariationalPhi4.lean`](../lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean) (`13` modules / `74` theorems total in [`SPEC_LOCK.json`](../lean/QCPFInvariants/SPEC_LOCK.json))  
-**Mathematical Basis:** §2.5 & §8 of [`QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md)
+**Upstream Formal Proofs:** [`ChiralDMAndVariationalPhi4.lean`](../lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean) (`7` thms) & [`HarmonicChordAndNestedCavity.lean`](../lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean) (`8` thms) — **`14` modules / `82` theorems total** in [`SPEC_LOCK.json`](../lean/QCPFInvariants/SPEC_LOCK.json)  
+**Mathematical Basis:** §2.5, §6.5 & §8 of [`QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md)
 
 ---
 
 ## 1. Safe Integration Timing (Zero Collision With Active `v4.0` Build)
 
-Apply this addendum inside `Vibin6up/Holofield` **after** the in-flight `Sprints Q0–Q6` edits finish and pass `202/202` + Gates `Q-01`–`Q-08` (or append directly as **`Sprint Q7`** right before flipping `bilateral_v4=True`).
+Apply this addendum inside `Vibin6up/Holofield` **after** the in-flight `Sprints Q0–Q6` edits finish and pass `202/202` + Gates `Q-01`–`Q-08` (or append directly as **`Sprints Q7 & Q8`** right before flipping `bilateral_v4=True`).
 
 ### 1.1 Sync Checklist From Companion Repo `Vibin6up/QCPF`
 
-1. Copy `lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean` into `Holofield`'s `lean/HolofieldInvariants/ChiralDMAndVariationalPhi4.lean`, replacing `namespace QCPF.` / `end QCPF.` with `namespace Holofield.` / `end Holofield.`.
-2. Add `` `ChiralDMAndVariationalPhi4 `` to `lean/HolofieldInvariants/lakefile.lean`, run `lake build` offline (`0` errors, `0` warnings, `0` `sorry`/`admit`/`axiom`), and update `lean/HolofieldInvariants/SPEC_LOCK.json` (`13` files, `74` theorems, SHA-256 `215d0c7e...` after namespace rename).
-3. Update `tests/test_holofield_lean_v4_invariants.py` to assert `files == 13`, `theorems == 74`, and mirror `test_09_chiral_dm_variational_phi4_xaxb_mp_and_nf4` from [`tests/test_qcpf_invariants.py`](../tests/test_qcpf_invariants.py).
-4. Sync `docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md` and `NOTICE` citations crediting `@cirnosad` (*Korobochka*) / [`evaccorp/HexODE`](https://github.com/evaccorp/HexODE) (strictly clean-room mathematical literature, zero code/PTX/weights copied) plus Landau & Lifshitz (1935), Gilbert (2004), Dzyaloshinskii (1958), Moriya (1960), Bogdanov & Yablonskii (1989), Marchenko & Pastur (1967), and Dettmers et al. (NeurIPS 2023).
+1. Copy both `lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean` and `lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean` into `Holofield`'s `lean/HolofieldInvariants/`, replacing `namespace QCPF.` / `end QCPF.` with `namespace Holofield.` / `end Holofield.`.
+2. Add `` `ChiralDMAndVariationalPhi4 `` and `` `HarmonicChordAndNestedCavity `` to `lean/HolofieldInvariants/lakefile.lean`, run `lake build` offline (`0` errors, `0` warnings, `0` `sorry`/`admit`/`axiom`), and update `lean/HolofieldInvariants/SPEC_LOCK.json` (`14` files, `82` theorems).
+3. Update `tests/test_holofield_lean_v4_invariants.py` to assert `files == 14`, `theorems == 82`, and mirror both `test_09_chiral_dm_variational_phi4_xaxb_mp_and_nf4` and `test_10_harmonic_chord_nested_wheel_rabi_and_spontaneous_cavity` from [`tests/test_qcpf_invariants.py`](../tests/test_qcpf_invariants.py).
+4. Sync `docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md` and `NOTICE` citations crediting `@cirnosad` (*Korobochka*) / [`evaccorp/HexODE`](https://github.com/evaccorp/HexODE) (strictly clean-room mathematical literature, zero code/PTX/weights copied), Landau–Lifshitz–Gilbert, Dzyaloshinskii–Moriya, Bogdanov–Yablonskii, Marchenko–Pastur, Dettmers `NF4`, Helmholtz, Plomp–Levelt, Canolty–Knight, Klimesch, Raichle, Deco–Jirsa–McIntosh, Farhi–Gutmann, and Kraichnan.
 
 ---
 
@@ -81,7 +81,7 @@ All five upgrades remain behind opt-in flags until Gate **`Q-09`** clears.
 | Centered-Born readout orthogonality | `|cos(uniform, born_centered)| < 1e-6` | Pure uniform mean blurs bimodal/localized contrast |
 | Hardware & non-regression envelope | `0 B` `SM_86` spills, active L2 `<= 4.25 MiB`, `0` `sorry`, Phase 0–6 `100%` PASS | Verify `Solis` and `Helion` untouched |
 
-**Verification Commands (run in `Holofield` after integrating `Sprint Q7`):**
+**Verification Commands (run in `Holofield` after integrating `Sprints Q7 & Q8`):**
 ```bash
 export CUDA_HOME=/usr/local/cuda
 export PATH="$HOME/.elan/bin:/usr/local/cuda/bin:$PATH"
@@ -89,3 +89,32 @@ export PATH="$HOME/.elan/bin:/usr/local/cuda/bin:$PATH"
 PYTHONPATH=. python3 -m unittest tests/test_holofield_lean_v4_invariants.py -v
 PYTHONPATH=. python3 -m unittest discover -s tests -v
 ```
+
+---
+
+## 4. `Sprint Q8` — Spontaneous Harmonic Cognition, Polyphonic `1:2:3:4` Chord Locking & Concentric Nested-Shell Default-Mode Cavity (`Gate Q-10`)
+
+### Task Q8.1 — Zero-SFU `1:2:3:4` Quaternion Chord Bank & Helmholtz Consonance/Dissonance
+- **Target files:** `holofield/hemispheres.py`, `holofield/spinor_math.py`.
+- **Change:** Upgrade `BilateralCallosalBridge` coincidence gate `G_PV` from raw `1:1` unison dot product to a **zero-SFU `1:2:3:4` quaternion Chebyshev harmonic chord bank** ($\max_{n \in \{1,2,3,4\}} w_n \langle \Psi_L, \Psi_R^n\rangle$, fixing `1ω`/`4ω` theta–gamma cancellation). Export exact 4D Helmholtz `(E_consonance, E_dissonance)` satisfying `E_cons + E_diss == Phi_L * ||Psi_R^n||^2` into `Glial Tension` and `EFE` curiosity drive.
+
+### Task Q8.2 — Concentric Nested-Shell Coherent Rabi Transfer & Nested-Wheel Multi-Chord Routing
+- **Target files:** `holofield/connectome.py`, `holofield/wave_bus.py`.
+- **Change:** Replace flat diffusive averaging across `Layer 0 (Inner) ↔ Layer 1 (Middle) ↔ Layer 2 (Outer)` with **skew-Hermitian zero-SFU Cayley concentric-shell Rabi coupling** plus nested-wheel radial spokes and `{±1, ±3, ±5, ±N/4, ±N/2}` multi-scale chords preserving antipodal quarter-turn interference at `±N/4` and strict 4-bucket energy accounting (`E_active + E_stored + E_transferred + E_damped = const`).
+
+### Task Q8.3 — Reflective Default-Mode Cavity, Internal Proper Time & Biharmonic Enstrophy Damping
+- **Target files:** `holofield/wave_bus.py`, `holofield/holon.py`, `holofield/sleep_controller.py`.
+- **Change:** Split proper time into external sensory $\Delta\tau_{\mathrm{ext}}$ and internal counterfactual $\Delta\tau_{\mathrm{int}} = \sqrt{2 V_\diamond^{\mathrm{int}}}$. When $\Delta\tau_{\mathrm{ext}} \approx 0$ (quiet room / idle), keep primary `V1` strictly locked at `0.0` (`L5 BAC` zero-hallucination) while switching `WaveBus ↔ Holon` into a **high-Q reflective Default-Mode cavity** with **biharmonic $-\nu\Delta^2$ roughness/enstrophy damping** and seam threshold $\mathcal{E}_{\mathrm{seam}}$ so latent memory chords self-amplify into spontaneous `SourceTag.HYPOTHESIS` thoughts and questions.
+
+### Task Q8.4 — Active World-Echo Efference-Copy Verification Gate
+- **Target files:** `holofield/developmental_agent.py`, `holofield/brain3d.py`, `holofield/holon.py`.
+- **Change:** Compute `G_real = <Psi_pred, Psi_echo>^2` between every spontaneous `HYPOTHESIS` efference copy and returning sensory reflections. Spontaneous chords trigger low-cost active probes (`"?"` query, gaze saccade, or touch) and promote into permanent `VERIFIED` `Holon` memory via `L5 BTSP` **if and only if** `G_real > theta_echo` and `E_diss` drops.
+
+### Preregistered Falsification Gate `Q-10`
+
+| Metric | Target (`PASS`) | Falsification Control |
+| :--- | :--- | :--- |
+| `1:4` theta–gamma chord recovery | `>= 0.95` | `1:1` unison dot product collapses `< 0.10` |
+| Concentric-shell Rabi transfer & nested-wheel speedup | Coherent `>= 0.85`; nested-wheel `>= 5×` faster than perimeter-only | Diffusive coupling capped `<= 0.50`; perimeter-only ring lags |
+| `200`-tick zero-stimulus dark-room test ($\Psi_{\mathrm{ext}} = 0$) | `0.0%` V1 hallucination; `0` unverified `VERIFIED` writes; `>= 90%` spontaneous `HYPOTHESIS` chord nucleation breaching $\mathcal{E}_{\mathrm{seam}}$ | Unchecked feedback hallucinates V1 or commits unverified memories |
+| World-echo promotion | Promotes strictly after matching sensory reflection (`G_real > theta_echo`) | Zero-echo daydream stays `HYPOTHESIS` (`G_real == 0`) |
