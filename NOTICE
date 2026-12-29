@@ -1,0 +1,50 @@
+QCPF — Quantum-Classical Possibility Fields
+Copyright 2026 Michael Rainwater
+
+Licensed under the Apache License, Version 2.0. See LICENSE for full terms.
+
+Provenance & Clean-Room Attribution:
+QCPF assembles, formally verifies in Lean 4.14.0, and prepares for empirical
+falsification existing mathematical, physical, geometric, and neurobiological
+results published independently across separate literatures. Zero external
+source code, CUDA kernels, or model weights are copied.
+
+Companion Repositories (Apache-2.0):
+  - Vibin6up/Holofield (https://github.com/Vibin6up/Holofield)
+  - Vibin6up/Solis     (https://github.com/Vibin6up/Solis)
+  - Vibin6up/Helion    (https://github.com/Vibin6up/Helion)
+  - Vibin6up/LocalRSI  (https://github.com/Vibin6up/LocalRSI)
+
+Key Foundational References & Conceptual Acknowledgments:
+  - Korobochka (@cirnosad) (2025): "Relativistic Soliton Mechanics",
+    "Quantum Mechanics from the Schwinger Limit: A Wave-Based Construction",
+    and the SpinorFlow reference architecture.
+  - Flatt, M. T. (2026, arXiv:2612.41419): "Quantum Yang-Mills Existence,
+    Non-Classical Duality, and the 1/64 Spectral Mass Gap."
+  - Say, A. C. C. (2026, arXiv:2612.42871): "Polynomial-time quantum advantage
+    in language recognition for all sublogarithmic space bounds."
+  - Yu, B. (2026, arXiv:2612.40287 / arXiv:2612.38462): "Dual-Interaction Wave
+    Dynamics (DIWD)" and "Padong."
+  - Chuklanov, P. (2026, arXiv:2611.33942): "Empirical De-Quantization and
+    Norm-Controlled Spectral Audit of Quantum Cognition Machine Learning."
+  - Hestenes, D.; Doran, C., & Lasenby, A. (2003): "Geometric Algebra for
+    Physicists" (Cambridge Univ. Press); Lasenby, Doran, & Gull (1998, GTG).
+  - Zeeman, E. C. (1964); Hawking, S. W., King, A. R., & McCarthy, P. J.
+    (1976); Malament, D. B. (1977); Myrheim, J. (1978); Bombelli, L., Lee, J.,
+    Meyer, D., & Sorkin, R. D. (1987); Gibbons, G. W., & Solodukhin, S. N.
+    (2007); Roy, M., Sinha, D., & Surya, S. (2013): Lorentzian causal-order &
+    causal-diamond metric/curvature reconstruction.
+  - Busemeyer, J. R., Wang, Z., Pothos, E. M., Khrennikov, A., & Dzhafarov,
+    E. N.: Open-quantum GKSL cognition, Contextuality-by-Default, and QQ == 0.
+  - Cheng, V., Liu, J., Sul, S. H., Baig, Y., Yau, M., & Re, C. (2026,
+    arXiv:2612.33762, HazyResearch/platos-key) and Kozachkov, L., Kastanenka,
+    K. V., & Krotov, D. (2023, PNAS) — cited via Solis.
+  - @tomdcore (Tomas Correia, Toolbloxindex/OpenStriker, MIT), Sachek, D.
+    (SachekDenis/SpinorMind, MIT), evaccorp/MarsMV4, mbzuai-oryx/LoopedWSP
+    (arXiv:2612.41432, MIT), JetBrains Research (jet-complexity/ai-complexity-
+    notes, CC-BY-4.0), and Gibbs, I., & Candes, E. J. (NeurIPS 2021) — cited
+    via Helion.
+  - Jackson, J. (2026, SymbioteOS, MIT) — cited via Holofield.
+
+Full bibliography (150+ verified citations) is maintained in
+docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md Section 9.

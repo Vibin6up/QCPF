@@ -1,0 +1,79 @@
+{
+  "package": "QCPFInvariants",
+  "lean_version": "4.14.0",
+  "mathlib": false,
+  "theorems": {
+    "SU2CayleyNorm.lean": [
+      "qmul_normSq",
+      "cayley_rotor_normSq",
+      "cayley_step_preserves_scaled_norm",
+      "hopf_fiber_normSq"
+    ],
+    "JointNullspace.lean": [
+      "vecScale_length",
+      "dot_scale_left",
+      "dot_add_left",
+      "alphaedit_zero_interference",
+      "dual_gradmax_zero_step0_shock"
+    ],
+    "RNSClockPeriod.lean": [
+      "rns_period_exact",
+      "rns_lcm_exact",
+      "rns_crt_collision_free"
+    ],
+    "GudermannianBridge.lean": [
+      "gc_cayley_normSq",
+      "gc_positive_depth_clamp"
+    ],
+    "CnoidalQuadrature.lean": [
+      "stereographic_quadrature_unit",
+      "quadrature_circle_identity",
+      "quadrature_vanishes_at_endpoints",
+      "quadrature_max_at_midpoint",
+      "flatt_pythagorean_rail_64",
+      "pade_sqrt_cubic_residual",
+      "pade_sqrt_growth_trapped",
+      "pade_sqrt_shrink_trapped"
+    ],
+    "DarkSectorAndHolonomy.lean": [
+      "hopfZ_normSq_exact",
+      "hopfZ_erases_z2_sign",
+      "hopfZ_erases_right_u1_fiber",
+      "cayley_xy_commutator",
+      "closed_loop_return_ne_erasure",
+      "jia_cone_half_pi_safe"
+    ],
+    "CompetingHazardAndQQ.lean": [
+      "hazard_denom_positive",
+      "hazard_three_channel_simplex",
+      "rational_cubic_survival_bounded",
+      "luders_subunit_qq_zero",
+      "luders_cue_order_asymmetry_witness"
+    ],
+    "BilateralSheafAndBAC.lean": [
+      "callosal_two_sided_scales_normSq",
+      "event_boundary_overlapSq_sign_invariant",
+      "covariant_square_completion",
+      "covariant_omitted_g2_negative_witness",
+      "meissner_antiphase_vs_locked",
+      "l5_bac_zero_hallucination",
+      "gaba_b_fork_shunt_bounds"
+    ],
+    "FLINTAndIkedaStencils.lean": [
+      "householder4_normSq_preserved",
+      "householder4_involution_exact",
+      "ikeda_odd_stencil_cancels_gradient_bias"
+    ]
+  },
+  "files": {
+    "SU2CayleyNorm.lean": "89424ef8f73de22de5d686f1047bd8073eec276288c69694ef7b1b47b5c90cf8",
+    "JointNullspace.lean": "2299c8de79f66d069f5fbb75ed2c00842650ae013181e97291e32215595ad4da",
+    "RNSClockPeriod.lean": "7192fa0c8010ee35b247fe4e009634e4bab927846feeba6909003dabf94abc37",
+    "GudermannianBridge.lean": "adf8cc34edbb5af247bd949624f1620264709b0e5f2c6c7521c289136300fa39",
+    "CnoidalQuadrature.lean": "d49131ddccfd382189946e1e83a649bd9189b71267167be05200ec7b212997a5",
+    "DarkSectorAndHolonomy.lean": "06be5b5de6eb6c23bd96e1d65b71066afe7804db61a6376dc94036f3c47cef53",
+    "CompetingHazardAndQQ.lean": "472b9eff24f6a9d129aca60b88bf7c14710ed2e83dd9a87d2fe8c524e42314c0",
+    "BilateralSheafAndBAC.lean": "bfdb881c7cefb7688fd4fbdf715508df022589bbadb1326810e9e9c5b8573734",
+    "FLINTAndIkedaStencils.lean": "5fc604efedbc6714852d5f777c3431f03c160e7e04db8891ec02d701a89df821"
+  }
+}

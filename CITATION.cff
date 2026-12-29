@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use QCPF in research or engineering, please cite it as below."
+title: "QCPF: Quantum-Classical Possibility Fields — Assembling and Formally Verifying Spinor-Soliton, Modular Cnoidal, Open-Quantum GKSL, Spacetime-Algebra, and Bilateral Neurodynamical Foundations for Bounded-Memory Neural Networks"
+type: software
+authors:
+  - family-names: Rainwater
+    given-names: Michael
+date-released: 2026-12-29
+license: Apache-2.0
+repository-code: "https://github.com/Vibin6up/QCPF"
+url: "https://github.com/Vibin6up/QCPF"
+keywords:
+  - quantum-cognition
+  - geometric-algebra
+  - spacetime-algebra
+  - spinors
+  - solitons
+  - lindblad-master-equation
+  - lean4
+  - formal-verification
+  - oscillatory-neural-networks
+  - computational-neuroscience

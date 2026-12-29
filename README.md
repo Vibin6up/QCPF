@@ -1,0 +1,142 @@
+<!--
+Copyright 2026 Michael Rainwater
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+-->
+
+# QCPF — Quantum–Classical Possibility Fields
+
+**Assembling, formally verifying, and testing existing results across classical wave-soliton physics, modular gauge geometry, open-quantum dynamics, Spacetime Algebra, and systems neuroscience for bounded-memory neural networks on consumer hardware.**
+
+---
+
+## Honest Scope & Provenance
+
+We did not invent the underlying physics, geometric algebra, quantum automata theorems, or neurobiology in this repository. **Every foundational piece here already existed separately across independent fields** that rarely talk to one another.
+
+Our goal with `QCPF` is much simpler and strictly practical:
+1. **Assemble** those separately existing mathematical results into one consistent computational loop without hand-waving or ad-hoc glue.
+2. **Verify** the exact algebraic joints in self-contained **Lean `v4.14.0`** (zero `Mathlib`, zero `sorry` / `admit` / `axiom`, SHA-256 [`SPEC_LOCK.json`](lean/QCPFInvariants/SPEC_LOCK.json)) to catch where naive approximations break before writing GPU kernels.
+3. **Implement and attempt to falsify** the combined architecture openly on consumer GPUs (inside companion repository [`Vibin6up/Holofield`](https://github.com/Vibin6up/Holofield)) against matched-byte classical and de-quantized controls—making **zero** claims of machine consciousness and **zero** claims of wet-cortex biological qubits.
+
+---
+
+## Special Thanks & Breadcrumbs
+
+Special thanks to **[@cirnosad](https://x.com/cirnosad)** (*Korobochka*) on X for *SpinorFlow*, *Relativistic Soliton Mechanics* (2025), *Quantum Mechanics from the Schwinger Limit* (2025), and for dropping the breadcrumbs that started this entire trail.
+
+Grateful acknowledgment as well to the researchers and open-source builders whose published work makes up the pieces assembled across `QCPF`, [`Solis`](https://github.com/Vibin6up/Solis), [`Helion`](https://github.com/Vibin6up/Helion), and [`Holofield`](https://github.com/Vibin6up/Holofield):
+- **M. T. Flatt** (`arXiv:2612.41419`) — modular Jacobi-cnoidal gauge forks, `(3,4,5)/64` rail geometry, and the `SU(2) -> SO(3)` dark-sector theorem.
+- **A. C. Cem Say** (`arXiv:2612.42871`) — unconditional sublogarithmic-space quantum advantage (`2QCFA`) via single-spinor golden-ratio phase sweeps and competing-hazard halting.
+- **Byunggu Yu** (`DIWD`, `arXiv:2612.40287`; `Padong`, `arXiv:2612.38462`) and **Pavel Chuklanov** (`arXiv:2611.33942`) — strict unitary/dissipative wave operator splitting and norm-controlled empirical de-quantization audits.
+- **David Hestenes, Chris Doran, Anthony Lasenby, & Stephen Gull** (*Geometric Algebra for Physicists*, 2003; *GTG*, 1998) and **E. C. Zeeman, S. W. Hawking, D. B. Malament, J. Myrheim, R. D. Sorkin, G. W. Gibbons, S. N. Solodukhin, & S. Surya** — real 8-D Spacetime Algebra ($\mathcal{Cl}^+_{1,3}(\mathbb{R})$, $I^2 = -1$) and coordinate-free causal-diamond metric/curvature reconstruction (*"Order + Number = Geometry"*).
+- **Jerome R. Busemeyer, Zheng Wang, Emmanuel M. Pothos, Andrei Khrennikov, & Ehtibar N. Dzhafarov** — open-system GKSL quantum-like cognition, Contextuality-by-Default, and the parameter-free `QQ == 0` cue-order identity.
+- **Matthew E. Larkum, C. E. Yaeger & M. T. Harnett (*Nature* Dec 2026), Dimitris A. Pinotsis & Earl K. Miller, Maiken Nedergaard & F. Ding, Michael M. Halassa, Edvard & May-Britt Moser, Loren M. Frank, Lesley J. Rogers & Giorgio Vallortigara, Michael S. Gazzaniga, Iain McGilchrist, & M. T. Sherman et al.** — Layer-5 BAC coincidence & single-shot neocortical BTSP, ephaptic field slaving, astrocytic impedance gating, MD-thalamic stencils, hippocampal theta sweeps, vertebrate bilateral hemispheric specialization, and event-driven subjective time.
+- **Vivien Cheng, Jerry Liu, Stuart H. Sul, Yasa Baig, Morris Yau, & Christopher Ré** (*Plato's Key*, `arXiv:2612.33762`, [`HazyResearch/platos-key`](https://github.com/HazyResearch/platos-key)) and **Leo Kozachkov, Ksenia V. Kastanenka, & Dmitry Krotov** (*PNAS* 2023) — cited via `Solis`.
+- **[@tomdcore](https://x.com/tomdcore) (Tomás Correia / [`OpenStriker`](https://github.com/Toolbloxindex/OpenStriker))**, **Denis Sachek ([`SpinorMind`](https://github.com/SachekDenis/SpinorMind))**, **[`evaccorp/MarsMV4`](https://github.com/evaccorp/MarsMV4)**, **[`mbzuai-oryx/LoopedWSP`](https://github.com/mbzuai-oryx/LoopedWSP)** (`arXiv:2612.41432`), **JetBrains Research ([`jet-complexity/ai-complexity-notes`](https://github.com/jet-complexity/ai-complexity-notes))**, and **Isaac Gibbs & Emmanuel J. Candès** (NeurIPS 2021) — cited via `Helion`.
+- **James Jackson ([`SymbioteOS`](https://github.com/jacksonjp0311-gif/symbioteos))** — cited via `Holofield`.
+
+See Section 9 of [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md) for the complete 150+ entry bibliography.
+
+---
+
+## The Five Assembled Mathematical Pillars
+
+Full derivations live in [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md):
+
+1. **Classical Soliton Worldtubes & Carrier Demodulation** (Korobochka, 2025): Woinowsky–Krieger restorative stiffening, demodulated Pauli–Madelung spinor envelopes $\Psi_i = \sqrt{\Phi_i}\,q_i \in \mathbb{H} \cong \mathbb{C}^2$, Noether–Maxwell compatibility ($g_3 = 0, g_2 = \frac{1}{4}g_1^2$), moving Bragg transition gratings, and phase-locked London/Meissner distractor screening.
+2. **Real Spacetime Algebra & Causal-Diamond Geometry** (Doran & Lasenby, 2003; Hawking–Malament–Sorkin; Gibbons–Solodukhin, 2007): Exact 8-real-coordinate saturation $\psi = \sqrt{\rho}\,e^{I\beta/2}\,R \in \mathcal{Cl}^+_{1,3}(\mathbb{R})$ ($I^2 = -1$ from real `3+1D` geometry) paired with Schrödinger-Bridge causal-diamond overlap $V_\diamond$ for intrinsic event-driven proper time $\Delta\tau_{\mathrm{cog}}$ and coordinate-free obstacle curvature sensing $\kappa_\diamond$.
+3. **Modular Cnoidal Gauge Forks & $\mathrm{SU}(2)$ Double-Cover Geometry** (Flatt, `arXiv:2612.41419`): Root-free particle–wave quadrature $\Psi_{\mathrm{wave}}^2 = \Phi(1 - \Phi)$, `(3,4,5)/64` fork rail $d \in [0, \frac{1}{2})$, Gudermannian bridge to hyperbolic depth $\mathbb{H}^3$, and the dark-sector theorem showing why `SU(2) -> SO(3)` (`hopf_project_s2`) erases $\mathbb{Z}_2$ spinor sign and right `U(1)` fiber phase.
+4. **Two-Stage GKSL Splitting & $O(1)$-Space Competing-Hazard Collapse** (Say, `arXiv:2612.42871`; Yu, `arXiv:2612.40287`): Unitary `SU(2)` sweeps separated from axial dephasing onto $\rho(d_n) = \frac{1}{2}I + d_n Z$, culminating in finite-horizon 3-channel regularized collapse ($Q_{\mathrm{acc}}^{(T)}, Q_{\mathrm{rej}}^{(T)}, P_{\mathrm{abstain}}^{(T)}$) linked to Active Inference `EFE` queries.
+5. **Bilateral Ephaptic Neurodynamics & De-Quantization Audits** (Chuklanov, `arXiv:2611.33942`): Causal-asymmetric Layer-5 BAC lightcone gating ($\Psi_{\mathrm{basal}} = 0 \implies \Psi_{\mathrm{out}} = 0$), single-shot neocortical BTSP at plateau collapse, twin-chassis $\mathrm{SL}(2,\mathbb{C})$ hemispheres linked by phase-preserving `SU(2)` callosal sheaves, `PV+` `GABA_A` antiphase isolation, and `L1` `GABA_B` fork-shunting.
+
+---
+
+## Pre-Implementation Bugs Caught by Formalizing in Lean 4
+
+Translating the assembled equations into exact integer/polynomial proofs in Lean `v4.14.0` caught **four concrete bugs** before any CUDA kernel was written:
+
+1. **Single-Division Radial `sqrt` Trapping & 1-Tick Reflex Lag (`CnoidalQuadrature.lean`):** Replacing two-division `fmaxf` scaling with `(phi + 3*phi_new)/(3*phi + phi_new)` satisfies $\Phi(\Phi + 3\Phi_{\mathrm{new}})^2 - \Phi_{\mathrm{new}}(3\Phi + \Phi_{\mathrm{new}})^2 \equiv (\Phi - \Phi_{\mathrm{new}})^3$, trapping $\Phi_{\mathrm{actual}}$ inside `[0.04, 1.0]` forever with zero post-hoc clamping—while revealing that 1-tick exogenous pop-out (`0.04 -> 1.0`) requires a direct snap or 3 scalar sub-steps (`>= 0.9999`).
+2. **8-Fold Zero-SFU Reciprocal Cubic Survival (`CompetingHazardAndQQ.lean`):** Caught that a clamped Padé(1,2) sketch for `1 - exp(-x)` reached `7.8%` error, jumped discontinuously at `x = 2.5`, and exceeded `1.0` above `x = 3`. Replaced with $S(x) = (6 / (6 + 6u + 3u^2 + u^3))^8$ ($u = x/8$): `1` division, `3` squarings, `0` SFUs, guaranteed $0 < S(x) \le 1$ on $[0, \infty)$, and measured worst-case error **`2.63e-4`** across `[0, 25]`.
+3. **Sub-Unit Lüders Non-Renormalization (`CompetingHazardAndQQ.lean`):** Proved Wang–Busemeyer `QQ == 0` holds universally on arbitrary sub-unit $\mathbb{C}^2$ Pauli–Madelung spinors *only* when intermediate cue projections act linearly without unit renormalization.
+4. **Hopf `S²` Dark-Sector Erasure & Jia Cone Margin (`DarkSectorAndHolonomy.lean`):** Proved `hopf_project_s2` erases both $\mathbb{Z}_2$ spinor sign and every right $U(1)$ fiber rotor, and verified clamping $\|w\|_2^2 \le 1$ enforces $|\theta| \le \pi/2 < \pi$ (a full $\pi/2$ safety margin inside Jia's saddle-escape cone).
+
+---
+
+## Machine-Checked Lean `v4.14.0` Proof Suite (`9` Modules, `43` Theorems, Zero `Mathlib`)
+
+| Module | Thms | Certified Invariants |
+| :--- | :---: | :--- |
+| [`SU2CayleyNorm.lean`](lean/QCPFInvariants/SU2CayleyNorm.lean) | `4` | Euler 4-square norm law, zero-SFU Cayley rotor & right `U(1)` Hopf fiber invariance |
+| [`JointNullspace.lean`](lean/QCPFInvariants/JointNullspace.lean) | `5` | `AlphaEdit` rank-1 nullspace zero-interference & Dual `GradMax` Step-0 zero-shock |
+| [`RNSClockPeriod.lean`](lean/QCPFInvariants/RNSClockPeriod.lean) | `3` | Odd-prime clock product/LCM (`111,546,435`) & CRT collision-freedom |
+| [`GudermannianBridge.lean`](lean/QCPFInvariants/GudermannianBridge.lean) | `2` | Zero-SFU Gudermannian–Cayley `H^3 -> SU(2)` norm law & positive tree-depth clamp |
+| [`CnoidalQuadrature.lean`](lean/QCPFInvariants/CnoidalQuadrature.lean) | `8` | Stereographic & particle–wave quadrature circle, `(3,4,5)/64` rail, radial interval trapping |
+| [`DarkSectorAndHolonomy.lean`](lean/QCPFInvariants/DarkSectorAndHolonomy.lean) | `6` | Hopf `S^2` dark-sector erasure, non-Abelian Cayley holonomy, Jia `|θ| ≤ π/2 < π` cone |
+| [`CompetingHazardAndQQ.lean`](lean/QCPFInvariants/CompetingHazardAndQQ.lean) | `5` | 3-channel GKSL simplex, schedule-invariant Born odds, cubic survival, sub-unit Lüders `QQ == 0` |
+| [`BilateralSheafAndBAC.lean`](lean/QCPFInvariants/BilateralSheafAndBAC.lean) | `7` | Two-sided `SU(2)` callosal sheaf, `Z_2`-invariant boundary overlap, `4g_2 = g_1^2`, Meissner `4×`, L5 BAC zero-hallucination, `GABA_B` shunt |
+| [`FLINTAndIkedaStencils.lean`](lean/QCPFInvariants/FLINTAndIkedaStencils.lean) | `3` | `FLINT` event Householder norm preservation/involution & Ikeda odd-stencil drift cancellation |
+
+---
+
+## Practical Consequences (Subject to De-Quantized Falsification)
+
+If the empirical gates in [`Holofield`](https://github.com/Vibin6up/Holofield/blob/main/QUANTUM_HOLOFIELD_MASTER_BUILD.md) pass against matched-byte Abelian (`[U_i, U_j] = 0`), pure Markov ($\omega = 1$), and `SO(3)` quotient controls:
+1. **Multi-modal possibility superposition on classical GPUs:** Decoupling occupancy $\Phi_i$ from orientation/phase $q_i$ holds bimodal or occluded hypotheses without averaging them onto false midpoints.
+2. **$O(1)$-register temporal resonance & calibrated abstention:** Bounded-memory loops handle non-context-free quasi-periodic patterns and emit calibrated `P_abstain^(T)` epistemic queries instead of forced hallucinations.
+3. **Distractor-immune working memory without blocking faint cues:** Phase-unlocked states ($d \to 0^+$) admit weak signals; phase-locked states ($d > 0$) screen uncorrelated distractors and block top-down hallucination when bottom-up input is zero.
+4. **Simultaneous vigilance & execution + intrinsic event time:** Bilateral `H_R`/`H_L` hemispheres separate broad anomaly monitoring from focal commitment, while causal-diamond volume $V_\diamond$ prevents idle blank-wall ticks from washing out episodic traces.
+
+---
+
+## Reproduce Verification Offline (`< 5 Seconds`)
+
+Requires Lean `v4.14.0` (via `elan`) for `lake build`, and Python `3.11+` + PyTorch (CPU or CUDA) for the numerical stress suite:
+
+```bash
+# 1. Build all 9 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 43 theorems, 0 sorry)
+python3 verify_qcpf.py
+
+# 2. Run all 6 standalone tests (Lean build, 4-mode anti-vacuity, 4.19M-update GPU stress, Cl+(1,3) & hygiene)
+PYTHONPATH=. python3 -m unittest discover -s tests -v
+```
+
+---
+
+## Repository Layout
+
+| Path | Description |
+| :--- | :--- |
+| [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md) | Full 9-section unifying mathematical paper, formal proof ledger, and 150+ entry bibliography. |
+| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`9` modules, `43` theorems) and `SPEC_LOCK.json`. |
+| [`verify_qcpf.py`](verify_qcpf.py) | Standalone `SPEC_LOCK.json` / `lake build` verifier and pure-PyTorch `SU(2)` reference helpers. |
+| [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `6`-test suite covering Lean lock, 4-mode anti-vacuity, RTX 3090/CPU stress, `Cl+(1,3)` & link hygiene. |
+| [`CITATION.cff`](CITATION.cff) · [`NOTICE`](NOTICE) · [`LICENSE`](LICENSE) | Machine-readable citation metadata, clean-room attributions, and Apache-2.0 license. |
+
+---
+
+## Citation
+
+```bibtex
+@article{rainwater2026qcpf,
+  author  = {Rainwater, Michael},
+  title   = {Biphasic Spinor--Soliton Possibility Fields: Unifying Classical Soliton Mechanics, Modular Cnoidal Gauge Forks, Open-Quantum Lindblad Collapse, and Bilateral Ephaptic Neurodynamics in Bounded-Memory Neural Networks},
+  year    = {2026},
+  month   = dec,
+  url     = {https://github.com/Vibin6up/QCPF}
+}
+```
+
+## License
+
+Licensed under the **Apache License, Version 2.0** (`Copyright 2026 Michael Rainwater`). See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE) for full terms and attribution.
