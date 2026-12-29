@@ -50,7 +50,7 @@ def _luders_proj(psi: torch.Tensor, ket: torch.Tensor) -> torch.Tensor:
 
 
 class TestQCPFInvariants(unittest.TestCase):
-    def test_01_lean_12_modules_build_and_spec_lock(self) -> None:
+    def test_01_lean_13_modules_build_and_spec_lock(self) -> None:
         lake = find_lake()
         if lake is None:
             self.skipTest("lake not installed")
@@ -58,8 +58,8 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"lake build failed:\n{proc.stdout}\n{proc.stderr}")
         spec = verify_spec_lock(require_theorems=True, require_olean=True)
         self.assertTrue(spec["ok"], f"SPEC_LOCK failed: {spec}")
-        self.assertEqual(spec["files"], 12)
-        self.assertEqual(spec["theorems"], 67)
+        self.assertEqual(spec["files"], 13)
+        self.assertEqual(spec["theorems"], 74)
         self.assertEqual(spec["lean_version"], "4.14.0")
         self.assertIs(spec["mathlib"], False)
 
@@ -441,6 +441,187 @@ class TestQCPFInvariants(unittest.TestCase):
         p_i = g0 @ g1 @ g2 @ g3
         self.assertEqual(float((p_i @ p_i + eye16).abs().max().item()), 0.0)
         self.assertEqual(float(((g1 @ g0) @ (g2 @ g0) @ (g3 @ g0) - p_i).abs().max().item()), 0.0)
+
+    def test_09_chiral_dm_variational_phi4_xaxb_mp_and_nf4(self) -> None:
+        dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        gen = torch.Generator(device="cpu").manual_seed(20261231)
+
+        # 1. Chiral DM + Cayley S^2-LLG: finite-diff field, chirality breaking & monotonic energy descent
+        n_sites = 8
+        j_ex = 0.6
+        gamma_aniso = torch.tensor([0.2, -0.1, 0.35], dtype=torch.float64, device=dev)
+        d_vec = torch.tensor([0.15, -0.25, 0.45], dtype=torch.float64, device=dev)
+
+        s0 = torch.randn((n_sites, 3), generator=gen, dtype=torch.float64).to(dev)
+        s0 = s0 / s0.norm(dim=-1, keepdim=True)
+
+        def ham_and_field(s: torch.Tensor, d_cur: torch.Tensor) -> tuple[float, torch.Tensor]:
+            s_next = torch.roll(s, shifts=-1, dims=0)
+            s_prev = torch.roll(s, shifts=1, dims=0)
+            e_sym = -j_ex * (s * s_next).sum() - (s * (gamma_aniso * s_next)).sum()
+            e_dm = (d_cur * torch.linalg.cross(s, s_next, dim=-1)).sum()
+            b = (
+                j_ex * (s_next + s_prev)
+                + gamma_aniso * (s_next + s_prev)
+                + torch.linalg.cross(d_cur.expand_as(s_next), s_next, dim=-1)
+                - torch.linalg.cross(d_cur.expand_as(s_prev), s_prev, dim=-1)
+            )
+            return float((e_sym + e_dm).item()), b
+
+        e_pos, b0 = ham_and_field(s0, d_vec)
+        e_neg, _ = ham_and_field(s0, -d_vec)
+        self.assertGreater(abs(e_pos - e_neg), 0.1)
+
+        eps = 1e-6
+        b_fd = torch.zeros_like(b0)
+        for i in range(n_sites):
+            for c in range(3):
+                sp = s0.clone()
+                sm = s0.clone()
+                sp[i, c] += eps
+                sm[i, c] -= eps
+                ep, _ = ham_and_field(sp, d_vec)
+                em, _ = ham_and_field(sm, d_vec)
+                b_fd[i, c] = -(ep - em) / (2.0 * eps)
+        self.assertLess(float((b0 - b_fd).abs().max().item()), 1e-9)
+
+        # Cayley-integrated S^2-LLG preserves ||S_i|| = 1 and decreases H monotonically
+        s_cur = s0.clone()
+        dt, omega, damp = 0.05, 0.3, 0.6
+        energies = []
+        for _ in range(32):
+            e_cur, b_cur = ham_and_field(s_cur, d_vec)
+            energies.append(e_cur)
+            w_eff = 0.5 * dt * (omega * b_cur + damp * torch.linalg.cross(s_cur, b_cur, dim=-1))
+            w2 = (w_eff * w_eff).sum(dim=-1, keepdim=True)
+            wx_s = torch.linalg.cross(w_eff, s_cur, dim=-1)
+            wx_wxs = torch.linalg.cross(w_eff, wx_s, dim=-1)
+            s_cur = s_cur + (2.0 / (1.0 + w2)) * (wx_s + wx_wxs)
+            self.assertLess(float((s_cur.norm(dim=-1) - 1.0).abs().max().item()), 1e-13)
+        e_end, _ = ham_and_field(s_cur, d_vec)
+        energies.append(e_end)
+        for k in range(len(energies) - 1):
+            self.assertLessEqual(energies[k + 1], energies[k] + 1e-10)
+        self.assertLess(energies[-1], energies[0] - 0.1)
+
+        # 2. Zero-SFU exact conservative logarithmic-quartic Phi_4^log (0 rsqrtf) & anti-overshoot
+        d_dim, m_modes, alpha_p = 16, 24, 0.15
+        g_mat = torch.randn((m_modes, d_dim), generator=gen, dtype=torch.float64).to(dev) * 0.35
+        u_mat = torch.randn((m_modes, d_dim), generator=gen, dtype=torch.float64).to(dev) * 0.35
+        kappa = 0.2 + torch.rand((m_modes,), generator=gen, dtype=torch.float64).to(dev)
+        x_vec = torch.randn((d_dim,), generator=gen, dtype=torch.float64).to(dev)
+        x_vec = x_vec / x_vec.norm() * 6.0
+
+        def phi4_log_and_force(x: torch.Tensor) -> tuple[float, torch.Tensor]:
+            gx = g_mat @ x
+            ux = u_mat @ x
+            q4 = (gx * gx) * (ux * ux)
+            val = float((torch.log1p(alpha_p * kappa * q4) / (4.0 * alpha_p)).sum().item())
+            coeff = (kappa * gx * ux) / (2.0 * (1.0 + alpha_p * kappa * q4))
+            force = -((coeff * ux) @ g_mat + (coeff * gx) @ u_mat)
+            return val, force
+
+        _, f0 = phi4_log_and_force(x_vec)
+        self.assertLess(float((x_vec * f0).sum().item()), 0.0)
+        jac = torch.zeros((d_dim, d_dim), dtype=torch.float64, device=dev)
+        for j in range(d_dim):
+            xp, xm = x_vec.clone(), x_vec.clone()
+            xp[j] += 1e-6
+            xm[j] -= 1e-6
+            _, fp = phi4_log_and_force(xp)
+            _, fm = phi4_log_and_force(xm)
+            jac[:, j] = (fp - fm) / 2e-6
+        self.assertLess(float((jac - jac.T).abs().max().item()), 1e-8)
+
+        # 1D high-amplitude spike: raw explicit cubic overshoots, rational stays positive & contractive
+        x0, k_spk = 4.0, 1.0
+        x_raw = x0 - k_spk * (x0 ** 3)
+        x_rat = x0 - (k_spk * (x0 ** 3)) / (1.0 + k_spk * (x0 ** 2))
+        self.assertEqual(x_raw, -60.0)
+        self.assertGreater(abs(x_raw), abs(x0))
+        self.assertGreater(x_rat, 0.0)
+        self.assertLess(x_rat, x0)
+        self.assertLess(abs(x_rat - x0 / (1.0 + k_spk * x0 * x0)), 1e-14)
+
+        # 3. Coupled ExactXAXB bilateral fixed point vs. RuleB cross-stage shock
+        d_bi = 32
+        u_in = torch.randn((d_bi,), generator=gen, dtype=torch.float64).to(dev)
+        w_l = 0.2 * torch.randn((d_bi, d_bi), generator=gen, dtype=torch.float64).to(dev) / math.sqrt(d_bi)
+        w_r = 0.2 * torch.randn((d_bi, d_bi), generator=gen, dtype=torch.float64).to(dev) / math.sqrt(d_bi)
+        c_r = torch.randn((d_bi, d_bi), generator=gen, dtype=torch.float64).to(dev) / math.sqrt(d_bi)
+
+        def f_l(xl: torch.Tensor, u: torch.Tensor) -> torch.Tensor:
+            return 0.5 * xl + 0.5 * u + 0.1 * (w_l @ torch.tanh(xl))
+
+        def f_r(xr: torch.Tensor, xl: torch.Tensor) -> torch.Tensor:
+            return 0.4 * xr + 0.6 * (c_r @ xl) + 0.1 * (w_r @ torch.tanh(xr))
+
+        xl_star = torch.zeros_like(u_in)
+        xr_star = torch.zeros_like(u_in)
+        for _ in range(80):
+            xl_star = f_l(xl_star, u_in)
+            xr_star = f_r(xr_star, xl_star)
+        xl_coupled = f_l(xl_star, u_in)
+        xr_coupled = f_r(xr_star, xl_coupled)
+        xl_ruleb = f_l(xr_star, u_in)
+        self.assertLess(float((xl_coupled - xl_star).norm().item()), 1e-12)
+        self.assertLess(float((xr_coupled - xr_star).norm().item()), 1e-12)
+        self.assertGreater(float((xl_ruleb - xl_star).norm().item()), 0.25)
+
+        # 4. Marchenko-Pastur cross-alignment & group-32 NF4 L2-hot FP16 unpacking
+        n_mp = 64
+        q_orth, _ = torch.linalg.qr(torch.randn((n_mp, n_mp), generator=gen, dtype=torch.float64).to(dev))
+        w_g = q_orth
+        s_diag = torch.linspace(0.7, 1.3, n_mp, dtype=torch.float64, device=dev)
+        w_u = w_g * s_diag.unsqueeze(0)
+        perm = torch.randperm(n_mp, generator=gen).to(dev)
+        w_u_perm = w_u[perm]
+        sv_orig = torch.linalg.svdvals(w_u)
+        sv_perm = torch.linalg.svdvals(w_u_perm)
+        self.assertLess(float((sv_orig - sv_perm).abs().max().item()), 1e-12)
+        align_orig = float((w_g.T @ w_u).diag().abs().mean().item())
+        align_perm = float((w_g.T @ w_u_perm).diag().abs().mean().item())
+        self.assertGreater(align_orig, 0.9)
+        self.assertLess(align_perm, 0.2)
+
+        nf4_levels = torch.tensor(
+            [
+                -1.0, -0.6961928009986877, -0.5250730514526367, -0.39491748809814453,
+                -0.28444138169288635, -0.18477343022823334, -0.09105003625154495, 0.0,
+                0.07958029955625534, 0.16093020141124725, 0.24611230194568634, 0.33791524171829224,
+                0.44070982933044434, 0.5626170039176941, 0.7229568362236023, 1.0,
+            ],
+            dtype=torch.float32,
+            device=dev,
+        )
+        w_gauss = torch.randn((n_mp * n_mp,), generator=gen, dtype=torch.float32).to(dev)
+        w_grp = w_gauss.view(-1, 32)
+        scales = w_grp.abs().amax(dim=-1, keepdim=True).clamp(min=1e-8).to(torch.float16).to(torch.float32)
+        w_norm = (w_grp / scales).unsqueeze(-1)
+        idx = (w_norm - nf4_levels.view(1, 1, 16)).abs().argmin(dim=-1)
+        w_fp16 = (nf4_levels[idx] * scales).to(torch.float16).to(torch.float32).view(-1)
+        err = w_gauss - w_fp16
+        sqnr_db = 10.0 * math.log10(float((w_gauss * w_gauss).sum().item() / (err * err).sum().item()))
+        cos_sim = float(torch.nn.functional.cosine_similarity(w_gauss.unsqueeze(0), w_fp16.unsqueeze(0)).item())
+        self.assertGreater(sqnr_db, 19.0)
+        self.assertGreater(cos_sim, 0.992)
+
+        # 5. Orthogonal dual uniform + centered-Born value pool (121 sites)
+        n_cells = 121
+        phi_map = torch.full((n_cells,), 0.05, dtype=torch.float64, device=dev)
+        phi_map[10:15] = 0.95
+        born_centered = phi_map - phi_map.mean()
+        uniform_w = torch.ones((n_cells,), dtype=torch.float64, device=dev) / n_cells
+        cos_orth = float(
+            (born_centered * uniform_w).sum().abs().item()
+            / (born_centered.norm().item() * uniform_w.norm().item())
+        )
+        self.assertLess(cos_orth, 1e-14)
+        contrast = torch.zeros((n_cells,), dtype=torch.float64, device=dev)
+        contrast[10:15] = 1.0
+        contrast[20:25] = -1.0
+        self.assertLess(abs(float((contrast * uniform_w).sum().item())), 1e-14)
+        self.assertGreater(float((contrast * born_centered).sum().item()), 0.5)
 
     def test_06_repo_hygiene_privacy_links_and_citations(self) -> None:
         forbidden = ["super" + "man66c", "/ho" + "me/", "mik" + "er@"]

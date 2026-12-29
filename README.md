@@ -33,7 +33,7 @@ Our goal with `QCPF` is much simpler and strictly practical:
 
 ## Special Thanks & Breadcrumbs
 
-Special thanks to **[@cirnosad](https://x.com/cirnosad)** (*Korobochka*) on X for *SpinorFlow*, *Relativistic Soliton Mechanics* (2025), *Quantum Mechanics from the Schwinger Limit* (2025), and for dropping the breadcrumbs that started this entire trail.
+Special thanks to **[@cirnosad](https://x.com/cirnosad)** (*Korobochka*) on X for *SpinorFlow*, *Relativistic Soliton Mechanics* (2025), *Quantum Mechanics from the Schwinger Limit* (2025), [`evaccorp/HexODE`](https://github.com/evaccorp/HexODE) (Dec 29, 2026, `LicenseRef-MITNC-1.0` — cited strictly as clean-room mathematical literature; zero code, PTX, or weights copied), and for dropping the breadcrumbs that started this entire trail.
 
 Grateful acknowledgment as well to the researchers and open-source builders whose published work makes up the pieces assembled across `QCPF`, [`Solis`](https://github.com/Vibin6up/Solis), [`Helion`](https://github.com/Vibin6up/Helion), and [`Holofield`](https://github.com/Vibin6up/Holofield):
 - **M. T. Flatt** (`arXiv:2612.41419`) — modular Jacobi-cnoidal gauge forks, `(3,4,5)/64` rail geometry, and the `SU(2) -> SO(3)` dark-sector theorem.
@@ -65,19 +65,20 @@ Full derivations live in [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](d
 
 ---
 
-## Pre-Implementation Bugs Caught by Formalizing in Lean 4
+## Pre-Implementation Bugs & Refinements Caught by Formalizing in Lean 4
 
-Translating the assembled equations into exact integer/polynomial proofs in Lean `v4.14.0` caught **five concrete bugs** before any CUDA kernel was written:
+Translating the assembled equations into exact integer/polynomial proofs in Lean `v4.14.0` caught **six concrete hardware-critical refinements** before any CUDA kernel was written:
 
 1. **Single-Division Radial `sqrt` Trapping & 1-Tick Reflex Lag (`CnoidalQuadrature.lean`):** Replacing two-division `fmaxf` scaling with `(phi + 3*phi_new)/(3*phi + phi_new)` satisfies $\Phi(\Phi + 3\Phi_{\mathrm{new}})^2 - \Phi_{\mathrm{new}}(3\Phi + \Phi_{\mathrm{new}})^2 \equiv (\Phi - \Phi_{\mathrm{new}})^3$, trapping $\Phi_{\mathrm{actual}}$ inside `[0.04, 1.0]` forever with zero post-hoc clamping—while revealing that 1-tick exogenous pop-out (`0.04 -> 1.0`) requires a direct snap or 3 scalar sub-steps (`>= 0.9999`).
 2. **8-Fold Zero-SFU Reciprocal Cubic Survival (`CompetingHazardAndQQ.lean`):** Caught that a clamped Padé(1,2) sketch for `1 - exp(-x)` reached `7.8%` error, jumped discontinuously at `x = 2.5`, and exceeded `1.0` above `x = 3`. Replaced with $S(x) = (6 / (6 + 6u + 3u^2 + u^3))^8$ ($u = x/8$): `1` division, `3` squarings, `0` SFUs, guaranteed $0 < S(x) \le 1$ on $[0, \infty)$, and measured worst-case error **`2.63e-4`** across `[0, 25]`.
 3. **Sub-Unit Lüders Non-Renormalization (`CompetingHazardAndQQ.lean`):** Proved Wang–Busemeyer `QQ == 0` holds universally on arbitrary sub-unit $\mathbb{C}^2$ Pauli–Madelung spinors *only* when intermediate cue projections act linearly without unit renormalization.
 4. **Hopf `S²` Dark-Sector Erasure & Jia Cone Margin (`DarkSectorAndHolonomy.lean`):** Proved `hopf_project_s2` erases both $\mathbb{Z}_2$ spinor sign and every right $U(1)$ fiber rotor, and verified clamping $\|w\|_2^2 \le 1$ enforces $|\theta| \le \pi/2 < \pi$ (a full $\pi/2$ safety margin inside Jia's saddle-escape cone).
 5. **Spacetime Algebra $\mathcal{Cl}_{1,3}$ Relative-Vector Chirality Sign (`SpacetimeAndCausalDiamond.lean`):** Caught the sign flip between $e_{0k} = \gamma_0\gamma_k$ ($e_{01}e_{02}e_{03} = -I$) and Doran–Lasenby relative spatial frame $\sigma_k = \gamma_k\gamma_0 = -e_{0k}$ ($\sigma_1\sigma_2\sigma_3 = +I$, $I^2 = -1$ purely from real integers).
+6. **Zero-SFU Rational $-\nabla\Phi_4^{\mathrm{log}}$ Anti-Overshoot & Coupled `ExactXAXB` Warm-Start (`ChiralDMAndVariationalPhi4.lean`):** Proved raw explicit cubic restoring steps overshoot into period-2 sign flips ($x=2,\kappa=1 \mapsto -6$) and omitting the cross-gate term breaks Jacobian symmetry; clearing the denominator of $\Phi_4^{\mathrm{log}}$ gives $x - \kappa x^3 / (1 + \kappa x^2) \equiv x / (1 + \kappa x^2)$ with `0` `rsqrtf` / `0` SFUs and exact $J = J^\top$, while block-triangular coupled warm-starting eliminates `RuleB` cross-hemisphere shock.
 
 ---
 
-## Machine-Checked Lean `v4.14.0` Proof Suite (`12` Modules, `67` Theorems, Zero `Mathlib`)
+## Machine-Checked Lean `v4.14.0` Proof Suite (`13` Modules, `74` Theorems, Zero `Mathlib`)
 
 | Module | Thms | Certified Invariants |
 | :--- | :---: | :--- |
@@ -93,6 +94,7 @@ Translating the assembled equations into exact integer/polynomial proofs in Lean
 | [`SpacetimeAndCausalDiamond.lean`](lean/QCPFInvariants/SpacetimeAndCausalDiamond.lean) | `6` | Pure-integer 16-blade `Cl(1,3)` (`I^2 = -1`, zero `sqrt(-1)`), `Cl+(1,3)` rotor norm, conformal null-cone blindness vs. `Omega^4 V` volume lock & obstacle pinch |
 | [`ModularLanglandsAndContextuality.lean`](lean/QCPFInvariants/ModularLanglandsAndContextuality.lean) | `8` | `WeilMeasure` sub-unit kernel & `Z_2` character, `y^2 = x^3 - x` modularity across `{3..23}`, ATG `3×4` `[6,7]` & `CAT(0)` 4-cycle sheaf, Anselmi bifurcation, Sure-Thing & Cayley `K_LG = 6337/4225 > 1` |
 | [`GenesisPrimeTensionAndCayleyPassivity.lean`](lean/QCPFInvariants/GenesisPrimeTensionAndCayleyPassivity.lean) | `7` | Method 2 prime zero-tension sieve, Möbius/Kalmár dual resolvents, zero-wall anti-buckling, LPS 4-square prime rotors, Cayley–Schur passivity defect & Warburg `-45°` bisector |
+| [`ChiralDMAndVariationalPhi4.lean`](lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean) | `7` | Chiral DM/LLG Lyapunov law, joint `Phi_4` symmetry, zero-SFU rational anti-overshoot, coupled `ExactXAXB`, MP row-perm alignment & orthogonal Born pool |
 
 ---
 
@@ -111,10 +113,10 @@ If the empirical gates in [`Holofield`](https://github.com/Vibin6up/Holofield/bl
 Requires Lean `v4.14.0` (via `elan`) for `lake build`, and Python `3.11+` + PyTorch (CPU or CUDA) for the numerical stress suite:
 
 ```bash
-# 1. Build all 12 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 67 theorems, 0 sorry)
+# 1. Build all 13 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 74 theorems, 0 sorry)
 python3 verify_qcpf.py
 
-# 2. Run all 8 standalone tests (Lean build, 4-mode anti-vacuity, 4.19M-update GPU stress, Cl(1,3), 2QCFA/RRNS/CAT(0), anti-buckling & hygiene)
+# 2. Run all 9 standalone tests (Lean build, 4-mode anti-vacuity, 4.19M-update GPU stress, Cl(1,3), 2QCFA/RRNS/CAT(0), anti-buckling, chiral DM/Phi_4/NF4 & hygiene)
 PYTHONPATH=. python3 -m unittest discover -s tests -v
 ```
 
@@ -125,9 +127,10 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 | Path | Description |
 | :--- | :--- |
 | [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md) | Full 9-section unifying mathematical paper, formal proof ledger, and 150+ entry bibliography. |
-| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`12` modules, `67` theorems) and `SPEC_LOCK.json`. |
+| [`docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md`](docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md) | Clean-room `Sprint Q7` (`Holofield v4.0+`) handoff addendum for chiral DM, rational `Phi_4`, `ExactXAXB`, `NF4 -> L2 FP16` & orthogonal Born readout. |
+| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`13` modules, `74` theorems) and `SPEC_LOCK.json`. |
 | [`verify_qcpf.py`](verify_qcpf.py) | Standalone `SPEC_LOCK.json` / `lake build` verifier and pure-PyTorch `SU(2)` reference helpers. |
-| [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `8`-test suite covering Lean lock, 4-mode anti-vacuity, RTX 3090/CPU stress, `Cl(1,3)`, `2QCFA`/`RRNS`/`CAT(0)`, prime-ligament stiffness, wake-rim reflections & link hygiene. |
+| [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `9`-test suite covering Lean lock, 4-mode anti-vacuity, RTX 3090/CPU stress, `Cl(1,3)`, `2QCFA`/`RRNS`/`CAT(0)`, prime-ligament stiffness, wake-rim reflections, chiral DM/rational `Phi_4`/`NF4` & link hygiene. |
 | [`CITATION.cff`](CITATION.cff) · [`NOTICE`](NOTICE) · [`LICENSE`](LICENSE) | Machine-readable citation metadata, clean-room attributions, and Apache-2.0 license. |
 
 ---

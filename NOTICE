@@ -16,9 +16,15 @@ Companion Repositories (Apache-2.0):
   - Vibin6up/LocalRSI  (https://github.com/Vibin6up/LocalRSI)
 
 Key Foundational References & Conceptual Acknowledgments:
-  - Korobochka (@cirnosad) (2025): "Relativistic Soliton Mechanics",
+  - Korobochka (@cirnosad) (2025-2026): "Relativistic Soliton Mechanics",
     "Quantum Mechanics from the Schwinger Limit: A Wave-Based Construction",
-    and the SpinorFlow reference architecture.
+    the SpinorFlow reference architecture, and evaccorp/HexODE (Dec 29, 2026,
+    LicenseRef-MITNC-1.0 — cited strictly as clean-room mathematical and
+    spectroscopic literature; zero source code, PTX, or weights copied).
+  - Landau, L. D., & Lifshitz, E. M. (1935); Gilbert, T. L. (2004);
+    Dzyaloshinskii, I. (1958); Moriya, T. (1960); Bogdanov, A. N., &
+    Yablonskii, D. A. (1989); Marchenko, V. A., & Pastur, L. A. (1967);
+    Dettmers, T., et al. (NeurIPS 2023, QLoRA NF4).
   - Flatt, M. T. (2026, arXiv:2612.41419): "Quantum Yang-Mills Existence,
     Non-Classical Duality, and the 1/64 Spectral Mass Gap."
   - Say, A. C. C. (2026, arXiv:2612.42871): "Polynomial-time quantum advantage
