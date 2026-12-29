@@ -38,6 +38,9 @@ Special thanks to **[@cirnosad](https://x.com/cirnosad)** (*Korobochka*) on X fo
 Grateful acknowledgment as well to the researchers and open-source builders whose published work makes up the pieces assembled across `QCPF`, [`Solis`](https://github.com/Vibin6up/Solis), [`Helion`](https://github.com/Vibin6up/Helion), and [`Holofield`](https://github.com/Vibin6up/Holofield):
 - **M. T. Flatt** (`arXiv:2612.41419`) — modular Jacobi-cnoidal gauge forks, `(3,4,5)/64` rail geometry, and the `SU(2) -> SO(3)` dark-sector theorem.
 - **A. C. Cem Say** (`arXiv:2612.42871`) — unconditional sublogarithmic-space quantum advantage (`2QCFA`) via single-spinor golden-ratio phase sweeps and competing-hazard halting.
+- **P. S. H. S (`@pshs04`, P. Hernandez) & Cole Studer (`@photoncmndr`)** ([`mariobro-3/poincare-ecog`](https://github.com/mariobro-3/poincare-ecog), `MIT` / `CC-BY-4.0`, Dec 2026) — Genesis Warburg `s^{-1/2}` (`-45°`) bisector, Method 2 prime zero-tension granules, finite Möbius/Kalmár dual resolvents, zero-wall anti-buckling prime ligaments, Cayley–Schur passivity defect, and retired dead-end guardrails.
+- **Arithmetic Tensor Geometry (ATG) / [`constantterm/gln`](https://github.com/constantterm/gln)** (`Apache-2.0`, Dec 2026) — `WeilMeasure` sub-unit quaternion resonance kernel, `3×4` half-perimeter cost, `CAT(0)` Reshetnyak `PFun.quad`, Cayley expander routing, and cofinite prime resilience *(zero code imported; broader global theorems under external kernel audit)*.
+- **Harold White, Jerry Vera, Andre Sylvester & Leonard Dudzinski** (*Phys. Rev. Research* 8, 013264, Mar 9, 2026) — peer-reviewed acoustic-vacuum emergent quantization independently reinforcing dispersive continuum foundations.
 - **Byunggu Yu** (`DIWD`, `arXiv:2612.40287`; `Padong`, `arXiv:2612.38462`) and **Pavel Chuklanov** (`arXiv:2611.33942`) — strict unitary/dissipative wave operator splitting and norm-controlled empirical de-quantization audits.
 - **David Hestenes, Chris Doran, Anthony Lasenby, & Stephen Gull** (*Geometric Algebra for Physicists*, 2003; *GTG*, 1998) and **E. C. Zeeman, S. W. Hawking, D. B. Malament, J. Myrheim, R. D. Sorkin, G. W. Gibbons, S. N. Solodukhin, & S. Surya** — real 8-D Spacetime Algebra ($\mathcal{Cl}^+_{1,3}(\mathbb{R})$, $I^2 = -1$) and coordinate-free causal-diamond metric/curvature reconstruction (*"Order + Number = Geometry"*).
 - **Jerome R. Busemeyer, Zheng Wang, Emmanuel M. Pothos, Andrei Khrennikov, & Ehtibar N. Dzhafarov** — open-system GKSL quantum-like cognition, Contextuality-by-Default, and the parameter-free `QQ == 0` cue-order identity.
@@ -64,28 +67,32 @@ Full derivations live in [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](d
 
 ## Pre-Implementation Bugs Caught by Formalizing in Lean 4
 
-Translating the assembled equations into exact integer/polynomial proofs in Lean `v4.14.0` caught **four concrete bugs** before any CUDA kernel was written:
+Translating the assembled equations into exact integer/polynomial proofs in Lean `v4.14.0` caught **five concrete bugs** before any CUDA kernel was written:
 
 1. **Single-Division Radial `sqrt` Trapping & 1-Tick Reflex Lag (`CnoidalQuadrature.lean`):** Replacing two-division `fmaxf` scaling with `(phi + 3*phi_new)/(3*phi + phi_new)` satisfies $\Phi(\Phi + 3\Phi_{\mathrm{new}})^2 - \Phi_{\mathrm{new}}(3\Phi + \Phi_{\mathrm{new}})^2 \equiv (\Phi - \Phi_{\mathrm{new}})^3$, trapping $\Phi_{\mathrm{actual}}$ inside `[0.04, 1.0]` forever with zero post-hoc clamping—while revealing that 1-tick exogenous pop-out (`0.04 -> 1.0`) requires a direct snap or 3 scalar sub-steps (`>= 0.9999`).
 2. **8-Fold Zero-SFU Reciprocal Cubic Survival (`CompetingHazardAndQQ.lean`):** Caught that a clamped Padé(1,2) sketch for `1 - exp(-x)` reached `7.8%` error, jumped discontinuously at `x = 2.5`, and exceeded `1.0` above `x = 3`. Replaced with $S(x) = (6 / (6 + 6u + 3u^2 + u^3))^8$ ($u = x/8$): `1` division, `3` squarings, `0` SFUs, guaranteed $0 < S(x) \le 1$ on $[0, \infty)$, and measured worst-case error **`2.63e-4`** across `[0, 25]`.
 3. **Sub-Unit Lüders Non-Renormalization (`CompetingHazardAndQQ.lean`):** Proved Wang–Busemeyer `QQ == 0` holds universally on arbitrary sub-unit $\mathbb{C}^2$ Pauli–Madelung spinors *only* when intermediate cue projections act linearly without unit renormalization.
 4. **Hopf `S²` Dark-Sector Erasure & Jia Cone Margin (`DarkSectorAndHolonomy.lean`):** Proved `hopf_project_s2` erases both $\mathbb{Z}_2$ spinor sign and every right $U(1)$ fiber rotor, and verified clamping $\|w\|_2^2 \le 1$ enforces $|\theta| \le \pi/2 < \pi$ (a full $\pi/2$ safety margin inside Jia's saddle-escape cone).
+5. **Spacetime Algebra $\mathcal{Cl}_{1,3}$ Relative-Vector Chirality Sign (`SpacetimeAndCausalDiamond.lean`):** Caught the sign flip between $e_{0k} = \gamma_0\gamma_k$ ($e_{01}e_{02}e_{03} = -I$) and Doran–Lasenby relative spatial frame $\sigma_k = \gamma_k\gamma_0 = -e_{0k}$ ($\sigma_1\sigma_2\sigma_3 = +I$, $I^2 = -1$ purely from real integers).
 
 ---
 
-## Machine-Checked Lean `v4.14.0` Proof Suite (`9` Modules, `43` Theorems, Zero `Mathlib`)
+## Machine-Checked Lean `v4.14.0` Proof Suite (`12` Modules, `67` Theorems, Zero `Mathlib`)
 
 | Module | Thms | Certified Invariants |
 | :--- | :---: | :--- |
 | [`SU2CayleyNorm.lean`](lean/QCPFInvariants/SU2CayleyNorm.lean) | `4` | Euler 4-square norm law, zero-SFU Cayley rotor & right `U(1)` Hopf fiber invariance |
 | [`JointNullspace.lean`](lean/QCPFInvariants/JointNullspace.lean) | `5` | `AlphaEdit` rank-1 nullspace zero-interference & Dual `GradMax` Step-0 zero-shock |
-| [`RNSClockPeriod.lean`](lean/QCPFInvariants/RNSClockPeriod.lean) | `3` | Odd-prime clock product/LCM (`111,546,435`) & CRT collision-freedom |
+| [`RNSClockPeriod.lean`](lean/QCPFInvariants/RNSClockPeriod.lean) | `6` | Odd-prime clock (`111,546,435`), CRT uniqueness, `6-of-8` erasure recovery (`< 255,255`) & `7-of-8` single-prime error correction |
 | [`GudermannianBridge.lean`](lean/QCPFInvariants/GudermannianBridge.lean) | `2` | Zero-SFU Gudermannian–Cayley `H^3 -> SU(2)` norm law & positive tree-depth clamp |
 | [`CnoidalQuadrature.lean`](lean/QCPFInvariants/CnoidalQuadrature.lean) | `8` | Stereographic & particle–wave quadrature circle, `(3,4,5)/64` rail, radial interval trapping |
 | [`DarkSectorAndHolonomy.lean`](lean/QCPFInvariants/DarkSectorAndHolonomy.lean) | `6` | Hopf `S^2` dark-sector erasure, non-Abelian Cayley holonomy, Jia `|θ| ≤ π/2 < π` cone |
 | [`CompetingHazardAndQQ.lean`](lean/QCPFInvariants/CompetingHazardAndQQ.lean) | `5` | 3-channel GKSL simplex, schedule-invariant Born odds, cubic survival, sub-unit Lüders `QQ == 0` |
 | [`BilateralSheafAndBAC.lean`](lean/QCPFInvariants/BilateralSheafAndBAC.lean) | `7` | Two-sided `SU(2)` callosal sheaf, `Z_2`-invariant boundary overlap, `4g_2 = g_1^2`, Meissner `4×`, L5 BAC zero-hallucination, `GABA_B` shunt |
 | [`FLINTAndIkedaStencils.lean`](lean/QCPFInvariants/FLINTAndIkedaStencils.lean) | `3` | `FLINT` event Householder norm preservation/involution & Ikeda odd-stencil drift cancellation |
+| [`SpacetimeAndCausalDiamond.lean`](lean/QCPFInvariants/SpacetimeAndCausalDiamond.lean) | `6` | Pure-integer 16-blade `Cl(1,3)` (`I^2 = -1`, zero `sqrt(-1)`), `Cl+(1,3)` rotor norm, conformal null-cone blindness vs. `Omega^4 V` volume lock & obstacle pinch |
+| [`ModularLanglandsAndContextuality.lean`](lean/QCPFInvariants/ModularLanglandsAndContextuality.lean) | `8` | `WeilMeasure` sub-unit kernel & `Z_2` character, `y^2 = x^3 - x` modularity across `{3..23}`, ATG `3×4` `[6,7]` & `CAT(0)` 4-cycle sheaf, Anselmi bifurcation, Sure-Thing & Cayley `K_LG = 6337/4225 > 1` |
+| [`GenesisPrimeTensionAndCayleyPassivity.lean`](lean/QCPFInvariants/GenesisPrimeTensionAndCayleyPassivity.lean) | `7` | Method 2 prime zero-tension sieve, Möbius/Kalmár dual resolvents, zero-wall anti-buckling, LPS 4-square prime rotors, Cayley–Schur passivity defect & Warburg `-45°` bisector |
 
 ---
 
@@ -104,10 +111,10 @@ If the empirical gates in [`Holofield`](https://github.com/Vibin6up/Holofield/bl
 Requires Lean `v4.14.0` (via `elan`) for `lake build`, and Python `3.11+` + PyTorch (CPU or CUDA) for the numerical stress suite:
 
 ```bash
-# 1. Build all 9 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 43 theorems, 0 sorry)
+# 1. Build all 12 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 67 theorems, 0 sorry)
 python3 verify_qcpf.py
 
-# 2. Run all 6 standalone tests (Lean build, 4-mode anti-vacuity, 4.19M-update GPU stress, Cl+(1,3) & hygiene)
+# 2. Run all 8 standalone tests (Lean build, 4-mode anti-vacuity, 4.19M-update GPU stress, Cl(1,3), 2QCFA/RRNS/CAT(0), anti-buckling & hygiene)
 PYTHONPATH=. python3 -m unittest discover -s tests -v
 ```
 
@@ -118,9 +125,9 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 | Path | Description |
 | :--- | :--- |
 | [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md) | Full 9-section unifying mathematical paper, formal proof ledger, and 150+ entry bibliography. |
-| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`9` modules, `43` theorems) and `SPEC_LOCK.json`. |
+| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`12` modules, `67` theorems) and `SPEC_LOCK.json`. |
 | [`verify_qcpf.py`](verify_qcpf.py) | Standalone `SPEC_LOCK.json` / `lake build` verifier and pure-PyTorch `SU(2)` reference helpers. |
-| [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `6`-test suite covering Lean lock, 4-mode anti-vacuity, RTX 3090/CPU stress, `Cl+(1,3)` & link hygiene. |
+| [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `8`-test suite covering Lean lock, 4-mode anti-vacuity, RTX 3090/CPU stress, `Cl(1,3)`, `2QCFA`/`RRNS`/`CAT(0)`, prime-ligament stiffness, wake-rim reflections & link hygiene. |
 | [`CITATION.cff`](CITATION.cff) · [`NOTICE`](NOTICE) · [`LICENSE`](LICENSE) | Machine-readable citation metadata, clean-room attributions, and Apache-2.0 license. |
 
 ---

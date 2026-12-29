@@ -16,7 +16,9 @@
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
+import math
 import os
 import re
 import shutil
@@ -48,7 +50,7 @@ def _luders_proj(psi: torch.Tensor, ket: torch.Tensor) -> torch.Tensor:
 
 
 class TestQCPFInvariants(unittest.TestCase):
-    def test_01_lean_9_modules_build_and_spec_lock(self) -> None:
+    def test_01_lean_12_modules_build_and_spec_lock(self) -> None:
         lake = find_lake()
         if lake is None:
             self.skipTest("lake not installed")
@@ -56,8 +58,8 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"lake build failed:\n{proc.stdout}\n{proc.stderr}")
         spec = verify_spec_lock(require_theorems=True, require_olean=True)
         self.assertTrue(spec["ok"], f"SPEC_LOCK failed: {spec}")
-        self.assertEqual(spec["files"], 9)
-        self.assertEqual(spec["theorems"], 43)
+        self.assertEqual(spec["files"], 12)
+        self.assertEqual(spec["theorems"], 67)
         self.assertEqual(spec["lean_version"], "4.14.0")
         self.assertIs(spec["mathlib"], False)
 
@@ -274,6 +276,171 @@ class TestQCPFInvariants(unittest.TestCase):
         k_open = 1.0 - v_open / v_open
         k_blocked = 1.0 - v_blocked / v_open
         self.assertGreater(k_blocked, k_open + 0.25)
+
+    def test_07_2qcfa_weil_resonator_rrns_erasure_and_cat0_sheaf(self) -> None:
+        phi_gold = (1.0 + math.sqrt(5.0)) / 2.0
+        theta_step = math.pi * (phi_gold - 2.0)
+        t_half = math.tan(0.5 * theta_step)
+        r_re = (1.0 - t_half * t_half) / (1.0 + t_half * t_half)
+        r_im = (2.0 * t_half) / (1.0 + t_half * t_half)
+
+        def run_2qcfa(n: int, sub_r: float = 0.96) -> tuple[float, float]:
+            z_re, z_im = 1.0, 0.0
+            for _ in range(n):
+                z_re, z_im = z_re * r_re - z_im * r_im, z_re * r_im + z_im * r_re
+            a_acc = 0.5 / (n * n)
+            b_rej = 0.2 * (z_im * z_im)
+            lam = a_acc + b_rej + 1e-6
+            u = min(25.0, lam * 4.0 * n * n) * 0.125
+            surv = (6.0 / (6.0 + u * (6.0 + u * (3.0 + u)))) ** 8
+            q_acc = (a_acc / lam) * (1.0 - surv)
+            c2_re = z_re * z_re - z_im * z_im
+            c2_im = 2.0 * z_re * z_im
+            psi_w, psi_z = sub_r * c2_re, sub_r * c2_im
+            w_weil = (psi_w * psi_w + psi_z * psi_z) / ((1.0 - psi_w) ** 2 + psi_z ** 2)
+            return q_acc, w_weil
+
+        fib_res = [run_2qcfa(n) for n in (8, 13, 21, 34, 55, 89, 144)]
+        non_res = [run_2qcfa(n) for n in (10, 15, 25, 40, 65, 104, 168)]
+        self.assertGreater(min(r[0] for r in fib_res), 0.50)
+        self.assertLess(max(r[0] for r in non_res), 0.10)
+        self.assertGreater(min(r[1] for r in fib_res), 7.5)
+        self.assertLess(max(r[1] for r in non_res), 1.0)
+
+        mods = (3, 5, 7, 11, 13, 17, 19, 23)
+
+        def crt_pair(r1: int, m1: int, r2: int, m2: int) -> tuple[int, int]:
+            a, b, x0, x1 = m1, m2, 1, 0
+            while b:
+                q = a // b
+                a, b = b, a - q * b
+                x0, x1 = x1, x0 - q * x1
+            return (r1 + m1 * ((r2 - r1) * x0 % m2)) % (m1 * m2), m1 * m2
+
+        def rrns_decode(vals: list[int | None]) -> tuple[int, int]:
+            valid = [(i, r, mods[i]) for i, r in enumerate(vals) if r is not None]
+            if len(valid) == 6:
+                r, m = valid[0][1], valid[0][2]
+                for _, ri, mi in valid[1:]:
+                    r, m = crt_pair(r, m, ri, mi)
+                return r, -1
+            for sub in itertools.combinations(valid, 6):
+                r, m = sub[0][1], sub[0][2]
+                for _, ri, mi in sub[1:]:
+                    r, m = crt_pair(r, m, ri, mi)
+                if r < 255255:
+                    bad = [idx for idx, ri, mi in valid if r % mi != ri]
+                    if len(bad) <= 1:
+                        return r, (bad[0] if bad else -1)
+            raise ValueError("Uncorrectable RRNS syndrome")
+
+        for idx, t in enumerate((0, 1, 42, 12345, 99999, 255254)):
+            res = [t % m for m in mods]
+            e1, e2 = idx % 8, (idx + 3) % 8
+            erased: list[int | None] = [None if i in (e1, e2) else r for i, r in enumerate(res)]
+            rec, _ = rrns_decode(erased)
+            self.assertEqual(rec, t)
+            c_idx = (idx + 5) % 8
+            corrupted: list[int | None] = list(res)
+            corrupted[c_idx] = (res[c_idx] + 1) % mods[c_idx]
+            rec2, bad_idx = rrns_decode(corrupted)
+            self.assertEqual(rec2, t)
+            self.assertEqual(bad_idx, c_idx)
+
+        self.assertEqual((3**2 + 4**2 + 3**2 + 4**2) - (5**2 + 5**2), 0)
+        self.assertLess((1**2 + 1**2 + 1**2 + 1**2) - (2**2 + 2**2), 0)
+        cos1_n, cos1_d = 7 * 7 - 4 * 4, 7 * 7 + 4 * 4
+        cos2_n = 2 * cos1_n * cos1_n - cos1_d * cos1_d
+        self.assertEqual(2 * cos1_n * cos1_d - cos2_n, 6337)
+        self.assertEqual(cos1_d * cos1_d, 4225)
+        self.assertGreater(6337 / 4225, 1.499)
+
+    def test_08_prime_ligament_stiffness_mobius_warburg_and_wake_taper(self) -> None:
+        dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        n_ring = 128
+        l_loc = torch.zeros((n_ring, n_ring), dtype=torch.float64, device=dev)
+        l_braced = torch.zeros((n_ring, n_ring), dtype=torch.float64, device=dev)
+        l_loc[0, 0] += 100.0
+        l_braced[0, 0] += 100.0
+        for i in range(n_ring):
+            for s in (-1, 1):
+                j = (i + s) % n_ring
+                l_loc[i, i] += 1.0
+                l_loc[i, j] -= 1.0
+                l_braced[i, i] += 1.0
+                l_braced[i, j] -= 1.0
+            for p_step in (-23, -17, -11, -5, -3, 3, 5, 11, 17, 23):
+                j = (i + p_step) % n_ring
+                l_braced[i, i] += 0.5
+                l_braced[i, j] -= 0.5
+        eig_loc = float(torch.linalg.eigvalsh(l_loc)[0].item())
+        eig_braced = float(torch.linalg.eigvalsh(l_braced)[0].item())
+        self.assertLess(eig_loc, 0.001)
+        self.assertGreater(eig_braced, 0.04)
+        self.assertGreater(eig_braced / eig_loc, 70.0)
+
+        n_div = 12
+        t_div = torch.zeros((n_div, n_div), dtype=torch.float64, device=dev)
+        for a in range(1, n_div + 1):
+            for b in range(1, a):
+                if a % b == 0:
+                    t_div[a - 1, b - 1] = 1.0
+        eye = torch.eye(n_div, dtype=torch.float64, device=dev)
+        e1 = torch.zeros((n_div,), dtype=torch.float64, device=dev)
+        e1[0] = 1.0
+        self.assertEqual(torch.linalg.solve(eye + t_div, e1).round().cpu().tolist(), [1, -1, -1, 0, -1, 1, -1, 0, 0, 1, -1, 0])
+        self.assertEqual(torch.linalg.solve(eye - t_div, e1).round().cpu().tolist(), [1, 1, 1, 2, 1, 3, 1, 4, 2, 3, 1, 8])
+
+        z_w = torch.tensor(0.35 - 0.35j, dtype=torch.complex128, device=dev)
+        self.assertLess(float(abs((1.0 - z_w) / (1.0 + z_w)) ** 2), 1.0)
+        u_vec = torch.tensor([0.6 + 0.2j, -0.3 + 0.5j], dtype=torch.complex128, device=dev)
+        k_mat = torch.tensor([[0.4 + 0.1j, 0.2 - 0.1j], [-0.2 + 0.1j, 0.3 - 0.2j]], dtype=torch.complex128, device=dev)
+        psi_v = (torch.eye(2, dtype=torch.complex128, device=dev) + k_mat) @ u_vec
+        s_psi = (torch.eye(2, dtype=torch.complex128, device=dev) - k_mat) @ u_vec
+        lhs = float((psi_v.abs() ** 2).sum().item() - (s_psi.abs() ** 2).sum().item())
+        rhs = float((2.0 * torch.vdot(u_vec, (k_mat + k_mat.conj().T) @ u_vec).real).item())
+        self.assertLess(abs(lhs - rhs), 1e-13)
+        self.assertGreater(lhs, 0.0)
+
+        g_size = 64
+
+        def wave_refl(absorb_rim: bool) -> float:
+            xs = torch.arange(g_size, dtype=torch.float64, device=dev)
+            u = torch.exp(-0.5 * ((xs - 24.0) / 3.0) ** 2)
+            v = ((xs - 24.0) / 9.0) * u * 0.85
+            init_e = float((0.5 * (v * v).sum() + 0.5 * ((u[1:] - u[:-1]) ** 2).sum()).item())
+            dist_edge = torch.minimum(xs, (g_size - 1) - xs)
+            rim_k = torch.clamp((12.0 - dist_edge) / 12.0, min=0.0, max=1.0) ** 2 * (1.2 if absorb_rim else 0.0)
+            dt = 0.4
+            for _ in range(140):
+                lap = torch.zeros_like(u)
+                lap[1:-1] = u[2:] + u[:-2] - 2.0 * u[1:-1]
+                v = ((1.0 - 0.5 * dt * rim_k) * v + dt * lap) / (1.0 + 0.5 * dt * rim_k)
+                u = u + dt * v
+                u[0] = 0.0
+                u[-1] = 0.0
+            refl_e = float((0.5 * (v[14:50] ** 2).sum() + 0.5 * ((u[15:50] - u[14:49]) ** 2).sum()).item())
+            return refl_e / max(init_e, 1e-12)
+
+        e_hard = wave_refl(False)
+        e_taper = wave_refl(True)
+        self.assertGreater(e_hard, 0.55)
+        self.assertLess(e_taper, 0.05)
+        self.assertGreater(e_hard / e_taper, 20.0)
+
+        def blade_mat(mask: int) -> torch.Tensor:
+            m = torch.zeros((16, 16), dtype=torch.float64)
+            for b in range(16):
+                swaps = sum(((mask >> i) & 1) and ((b >> j) & 1) for i in range(4) for j in range(i))
+                neg = sum(((mask >> k) & 1) and ((b >> k) & 1) for k in (1, 2, 3))
+                m[mask ^ b, b] = 1.0 if ((swaps + neg) % 2 == 0) else -1.0
+            return m
+
+        g0, g1, g2, g3 = (blade_mat(1 << k) for k in range(4))
+        eye16 = torch.eye(16, dtype=torch.float64)
+        p_i = g0 @ g1 @ g2 @ g3
+        self.assertEqual(float((p_i @ p_i + eye16).abs().max().item()), 0.0)
+        self.assertEqual(float(((g1 @ g0) @ (g2 @ g0) @ (g3 @ g0) - p_i).abs().max().item()), 0.0)
 
     def test_06_repo_hygiene_privacy_links_and_citations(self) -> None:
         forbidden = ["super" + "man66c", "/ho" + "me/", "mik" + "er@"]

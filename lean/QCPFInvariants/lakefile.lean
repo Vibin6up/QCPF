@@ -15,5 +15,8 @@ lean_lib QCPFInvariants where
     `DarkSectorAndHolonomy,
     `CompetingHazardAndQQ,
     `BilateralSheafAndBAC,
-    `FLINTAndIkedaStencils
+    `FLINTAndIkedaStencils,
+    `SpacetimeAndCausalDiamond,
+    `ModularLanglandsAndContextuality,
+    `GenesisPrimeTensionAndCayleyPassivity
   ]
