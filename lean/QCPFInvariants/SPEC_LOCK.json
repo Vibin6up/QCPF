@@ -131,6 +131,14 @@
       "async_callosum_seqlock_torn_read_rejection_and_atomic_snapshot",
       "zero_sfu_fma_unit_polisher_quadratic_contraction",
       "hpp_tlm_90deg_headon_unitary_wave_scattering"
+    ],
+    "VortexDipoleSwizzleAndDualPrimeGraph.lean": [
+      "stokes_2d_sheet_rolls_up_into_counter_rotating_vortex_dipole_and_aspect_drag",
+      "gf2_disjoint_xor_swizzle_bijection_and_smem_bank_conflict_free",
+      "spivak_remap_widen_injectivity_and_monoid_schedule_invariance",
+      "masked_modular_shift_halves_average_score_energy",
+      "leave_one_digit_out_three_side_two_thirds_coverage_and_blind_shift",
+      "dual_near_far_prime_graph_energy_incompatibility_detector"
     ]
   },
   "files": {
@@ -149,6 +157,7 @@
     "ChiralDMAndVariationalPhi4.lean": "215d0c7e84cb074258f5065c3097e1496d9298a4dbd95c339d9d05ed7d868a06",
     "HarmonicChordAndNestedCavity.lean": "8b87a600c3b243abd3ad6d3b468988f87597a5a607f01f1a63d6aab5f37341a9",
     "VernierPLLAndTelescopingNucleus.lean": "7cd3af66ab4e2a359bde5e1e6c7a869cf99760806982f70ee48b673413fecab2",
-    "BilateralZeroDivisorAndCliffordErgodicity.lean": "c6e630fae0e091436e1258e445a5921dcadc5488600505e2ece123fb5f965eaf"
+    "BilateralZeroDivisorAndCliffordErgodicity.lean": "c6e630fae0e091436e1258e445a5921dcadc5488600505e2ece123fb5f965eaf",
+    "VortexDipoleSwizzleAndDualPrimeGraph.lean": "901dcc6c4d1b69c66d8c5b780766ec00f184fd5364618bdb821a177b872b69b3"
   }
 }

@@ -85,6 +85,20 @@ Key Foundational References & Conceptual Acknowledgments:
     (1965, chessboard path integral); Meyer, D. A. (1996, J. Stat. Phys. 85,
     551, QLGA); pedagogical visualization nod to @matterasmachine (2026)
     for the HPP double-slit diffraction thread.
+  - Helmholtz, H. von (1858); Kelvin, Lord (1869); Prandtl, L. (1918);
+    Xu, Y., et al. (2023, Nature Human Behaviour, cortical spiral vortices).
+  - Spivak, D. I. (2012, Functorial Data Migration, Sigma -| Delta -| Pi)
+    and ZedPL/zedc (MIT License — clean-room mathematical reference for the
+    Remap Conservation Law and GF(2) disjoint-bit XOR shared-memory swizzles;
+    zero compiler code copied).
+  - openai/math (Apache-2.0, Dec 25-29, 2026, Family 387: Birch and
+    Swinnerton-Dyer conjecture for abelian varieties over number fields /
+    Synthetic Arithmetic Cohomology I-IV) — referenced solely for its
+    elementary finite combinatorial/algebraic mechanisms (mod-p masked
+    1 -> 1/2 energy drop, 3-side leave-one-digit-out 2/3 stencil, and dual
+    Near/Far prime-graph telescoping incompatibility detector; zero code
+    copied; broader global number-theory manuscripts are raw AI releases
+    undergoing community review).
 
 Full bibliography (150+ verified citations) is maintained in
 docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md Section 9.

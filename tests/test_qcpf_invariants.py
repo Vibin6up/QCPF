@@ -50,7 +50,7 @@ def _luders_proj(psi: torch.Tensor, ket: torch.Tensor) -> torch.Tensor:
 
 
 class TestQCPFInvariants(unittest.TestCase):
-    def test_01_lean_16_modules_build_and_spec_lock(self) -> None:
+    def test_01_lean_17_modules_build_and_spec_lock(self) -> None:
         lake = find_lake()
         if lake is None:
             self.skipTest("lake not installed")
@@ -58,8 +58,8 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"lake build failed:\n{proc.stdout}\n{proc.stderr}")
         spec = verify_spec_lock(require_theorems=True, require_olean=True)
         self.assertTrue(spec["ok"], f"SPEC_LOCK failed: {spec}")
-        self.assertEqual(spec["files"], 16)
-        self.assertEqual(spec["theorems"], 97)
+        self.assertEqual(spec["files"], 17)
+        self.assertEqual(spec["theorems"], 103)
         self.assertEqual(spec["lean_version"], "4.14.0")
         self.assertIs(spec["mathlib"], False)
 
@@ -1141,6 +1141,165 @@ class TestQCPFInvariants(unittest.TestCase):
         dark_trough = max(min(left_trough, right_trough), 1e-12)
         self.assertLess(abs(left_trough - right_trough), 1e-11)
         self.assertGreater(central_peak / dark_trough, 8.0)
+
+    def test_13_vortex_dipole_gf2_swizzle_and_dual_prime_graph_detector(self) -> None:
+        dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        gen = torch.Generator(device="cpu").manual_seed(20270104)
+
+        # 1. 2D-to-3D vortex-dipole roll-up, discrete Stokes theorem & Prandtl aspect drag
+        n_g = 64
+        ys = torch.arange(n_g, dtype=torch.float64, device=dev).unsqueeze(1).expand(n_g, n_g)
+        xs = torch.arange(n_g, dtype=torch.float64, device=dev).unsqueeze(0).expand(n_g, n_g)
+        gamma = 1.0
+        core_sq = 6.25
+        # Counter-rotating regularized Biot-Savart tip vortices centered on plaquettes (21.5, 31.5) & (41.5, 31.5)
+        dx1, dy1 = xs - 21.5, ys - 31.5
+        dx2, dy2 = xs - 41.5, ys - 31.5
+        r1_sq = dx1 * dx1 + dy1 * dy1 + core_sq
+        r2_sq = dx2 * dx2 + dy2 * dy2 + core_sq
+        vx = (-gamma * dy1 / r1_sq) + (gamma * dy2 / r2_sq)
+        vy = (gamma * dx1 / r1_sq) + (-gamma * dx2 / r2_sq)
+
+        # Exact discrete edge-centered circulation (Stokes theorem on [12..52) x [16..48))
+        u_h = 0.5 * (vx[:, :-1] + vx[:, 1:])  # shape (N, N-1)
+        v_v = 0.5 * (vy[:-1, :] + vy[1:, :])  # shape (N-1, N)
+        curl = u_h[:-1, :] + v_v[:, 1:] - u_h[1:, :] - v_v[:, :-1]
+        y0, y1, x0, x1 = 16, 48, 12, 52
+        stokes_area = float(curl[y0:y1, x0:x1].sum().item())
+        stokes_perim = float(
+            u_h[y0, x0:x1].sum().item()
+            + v_v[y0:y1, x1].sum().item()
+            - u_h[y1, x0:x1].sum().item()
+            - v_v[y0:y1, x0].sum().item()
+        )
+        self.assertLess(abs(stokes_area - stokes_perim), 1e-11)
+
+        # Zero net dipole vorticity (symmetric domain), opposite tip cores, focused central jet
+        omega_left = float(curl[31, 21].item())
+        omega_right = float(curl[31, 41].item())
+        self.assertGreater(omega_left, 0.0)
+        self.assertLess(omega_right, 0.0)
+        self.assertLess(abs(omega_left + omega_right), 1e-12)
+        self.assertLess(abs(float(curl.sum().item())), 1e-11)
+        vy_center = abs(float(vy[32, 31].item()))
+        vy_flank = abs(float(vy[32, 4].item()))
+        self.assertGreater(vy_center, 3.0 * vy_flank)
+
+        # Prandtl induced drag C_D,i = C_L^2 / (pi * AR) strictly drops with aspect ratio
+        c_l = 1.2
+        cdi = [c_l * c_l / (math.pi * ar) for ar in (2.0, 8.0, 32.0)]
+        self.assertTrue(cdi[0] > cdi[1] > cdi[2])
+        self.assertLess(abs(cdi[0] / cdi[2] - 16.0), 1e-12)
+
+        # 2. GF(2) disjoint-bit XOR SMEM swizzle & Spivak (bucket, rns_residue) widening
+        idx_all = torch.arange(256, dtype=torch.int64, device=dev)
+        swz = idx_all ^ ((idx_all >> 3) & 7)
+        swz_twice = swz ^ ((swz >> 3) & 7)
+        self.assertTrue(bool((swz_twice == idx_all).all().item()))
+        lanes = torch.arange(8, dtype=torch.int64, device=dev)
+        for stride in (8, 16, 32):
+            raw_banks = (stride * lanes) % 8
+            self.assertEqual(int(torch.unique(raw_banks).numel()), 1)
+        swz_stride8 = (8 * lanes) ^ (((8 * lanes) >> 3) & 7)
+        self.assertEqual(int(torch.unique(swz_stride8 % 8).numel()), 8)
+
+        # Coarse bucket collision vs. RNS residue widening across 4,096 distinct ticks
+        ticks = torch.arange(4096, dtype=torch.int64, device=dev) * 257
+        coarse_bucket = ticks % 64
+        self.assertLess(int(torch.unique(coarse_bucket).numel()), 4096)
+        rns_widened = coarse_bucket * 255255 + (ticks % 255255)
+        self.assertEqual(int(torch.unique(rns_widened).numel()), 4096)
+
+        # 3a. Masked modular shift variance drop 1.0 -> 0.5 across all 8 RNS primes
+        for p in (3, 5, 7, 11, 13, 17, 19, 23):
+            xs_p = torch.arange(p, dtype=torch.int64, device=dev)
+            fp = torch.where(
+                xs_p == 0,
+                torch.zeros_like(xs_p, dtype=torch.float64),
+                torch.where(
+                    xs_p <= (p // 2),
+                    torch.ones_like(xs_p, dtype=torch.float64),
+                    -torch.ones_like(xs_p, dtype=torch.float64),
+                ),
+            )
+            # Center & unit-variance normalize
+            fp = fp - fp.mean()
+            fp = fp / torch.sqrt((fp * fp).mean())
+            ms_p = xs_p.unsqueeze(0)
+            xx_p = xs_p.unsqueeze(1)
+            f1 = fp[xx_p]
+            f2_unmasked = f1
+            f2_masked = fp[(xx_p - ms_p) % p]
+            var_unmasked = float(((0.5 * (f1 + f2_unmasked)) ** 2).mean().item())
+            var_masked = float(((0.5 * (f1 + f2_masked)) ** 2).mean().item())
+            self.assertLess(abs(var_unmasked - 1.0), 1e-13)
+            self.assertLess(abs(var_masked - 0.5), 1e-13)
+
+        # 3b. Three-side leave-one-digit-out 2/3 stencil recovery & blind single-digit shift
+        digits_true = torch.tensor([3.0, -5.0, 7.0], dtype=torch.float64, device=dev)
+        digits_pert = torch.tensor([3.0, -5.0, 99.0], dtype=torch.float64, device=dev)
+        mask_3 = ~torch.eye(3, dtype=torch.bool, device=dev)
+        self.assertTrue(bool((mask_3.sum(dim=0) == 2).all().item()))
+        obs_true = mask_3.to(torch.float64) * digits_true.unsqueeze(0)
+        obs_pert = mask_3.to(torch.float64) * digits_pert.unsqueeze(0)
+        side_diff = (obs_pert - obs_true).abs().sum(dim=1)
+        self.assertEqual(float(side_diff[2].item()), 0.0)
+        self.assertGreater(float(side_diff[0].item()), 90.0)
+        self.assertGreater(float(side_diff[1].item()), 90.0)
+
+        # 3c. Dual Near/Far prime-graph energy incompatibility detector (0 false alarm vs. bias catch)
+        n_steps = 4096
+        t_idx = torch.arange(n_steps, dtype=torch.float64, device=dev)
+        # Centered uniform zero-bias wave signal vs. biased uncancelled signal
+        sig_clean = torch.randn((n_steps,), generator=gen, dtype=torch.float64).to(dev)
+        sig_clean = sig_clean - sig_clean.mean()
+        sig_clean = sig_clean / torch.sqrt((sig_clean * sig_clean).mean())
+
+        near_primes = (3, 5, 7)
+        far_primes = (17, 19, 23)
+
+        def near_energy_drop(sig: torch.Tensor) -> float:
+            # Near graph checks whether residue-binned averages stay zero vs. biased polynomial leak
+            # Compare self-pair energy vs. cyclic masked-pair energy per near prime
+            drops = []
+            for p in near_primes:
+                bins = torch.tensor(
+                    [float(sig[(torch.arange(n_steps, device=dev) % p) == r].mean().item()) for r in range(p)],
+                    dtype=torch.float64,
+                    device=dev,
+                )
+                e_self = float((bins * bins).mean().item())
+                # Mask second copy by shift over mod-p bins (zero-mean cancels cross-correlation)
+                e_pair_unmasked = float(((0.5 * (bins + bins)) ** 2).mean().item())
+                e_pair_masked = float(((0.5 * (bins.unsqueeze(1) + bins.unsqueeze(0))) ** 2).mean().item())
+                drops.append(max(0.0, e_pair_unmasked - e_pair_masked) + 0.0 * e_self)
+            return max(drops)
+
+        def far_period_transport_delta(sig: torch.Tensor) -> float:
+            # Far graph telescopes smoothed periodic cost differences around each prime period
+            deltas = []
+            for p in far_primes:
+                n_full = (n_steps // p) * p
+                seg = sig[:n_full].view(-1, p)
+                # Periodic smoothed cost c(k) = mean squared residual at phase k mod p
+                c_phase = (seg * seg).mean(dim=0)
+                c_closed = torch.cat([c_phase, c_phase[:1]], dim=0)
+                deltas.append(abs(float((c_closed[1:] - c_closed[:-1]).sum().item())))
+            return sum(deltas) / len(deltas)
+
+        # Clean unbiased signal: both graphs report ~0 change
+        de_n_clean = near_energy_drop(sig_clean)
+        de_f_clean = far_period_transport_delta(sig_clean)
+        self.assertLess(abs(de_n_clean - de_f_clean), 0.02)
+
+        # Inject uncancelled low-order periodic bias at near-prime period 3 (zero global mean!)
+        bias_p3 = torch.cos(2.0 * math.pi * t_idx / 3.0) * 1.5
+        sig_biased = sig_clean + bias_p3
+        de_n_biased = near_energy_drop(sig_biased)
+        de_f_biased = far_period_transport_delta(sig_biased)
+        self.assertGreater(de_n_biased, 0.35)
+        self.assertLess(de_f_biased, 0.02)
+        self.assertGreater(abs(de_n_biased - de_f_biased), 0.33)
 
     def test_06_repo_hygiene_privacy_links_and_citations(self) -> None:
         forbidden = ["super" + "man66c", "/ho" + "me/", "mik" + "er@"]

@@ -173,3 +173,24 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 | Active `+v / -v` unconfounding | Drift & gradient error `< 1e-4` | Passive `+v`-only confounds `d_t c` and `v * grad c` |
 | Async GPU wave daemon + `CallosumSeqLock` | `0` torn reads across `>= 10,000` polls; `0` host `cuda.synchronize()` stalls on `read_watch()`; non-blocking GPU wave keeps advancing during CPU sleep | Unlocked shared buffer tears quaternion norms |
 | Zero-SFU FMA unit polisher & `HPP/TLM` wave sheet | `4,096`-step biased `float32` carrier norm err `< 1e-4` (`0` SFU/div); `HPP` `L2` energy conserved `< 1e-11`, double-slit peak/trough `> 8×` | Unpolished carrier drifts `> 0.20`; periodic wrap-around washes out fringes |
+
+---
+
+## 6. `Sprint Q10` (`Holofield v4.3`) — Saved Post-Build Backlog: Vortex-Dipole Steering, `GF(2)` `SM_86` SMEM Swizzle & Dual Near/Far Prime-Graph Bias Gate (`Gate Q-12`)
+
+> **Status:** Formally proven and locked in `QCPF` (`Module 17`, `103` total Lean theorems, `test_13` PASS on RTX 3090). **Held intentionally as post-`v4.2` backlog** so active `Holofield v4.2` runs proceed uninterrupted.
+
+### Task Q10.1 — Sync `Module 17` (`VortexDipoleSwizzleAndDualPrimeGraph.lean`)
+- Sync `6` theorems into `Holofield/lean/HolofieldInvariants/` (`17` modules / `103` theorems) and update `SPEC_LOCK.json`.
+
+### Task Q10.2 — `GF(2)` Disjoint-Bit XOR Swizzle on `SM_86` Shared-Memory Chord Reads
+- **Target:** `holofield/cuda/su2_cayley_kernel.cu` (`s_q[256]`, `s_psi[256]`).
+- Apply `slot ^ ((slot >> 3) & 7)` to dyadic chord shared-memory indices (`±8, ±16, ±32, ±64`) to eliminate `8-way` bank conflicts in 1 instruction with `0 B` extra SMEM while preserving `0 B` spills.
+
+### Task Q10.3 — 2D-to-3D Counter-Rotating Vortex-Dipole Wave Steering
+- **Target:** `holofield/wave_bus.py`, `holofield/vision3d.py`.
+- Lift `HPP/TLM` 2D flux sheets `(J_x, J_y)` via discrete plaquette curl `omega_z` into zero-net-charge `(+Gamma, -Gamma)` counter-rotating spiral-vortex dipoles for non-dispersive spatial wave jets, keeping broad `RNS` × `WaveBus` aspect ratio to minimize induced metabolic drag (`C_L^2 / (pi * AR)`).
+
+### Task Q10.4 — Dual Near/Far Prime-Graph Contradiction & Masked Variance-Drop Detector
+- **Target:** `holofield/wave_bus.py`, `holofield/evidence_ledger.py`.
+- Wire Near-Prime `{3, 5, 7}` masked variance-drop checks (`1.0 -> 0.5`) against Far-Prime `{17, 19, 23}` periodic cost telescoping (`0.0`) on the `RNSPhaseClock` stream, plus optional `3`-side leave-one-digit-out `2/3` observer redundancy, flagging uncancelled low-order periodic biases or hallucinations without ground-truth labels.
