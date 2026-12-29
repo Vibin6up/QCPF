@@ -18,7 +18,7 @@ limitations under the License.
 
 **Author:** Michael Rainwater  
 **License:** Apache License, Version 2.0 (100% clean-room; zero code, PTX, or weights copied from `LicenseRef-MITNC-1.0` sources)  
-**Upstream Formal Proofs:** [`ChiralDMAndVariationalPhi4.lean`](../lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean) (`7` thms) & [`HarmonicChordAndNestedCavity.lean`](../lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean) (`8` thms) — **`14` modules / `82` theorems total** in [`SPEC_LOCK.json`](../lean/QCPFInvariants/SPEC_LOCK.json)  
+**Upstream Formal Proofs:** [`ChiralDMAndVariationalPhi4.lean`](../lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean) (`7` thms) & [`HarmonicChordAndNestedCavity.lean`](../lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean) (`9` thms) — **`14` modules / `83` theorems total** in [`SPEC_LOCK.json`](../lean/QCPFInvariants/SPEC_LOCK.json)  
 **Mathematical Basis:** §2.5, §6.5 & §8 of [`QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md)
 
 ---
@@ -30,8 +30,8 @@ Apply this addendum inside `Vibin6up/Holofield` **after** the in-flight `Sprints
 ### 1.1 Sync Checklist From Companion Repo `Vibin6up/QCPF`
 
 1. Copy both `lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean` and `lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean` into `Holofield`'s `lean/HolofieldInvariants/`, replacing `namespace QCPF.` / `end QCPF.` with `namespace Holofield.` / `end Holofield.`.
-2. Add `` `ChiralDMAndVariationalPhi4 `` and `` `HarmonicChordAndNestedCavity `` to `lean/HolofieldInvariants/lakefile.lean`, run `lake build` offline (`0` errors, `0` warnings, `0` `sorry`/`admit`/`axiom`), and update `lean/HolofieldInvariants/SPEC_LOCK.json` (`14` files, `82` theorems).
-3. Update `tests/test_holofield_lean_v4_invariants.py` to assert `files == 14`, `theorems == 82`, and mirror both `test_09_chiral_dm_variational_phi4_xaxb_mp_and_nf4` and `test_10_harmonic_chord_nested_wheel_rabi_and_spontaneous_cavity` from [`tests/test_qcpf_invariants.py`](../tests/test_qcpf_invariants.py).
+2. Add `` `ChiralDMAndVariationalPhi4 `` and `` `HarmonicChordAndNestedCavity `` to `lean/HolofieldInvariants/lakefile.lean`, run `lake build` offline (`0` errors, `0` warnings, `0` `sorry`/`admit`/`axiom`), and update `lean/HolofieldInvariants/SPEC_LOCK.json` (`14` files, `83` theorems).
+3. Update `tests/test_holofield_lean_v4_invariants.py` to assert `files == 14`, `theorems == 83`, and mirror both `test_09_chiral_dm_variational_phi4_xaxb_mp_and_nf4` and `test_10_harmonic_chord_nested_wheel_rabi_and_spontaneous_cavity` from [`tests/test_qcpf_invariants.py`](../tests/test_qcpf_invariants.py).
 4. Sync `docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md` and `NOTICE` citations crediting `@cirnosad` (*Korobochka*) / [`evaccorp/HexODE`](https://github.com/evaccorp/HexODE) (strictly clean-room mathematical literature, zero code/PTX/weights copied), Landau–Lifshitz–Gilbert, Dzyaloshinskii–Moriya, Bogdanov–Yablonskii, Marchenko–Pastur, Dettmers `NF4`, Helmholtz, Plomp–Levelt, Canolty–Knight, Klimesch, Raichle, Deco–Jirsa–McIntosh, Farhi–Gutmann, and Kraichnan.
 
 ---
@@ -110,6 +110,10 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 - **Target files:** `holofield/developmental_agent.py`, `holofield/brain3d.py`, `holofield/holon.py`.
 - **Change:** Compute `G_real = <Psi_pred, Psi_echo>^2` between every spontaneous `HYPOTHESIS` efference copy and returning sensory reflections. Spontaneous chords trigger low-cost active probes (`"?"` query, gaze saccade, or touch) and promote into permanent `VERIFIED` `Holon` memory via `L5 BTSP` **if and only if** `G_real > theta_echo` and `E_diss` drops.
 
+### Task Q8.5 — Symmetric `[0.04, 0.96]` Open Toroidal Throat & Post-Collapse `AHP` Recirculation
+- **Target files:** `holofield/spinor_math.py`, `holofield/holosphere.py`, `holofield/cuda/su2_cayley_kernel.cu`.
+- **Change:** Replace the asymmetric `[0.04f, 1.0f]` Stage-II clamp (where `phi == 1.0f` forces `w_quad = phi * (1 - phi) == 0.0f` perseverative lock-in) with symmetric `[0.04f, 0.96f]` (`w_quad >= 0.0384f` at both poles) and apply a post-burst refractory `AHP` recirculation current `-dt * gamma_ahp * post_burst_mask * (phi - 0.5f)` immediately after action/BTSP emission, smoothly recycling committed solitons back to the $\Phi = 0.5$ Clifford-torus possibility equator (`Implosion -> Emit -> Expansion`).
+
 ### Preregistered Falsification Gate `Q-10`
 
 | Metric | Target (`PASS`) | Falsification Control |
@@ -118,3 +122,4 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 | Concentric-shell Rabi transfer & nested-wheel speedup | Coherent `>= 0.85`; nested-wheel `>= 5×` faster than perimeter-only | Diffusive coupling capped `<= 0.50`; perimeter-only ring lags |
 | `200`-tick zero-stimulus dark-room test ($\Psi_{\mathrm{ext}} = 0$) | `0.0%` V1 hallucination; `0` unverified `VERIFIED` writes; `>= 90%` spontaneous `HYPOTHESIS` chord nucleation breaching $\mathcal{E}_{\mathrm{seam}}$ | Unchecked feedback hallucinates V1 or commits unverified memories |
 | World-echo promotion | Promotes strictly after matching sensory reflection (`G_real > theta_echo`) | Zero-echo daydream stays `HYPOTHESIS` (`G_real == 0`) |
+| Open toroidal throat & `AHP` non-lock-in | `w_quad >= 0.0384` across `[0.04, 0.96]`; `0` frozen upper-pole slots; post-burst `AHP` returns `0.96 -> |phi - 0.5| < 0.01` without undershoot | Asymmetric `[0.04, 1.0]` clamp freezes `phi == 1.0` permanently (`d_phi == 0`) |

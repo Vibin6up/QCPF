@@ -293,4 +293,58 @@ theorem world_echo_efference_copy_reality_verification (pred : Quat4) (k : Int) 
   · simp only [chordConsonance, qDot, qNormSq, Int.mul_add, Int.add_mul,
       Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
 
+def wQuad100 (phi : Int) : Int := phi * (100 - phi)
+def ahpStep (m k phi : Int) : Int := (m - k) * phi + k * 50
+
+/-- Theorem 9 (Open Toroidal Throat & Post-Collapse AHP Recirculation): clamping phi at 1.00
+    (100) kills quadrature (w_quad = 0) and freezes collapsed slots permanently regardless of
+    drive. Symmetric clamping phi in [4, 96] ([0.04, 0.96]) preserves exact dual-pole symmetry,
+    strict open-throat mobility w_quad >= 384 (0.0384) everywhere with peak 2500 at the Clifford-
+    torus equator (50), and post-burst AHP smoothly recycles collapsed slots back toward 50. -/
+theorem toroidal_throat_symmetric_poles_and_ahp_recirculation
+    (phi drive m k : Int)
+    (hlo : 4 ≤ phi) (hhi : phi ≤ 96) (hkpos : 0 < k) (hkm : k ≤ m) (hgt50 : 50 < phi) :
+    wQuad100 100 * drive = 0 ∧
+    wQuad100 (100 - phi) = wQuad100 phi ∧
+    384 ≤ wQuad100 phi ∧
+    wQuad100 50 = 2500 ∧
+    ahpStep m k 50 = 50 * m ∧
+    ahpStep m k phi - 50 * m = (m - k) * (phi - 50) ∧
+    50 * m ≤ ahpStep m k phi ∧
+    ahpStep m k phi < m * phi := by
+  refine ⟨by simp [wQuad100], ?_, ?_, by decide, ?_, ?_, ?_, ?_⟩
+  · unfold wQuad100
+    simp only [Int.sub_eq_add_neg, Int.neg_add, Int.neg_neg, Int.mul_add, Int.add_mul,
+      Int.mul_neg, Int.neg_mul, Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
+    omega
+  · have hnn : 0 ≤ (phi - 4) * (96 - phi) := Int.mul_nonneg (by omega) (by omega)
+    have hid : (phi - 4) * (96 - phi) + 384 = wQuad100 phi := by
+      unfold wQuad100
+      simp only [Int.sub_eq_add_neg, Int.mul_add, Int.add_mul, Int.mul_neg, Int.neg_mul,
+        Int.neg_neg, Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
+      omega
+    omega
+  · unfold ahpStep
+    simp only [Int.sub_eq_add_neg, Int.add_mul, Int.neg_mul, Int.mul_comm, Int.mul_left_comm,
+      Int.mul_assoc]
+    omega
+  · unfold ahpStep
+    simp only [Int.sub_eq_add_neg, Int.mul_add, Int.add_mul, Int.mul_neg, Int.neg_mul,
+      Int.neg_neg, Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
+    omega
+  · have hnn : 0 ≤ (m - k) * (phi - 50) := Int.mul_nonneg (by omega) (by omega)
+    have hid : ahpStep m k phi - 50 * m = (m - k) * (phi - 50) := by
+      unfold ahpStep
+      simp only [Int.sub_eq_add_neg, Int.mul_add, Int.add_mul, Int.mul_neg, Int.neg_mul,
+        Int.neg_neg, Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
+      omega
+    omega
+  · have hpos : 0 < k * (phi - 50) := Int.mul_pos hkpos (by omega)
+    have hid : m * phi - ahpStep m k phi = k * (phi - 50) := by
+      unfold ahpStep
+      simp only [Int.sub_eq_add_neg, Int.mul_add, Int.add_mul, Int.mul_neg, Int.neg_mul,
+        Int.neg_neg, Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
+      omega
+    omega
+
 end QCPF.HarmonicChordAndNestedCavity

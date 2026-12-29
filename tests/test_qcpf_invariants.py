@@ -59,7 +59,7 @@ class TestQCPFInvariants(unittest.TestCase):
         spec = verify_spec_lock(require_theorems=True, require_olean=True)
         self.assertTrue(spec["ok"], f"SPEC_LOCK failed: {spec}")
         self.assertEqual(spec["files"], 14)
-        self.assertEqual(spec["theorems"], 82)
+        self.assertEqual(spec["theorems"], 83)
         self.assertEqual(spec["lean_version"], "4.14.0")
         self.assertIs(spec["mathlib"], False)
 
@@ -784,6 +784,23 @@ class TestQCPFInvariants(unittest.TestCase):
         echo_match = torch.tensor([0.8, 0.6, 0.0, 0.0], dtype=torch.float64, device=dev)
         self.assertEqual(float((pred_q * echo_none).sum().item() ** 2), 0.0)
         self.assertGreater(float((pred_q * echo_match).sum().item() ** 2), 0.99)
+
+        # 6. Symmetric [0.04, 0.96] open toroidal throat vs phi=1.0 freeze & AHP recirculation
+        phi_frozen = torch.tensor(1.0, dtype=torch.float64, device=dev)
+        w_frozen = phi_frozen * (1.0 - phi_frozen)
+        self.assertEqual(float((w_frozen * (-5.0)).item()), 0.0)
+
+        phi_grid = torch.linspace(0.04, 0.96, 65536, dtype=torch.float64, device=dev)
+        w_open = phi_grid * (1.0 - phi_grid)
+        self.assertGreaterEqual(float(w_open.min().item()), 0.0384 - 1e-12)
+        self.assertLess(abs(float(w_open.max().item()) - 0.25), 1e-8)
+
+        phi_rec = torch.full((65536,), 0.96, dtype=torch.float64, device=dev)
+        dt_ahp, gamma_ahp = 0.2, 1.5
+        for _ in range(24):
+            phi_rec = phi_rec - dt_ahp * gamma_ahp * (phi_rec - 0.5)
+            self.assertGreaterEqual(float(phi_rec.min().item()), 0.5 - 1e-12)
+        self.assertLess(float((phi_rec - 0.5).abs().max().item()), 0.01)
 
     def test_06_repo_hygiene_privacy_links_and_citations(self) -> None:
         forbidden = ["super" + "man66c", "/ho" + "me/", "mik" + "er@"]

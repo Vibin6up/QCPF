@@ -75,11 +75,11 @@ Translating the assembled equations into exact integer/polynomial proofs in Lean
 4. **Hopf `S²` Dark-Sector Erasure & Jia Cone Margin (`DarkSectorAndHolonomy.lean`):** Proved `hopf_project_s2` erases both $\mathbb{Z}_2$ spinor sign and every right $U(1)$ fiber rotor, and verified clamping $\|w\|_2^2 \le 1$ enforces $|\theta| \le \pi/2 < \pi$ (a full $\pi/2$ safety margin inside Jia's saddle-escape cone).
 5. **Spacetime Algebra $\mathcal{Cl}_{1,3}$ Relative-Vector Chirality Sign (`SpacetimeAndCausalDiamond.lean`):** Caught the sign flip between $e_{0k} = \gamma_0\gamma_k$ ($e_{01}e_{02}e_{03} = -I$) and Doran–Lasenby relative spatial frame $\sigma_k = \gamma_k\gamma_0 = -e_{0k}$ ($\sigma_1\sigma_2\sigma_3 = +I$, $I^2 = -1$ purely from real integers).
 6. **Zero-SFU Rational $-\nabla\Phi_4^{\mathrm{log}}$ Anti-Overshoot & Coupled `ExactXAXB` Warm-Start (`ChiralDMAndVariationalPhi4.lean`):** Proved raw explicit cubic restoring steps overshoot into period-2 sign flips ($x=2,\kappa=1 \mapsto -6$) and omitting the cross-gate term breaks Jacobian symmetry; clearing the denominator of $\Phi_4^{\mathrm{log}}$ gives $x - \kappa x^3 / (1 + \kappa x^2) \equiv x / (1 + \kappa x^2)$ with `0` `rsqrtf` / `0` SFUs and exact $J = J^\top$, while block-triangular coupled warm-starting eliminates `RuleB` cross-hemisphere shock.
-7. **`1:1` Unison Callosal Blindness & Dark-Room Sensory-Freeze Trap (`HarmonicChordAndNestedCavity.lean`):** Proved `1:1` dot products cancel locked `1ω`/`4ω` theta–gamma coupling while zero-SFU quaternion Chebyshev powers (`Psi_R^2..4`) restore exact chord lock with Helmholtz consonance/dissonance energy conservation; splitting internal proper time from `V1` sensory freeze lets the reflective Default-Mode cavity nucleate spontaneous `HYPOTHESIS` chords with `0` sensory hallucination.
+7. **`1:1` Unison Callosal Blindness, Dark-Room Freeze & Upper-Pole `phi = 1.0` Lock-In (`HarmonicChordAndNestedCavity.lean`):** Proved `1:1` dot products cancel locked `1ω`/`4ω` theta–gamma coupling while zero-SFU quaternion Chebyshev powers (`Psi_R^2..4`) restore exact chord lock with Helmholtz energy conservation; splitting internal proper time from `V1` sensory freeze enables spontaneous DMN chords with `0` hallucination; symmetric `[0.04, 0.96]` clamping + post-collapse `AHP` recirculation eliminates upper-pole `w_quad(1.0) = 0` perseveration lock-in.
 
 ---
 
-## Machine-Checked Lean `v4.14.0` Proof Suite (`14` Modules, `82` Theorems, Zero `Mathlib`)
+## Machine-Checked Lean `v4.14.0` Proof Suite (`14` Modules, `83` Theorems, Zero `Mathlib`)
 
 | Module | Thms | Certified Invariants |
 | :--- | :---: | :--- |
@@ -96,7 +96,7 @@ Translating the assembled equations into exact integer/polynomial proofs in Lean
 | [`ModularLanglandsAndContextuality.lean`](lean/QCPFInvariants/ModularLanglandsAndContextuality.lean) | `8` | `WeilMeasure` sub-unit kernel & `Z_2` character, `y^2 = x^3 - x` modularity across `{3..23}`, ATG `3×4` `[6,7]` & `CAT(0)` 4-cycle sheaf, Anselmi bifurcation, Sure-Thing & Cayley `K_LG = 6337/4225 > 1` |
 | [`GenesisPrimeTensionAndCayleyPassivity.lean`](lean/QCPFInvariants/GenesisPrimeTensionAndCayleyPassivity.lean) | `7` | Method 2 prime zero-tension sieve, Möbius/Kalmár dual resolvents, zero-wall anti-buckling, LPS 4-square prime rotors, Cayley–Schur passivity defect & Warburg `-45°` bisector |
 | [`ChiralDMAndVariationalPhi4.lean`](lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean) | `7` | Chiral DM/LLG Lyapunov law, joint `Phi_4` symmetry, zero-SFU rational anti-overshoot, coupled `ExactXAXB`, MP row-perm alignment & orthogonal Born pool |
-| [`HarmonicChordAndNestedCavity.lean`](lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean) | `8` | `1:2:3:4` Chebyshev chord harmonics, Helmholtz partition, nested-shell Rabi vs. `50%` diffusion, antipodal `N/4` interference, DMN cavity, enstrophy, 4-bucket & world-echo gate |
+| [`HarmonicChordAndNestedCavity.lean`](lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean) | `9` | `1:2:3:4` Chebyshev chord harmonics, Helmholtz partition, nested-shell Rabi vs. `50%` diffusion, antipodal `N/4` interference, DMN cavity, enstrophy, 4-bucket, world-echo & `[0.04, 0.96]` `AHP` recirculation |
 
 ---
 
@@ -115,7 +115,7 @@ If the empirical gates in [`Holofield`](https://github.com/Vibin6up/Holofield/bl
 Requires Lean `v4.14.0` (via `elan`) for `lake build`, and Python `3.11+` + PyTorch (CPU or CUDA) for the numerical stress suite:
 
 ```bash
-# 1. Build all 14 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 82 theorems, 0 sorry)
+# 1. Build all 14 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 83 theorems, 0 sorry)
 python3 verify_qcpf.py
 
 # 2. Run all 10 standalone tests (Lean build, 4-mode anti-vacuity, 4.19M-update GPU stress, Cl(1,3), 2QCFA/RRNS/CAT(0), anti-buckling, chiral DM/Phi_4/NF4, chords/nested-Rabi/DMN & hygiene)
@@ -130,7 +130,7 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 | :--- | :--- |
 | [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md) | Full 9-section unifying mathematical paper, formal proof ledger, and 150+ entry bibliography. |
 | [`docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md`](docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md) | Clean-room `Sprints Q7 & Q8` (`Holofield v4.0+`) handoff addendum: chiral DM, rational `Phi_4`, `ExactXAXB`, `NF4 -> L2 FP16`, orthogonal Born readout, polyphonic chords, nested-shell Rabi & DMN world-echo cavity. |
-| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`14` modules, `82` theorems) and `SPEC_LOCK.json`. |
+| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`14` modules, `83` theorems) and `SPEC_LOCK.json`. |
 | [`verify_qcpf.py`](verify_qcpf.py) | Standalone `SPEC_LOCK.json` / `lake build` verifier and pure-PyTorch `SU(2)` reference helpers. |
 | [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `10`-test suite covering Lean lock, 4-mode anti-vacuity, RTX 3090/CPU stress, `Cl(1,3)`, `2QCFA`/`RRNS`/`CAT(0)`, prime-ligament stiffness, wake-rim reflections, chiral DM/rational `Phi_4`/`NF4`, chords/nested-Rabi/DMN & link hygiene. |
 | [`CITATION.cff`](CITATION.cff) · [`NOTICE`](NOTICE) · [`LICENSE`](LICENSE) | Machine-readable citation metadata, clean-room attributions, and Apache-2.0 license. |
