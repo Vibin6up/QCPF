@@ -79,6 +79,12 @@ Key Foundational References & Conceptual Acknowledgments:
     Clifford Torus & Bohr Lift 16-orthant geometric intuition.
   - Standard Linux kernel seqlock.h (odd/even generation counter) and CUDA
     asynchronous pinned zero-copy stream patterns.
+  - Johns, P. B., & Beurle, R. L. (1971, Proc. IEE 118, 1203, TLM); Hardy,
+    J., de Pazzis, O., & Pomeau, Y. (1973, J. Math. Phys. 14, 1746; 1976,
+    Phys. Rev. A 13, 1949, HPP lattice gas); Feynman, R. P., & Hibbs, A. R.
+    (1965, chessboard path integral); Meyer, D. A. (1996, J. Stat. Phys. 85,
+    551, QLGA); pedagogical visualization nod to @matterasmachine (2026)
+    for the HPP double-slit diffraction thread.
 
 Full bibliography (150+ verified citations) is maintained in
 docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md Section 9.

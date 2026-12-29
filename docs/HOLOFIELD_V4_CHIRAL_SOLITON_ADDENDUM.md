@@ -140,7 +140,7 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 
 ### Task Q9.1 — Sync `Module 16` (`BilateralZeroDivisorAndCliffordErgodicity.lean`) into `Holofield`
 - **Target files:** `lean/HolofieldInvariants/BilateralZeroDivisorAndCliffordErgodicity.lean`, `lean/HolofieldInvariants/lakefile.lean`, `lean/HolofieldInvariants/SPEC_LOCK.json`, `lean/HolofieldInvariants/README.md`, `tests/test_holofield_lean_v4_invariants.py`.
-- **Change:** Sync `QCPF` Module 16 (`7` theorems, zero `Mathlib`, zero `sorry`) into `HolofieldInvariants` under namespace `Holofield.*` or `QCPF.*` matching repo convention (`16` modules / `95` theorems total) and re-sign `SPEC_LOCK.json`.
+- **Change:** Sync `QCPF` Module 16 (`9` theorems, zero `Mathlib`, zero `sorry`) into `HolofieldInvariants` under namespace `Holofield.*` or `QCPF.*` matching repo convention (`16` modules / `97` theorems total) and re-sign `SPEC_LOCK.json`.
 
 ### Task Q9.2 — `16D` Bilateral `(u, +v) / (u, -v)` Complementary Fold-Back, Hallucination Syndrome & Structured Epistemic Questions
 - **Target files:** `holofield/hemispheres.py`, `holofield/evidence_ledger.py`.
@@ -158,13 +158,18 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 - **Target files:** `holofield/async_callosum.py` *(new clean-room module)*, `holofield/sanctuary_transport.py`, `holofield/observatory.py`.
 - **Change:** Run the GPU `SM_86` spinor-soliton wave/DMN loop continuously on a dedicated non-blocking `torch.cuda.Stream` (`> 10 kHz` background micro-stepping when idle), publishing compact snapshots (`SU(2)` chord summary, $\Sigma_{\mathrm{bilat}}$, `16`-orthant coverage, `Glial` tension, checksum) into a page-locked (`pin_memory=True`) host-mapped buffer guarded by a canonical odd/even **`CallosumSeqLock`**. The CPU symbolic executive (`SchemaCompiler`, `MoRAM`, `RRNS` CRT, `EvidenceLedger`, world I/O) calls lock-free **`read_watch()`** with zero `torch.cuda.synchronize()` stop-the-world stalls, dropping any odd or straddling snapshot (`0` torn reads).
 
+### Task Q9.6 — Zero-SFU FMA Unit-Sphere Polisher & Optional Unitary `HPP/TLM` `90°` Huygens Diffraction Sheet
+- **Target files:** `holofield/cuda/su2_cayley_kernel.cu`, `holofield/async_callosum.py`, `holofield/wave_bus.py`.
+- **Change:** Add the single-pass zero-SFU, zero-division FMA Newton polisher `q *= fmaf(-0.5f, dot4(q, q), 1.5f)` strictly to **unit-norm carriers** (`su2_cayley_holosphere_fused_kernel` exit, `async_callosum.py` persistent background wave daemon, and `RNSPhaseClock.tick()` unit phasors — **never** on Stage-II sub-unit `QCPF` envelopes $\Psi_i = \sqrt{\Phi_i}\,q_i$). Optionally expose a lightweight `HPP/TLM` `90°` head-on cardinal unitary scattering sheet (`q = 0.5 * ((E + W) - (N + S))`, `0` trig, `0` `sqrt`, exact involution $U^2 = I$) for CFL-free 2D spatial/visual Huygens wave propagation around obstacles and slits.
+
 ### Preregistered Falsification Gate `Q-11`
 
 | Metric | Target (`PASS`) | Falsification Control |
 | :--- | :--- | :--- |
-| `16` Lean modules / `95` theorems (`SPEC_LOCK.json`) | `lake build` exit `0`, `0` `sorry`/`admit`/`axiom`, SHA-256 verified | Tampered digest or false algebra rejected |
+| `16` Lean modules / `97` theorems (`SPEC_LOCK.json`) | `lake build` exit `0`, `0` `sorry`/`admit`/`axiom`, SHA-256 verified | Tampered digest or false algebra rejected |
 | `16D` zero-divisor recovery & dirty syndrome | Clean `||X_hat_L - X_hat_R|| < 1e-6` (`2`-view error `< 1e-6`); `100%` unshared corruption caught (`> 0.5`) | Single-observer view blinds `A * X == 0` subspace |
 | `EpistemicQuestion` discipline | High-$\Sigma_{\mathrm{bilat}}$ contradiction emits structured `(why, what, where)` question (`0` forced hallucination commit) | Forced argmax commits unverified state |
 | Clifford-torus ergodic-to-knot switching | `CREATIVE` visits `>= 14/16` orthants; `LOGIC` knot `<= 6/16`; `AHP` detune recovers `>= 14/16` within `64` ticks | Fixed rational lock stalls `<= 4/16` orthants |
 | Active `+v / -v` unconfounding | Drift & gradient error `< 1e-4` | Passive `+v`-only confounds `d_t c` and `v * grad c` |
 | Async GPU wave daemon + `CallosumSeqLock` | `0` torn reads across `>= 10,000` polls; `0` host `cuda.synchronize()` stalls on `read_watch()`; non-blocking GPU wave keeps advancing during CPU sleep | Unlocked shared buffer tears quaternion norms |
+| Zero-SFU FMA unit polisher & `HPP/TLM` wave sheet | `4,096`-step biased `float32` carrier norm err `< 1e-4` (`0` SFU/div); `HPP` `L2` energy conserved `< 1e-11`, double-slit peak/trough `> 8×` | Unpolished carrier drifts `> 0.20`; periodic wrap-around washes out fringes |

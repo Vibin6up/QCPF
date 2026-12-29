@@ -59,7 +59,7 @@ class TestQCPFInvariants(unittest.TestCase):
         spec = verify_spec_lock(require_theorems=True, require_olean=True)
         self.assertTrue(spec["ok"], f"SPEC_LOCK failed: {spec}")
         self.assertEqual(spec["files"], 16)
-        self.assertEqual(spec["theorems"], 95)
+        self.assertEqual(spec["theorems"], 97)
         self.assertEqual(spec["lean_version"], "4.14.0")
         self.assertIs(spec["mathlib"], False)
 
@@ -1014,13 +1014,15 @@ class TestQCPFInvariants(unittest.TestCase):
                 if stream is not None:
                     with torch.cuda.stream(stream):
                         gpu_q = quat_mul(gpu_step, gpu_q)
-                        gpu_q = gpu_q / gpu_q.norm().clamp_min(1e-12)
+                        q2 = (gpu_q * gpu_q).sum()
+                        gpu_q = gpu_q * (1.5 - 0.5 * q2)
                         gpu_pkt[:4].copy_(gpu_q)
                         gpu_pkt[4] = gpu_pkt[:4].sum()
                     stream.synchronize()
                 else:
                     gpu_q = quat_mul(gpu_step, gpu_q)
-                    gpu_q = gpu_q / gpu_q.norm().clamp_min(1e-12)
+                    q2 = (gpu_q * gpu_q).sum()
+                    gpu_q = gpu_q * (1.5 - 0.5 * q2)
                     gpu_pkt[:4].copy_(gpu_q)
                     gpu_pkt[4] = gpu_pkt[:4].sum()
                 # Canonical SeqLock: odd while writing, even on publish
@@ -1049,6 +1051,96 @@ class TestQCPFInvariants(unittest.TestCase):
         th.join(timeout=2.0)
         self.assertEqual(torn_reads, 0)
         self.assertGreaterEqual(accepted_reads, 2)
+
+        # 5. Zero-SFU FMA unit-sphere Newton polisher: quadratic contraction & 4,096-step drift kill
+        q_rand = torch.randn((4096, 4), generator=gen, dtype=torch.float64).to(dev)
+        q_unit = q_rand / q_rand.norm(dim=-1, keepdim=True)
+        eps_n = (torch.rand((4096, 1), generator=gen, dtype=torch.float64).to(dev) - 0.5) * 2e-3
+        q_pert = q_unit * torch.sqrt(1.0 + eps_n)
+        n_pert = (q_pert * q_pert).sum(dim=-1, keepdim=True)
+        q_pol = q_pert * (1.5 - 0.5 * n_pert)
+        n_pol = (q_pol * q_pol).sum(dim=-1, keepdim=True)
+        self.assertLess(float((n_pol - 1.0).abs().max().item()), 1.5e-6)
+        self.assertLessEqual(float(n_pol.max().item()), 1.0 + 1e-14)
+
+        w_drift = torch.tensor([0.09, -0.05, 0.12], dtype=torch.float32, device=dev)
+        r_biased = cayley_rotor_batch(w_drift) * 1.00005
+        q_unpol = torch.tensor([1.0, 0.0, 0.0, 0.0], dtype=torch.float32, device=dev)
+        q_keep = torch.tensor([1.0, 0.0, 0.0, 0.0], dtype=torch.float32, device=dev)
+        for _ in range(4096):
+            q_unpol = quat_mul(r_biased, q_unpol)
+            q_keep = quat_mul(r_biased, q_keep)
+            k2 = (q_keep * q_keep).sum()
+            q_keep = q_keep * (1.5 - 0.5 * k2)
+        self.assertGreater(abs(float(q_unpol.norm().item()) - 1.0), 0.20)
+        self.assertLess(abs(float(q_keep.norm().item()) - 1.0), 1e-4)
+
+        # 6. 64x64 unitary HPP/TLM 90-deg Huygens wave sheet: conservation, symmetry & double-slit
+        def hpp_step(f: torch.Tensor, wall_mask: torch.Tensor | None = None) -> torch.Tensor:
+            # Channels: 0=E, 1=N, 2=W, 3=S (zero trig, zero sqrt, exact U_HPP involution)
+            d_e, d_n, d_w, d_s = f[0], f[1], f[2], f[3]
+            q_sc = 0.5 * ((d_e + d_w) - (d_n + d_s))
+            s_e = d_e - q_sc
+            s_n = d_n + q_sc
+            s_w = d_w - q_sc
+            s_s = d_s + q_sc
+            if wall_mask is not None:
+                o_e = torch.where(wall_mask, d_w, s_e)
+                o_n = torch.where(wall_mask, d_s, s_n)
+                o_w = torch.where(wall_mask, d_e, s_w)
+                o_s = torch.where(wall_mask, d_n, s_s)
+                s_e, s_n, s_w, s_s = o_e, o_n, o_w, o_s
+            return torch.stack(
+                [
+                    torch.roll(s_e, shifts=1, dims=1),
+                    torch.roll(s_n, shifts=-1, dims=0),
+                    torch.roll(s_w, shifts=-1, dims=1),
+                    torch.roll(s_s, shifts=1, dims=0),
+                ],
+                dim=0,
+            )
+
+        # 6a. Exact L2 energy conservation & 4-fold circular symmetry of point pulse
+        n_g = 64
+        f_pulse = torch.zeros((4, n_g, n_g), dtype=torch.float64, device=dev)
+        f_pulse[:, 32, 32] = 1.0
+        e0 = float((f_pulse * f_pulse).sum().item())
+        for _ in range(28):
+            f_pulse = hpp_step(f_pulse)
+        e_end = float((f_pulse * f_pulse).sum().item())
+        self.assertLess(abs(e_end - e0), 1e-11)
+        rho_p = f_pulse.sum(dim=0)
+        self.assertLess(float((rho_p[32, 42] - rho_p[42, 32]).abs().item()), 1e-12)
+        self.assertLess(float((rho_p[32, 22] - rho_p[22, 32]).abs().item()), 1e-12)
+
+        # 6b. Coherent two-slit Huygens interference on vertical barrier x=20, screen x=44
+        # Smooth absorbing edge sponge prevents periodic wrap-around from corrupting the screen.
+        wall = torch.zeros((n_g, n_g), dtype=torch.bool, device=dev)
+        wall[:, 20] = True
+        wall[25:27, 20] = False
+        wall[37:39, 20] = False
+        damp_x = torch.ones((n_g,), dtype=torch.float64, device=dev)
+        for i in range(6):
+            val = 0.3 + 0.7 * (i / 6.0)
+            damp_x[i] = val
+            damp_x[n_g - 1 - i] = val
+        damp = damp_x.view(1, 1, n_g)
+        f_slit = torch.zeros((4, n_g, n_g), dtype=torch.float64, device=dev)
+        det_power = torch.zeros((n_g,), dtype=torch.float64, device=dev)
+        omega_w = 2.0 * math.pi / 10.0
+        for t in range(140):
+            f_slit[0, :, 10] += math.sin(omega_w * t)
+            f_slit = hpp_step(f_slit, wall_mask=wall) * damp
+            if t >= 70:
+                jx = f_slit[0, :, 44] - f_slit[2, :, 44]
+                jy = f_slit[1, :, 44] - f_slit[3, :, 44]
+                det_power += jx * jx + jy * jy
+        central_peak = float(det_power[30:34].max().item())
+        left_trough = float(det_power[16:30].min().item())
+        right_trough = float(det_power[34:48].min().item())
+        dark_trough = max(min(left_trough, right_trough), 1e-12)
+        self.assertLess(abs(left_trough - right_trough), 1e-11)
+        self.assertGreater(central_peak / dark_trough, 8.0)
 
     def test_06_repo_hygiene_privacy_links_and_citations(self) -> None:
         forbidden = ["super" + "man66c", "/ho" + "me/", "mik" + "er@"]

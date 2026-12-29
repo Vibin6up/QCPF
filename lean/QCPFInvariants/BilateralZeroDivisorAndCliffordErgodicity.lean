@@ -9,9 +9,12 @@
 --   5. Active motor heading reversal (+v / -v) unconfounding world drift vs. spatial gradient
 --   6. Clifford-torus coprime ergodic 16-orthant coverage vs. rational chord knot lock
 --   7. Asynchronous Callosum SeqLock torn-read rejection & atomic even-generation snapshot
+--   8. Zero-SFU FMA unit-sphere Newton polisher quadratic contraction & no-overshoot bound
+--   9. HPP/TLM 90-degree head-on unitary wave scattering, energy conservation & involution
 --
 -- Clean-room note: pure classical algebra (Hurwitz 1898; Moreno 1998; Biss-Christensen-
--- Dugger-Isaksen 2009 arXiv:0905.2987; Bohr 1925; Kronecker-Weyl; Linux seqlock.h).
+-- Dugger-Isaksen 2009 arXiv:0905.2987; Bohr 1925; Kronecker-Weyl; Linux seqlock.h;
+-- Johns-Beurle 1971; Hardy-de Pazzis-Pomeau 1973/1976; Meyer 1996).
 -- Zero code copied from any CC-BY-NC-SA-4.0 or patent-pending repository.
 
 namespace QCPF.BilateralZeroDivisorAndCliffordErgodicity
@@ -767,5 +770,98 @@ theorem async_callosum_seqlock_torn_read_rejection_and_atomic_snapshot
     simp [hne]
   · have hne : ¬ (2 * gen = 2 * (gen + stepDelta)) := by omega
     simp [hne]
+
+private theorem sq_nonneg_int (d : Int) : 0 ≤ d * d := by
+  if h : 0 ≤ d then
+    exact Int.mul_nonneg h h
+  else
+    have hn : 0 ≤ -d := by omega
+    have heq : d * d = (-d) * (-d) := by
+      simp [Int.neg_mul, Int.mul_neg, Int.neg_neg]
+    rw [heq]
+    exact Int.mul_nonneg hn hn
+
+private theorem qNormSq_scale (s : Int) (q : Quat4) :
+    qNormSq (qScale s q) = s * s * qNormSq q := by
+  cases q
+  simp only [qNormSq, qScale, Int.mul_add, Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
+
+/-- Theorem 8 (Zero-SFU FMA Unit-Sphere Newton Polisher Quadratic Contraction):
+    clearing denominators for q' = q * (1.5 - 0.5 * ||q||^2) at scale m gives
+    4*m^3 - ||qPol||^2 = (m - ||q||^2)^2 * (4*m - ||q||^2) >= 0 for ||q||^2 <= 4*m,
+    crushing float32 ULP drift quadratically without divisions, SFUs, or unit overshoot. -/
+theorem zero_sfu_fma_unit_polisher_quadratic_contraction
+    (m : Int) (q : Quat4)
+    (h4 : qNormSq q ≤ 4 * m) :
+    let n := qNormSq q
+    let qPol := qScale (3 * m - n) q
+    4 * m * m * m - qNormSq qPol = (m - n) * (m - n) * (4 * m - n) ∧
+    qNormSq qPol ≤ 4 * m * m * m := by
+  dsimp only
+  have h3 : ∀ x : Int, 3 * x = x + x + x := by intro x; omega
+  have h4eq : ∀ x : Int, 4 * x = x + x + x + x := by intro x; omega
+  have hid : 4 * m * m * m - qNormSq (qScale (3 * m - qNormSq q) q) =
+      (m - qNormSq q) * (m - qNormSq q) * (4 * m - qNormSq q) := by
+    rw [qNormSq_scale]
+    simp only [h3, h4eq, Int.sub_eq_add_neg, Int.mul_add, Int.add_mul,
+      Int.mul_neg, Int.neg_mul, Int.neg_add, Int.neg_neg,
+      Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
+    omega
+  refine ⟨hid, ?_⟩
+  have hnn : 0 ≤ (m - qNormSq q) * (m - qNormSq q) * (4 * m - qNormSq q) :=
+    Int.mul_nonneg (sq_nonneg_int (m - qNormSq q)) (by omega)
+  omega
+
+structure Dir4 where
+  e : Int
+  n : Int
+  w : Int
+  s : Int
+  deriving DecidableEq, Repr
+
+def hppScatter2 (d : Dir4) : Dir4 :=
+  { e := d.e + d.n - d.w + d.s,
+    n := d.e + d.n + d.w - d.s,
+    w := -d.e + d.n + d.w + d.s,
+    s := d.e - d.n + d.w + d.s }
+
+def dirMass (d : Dir4) : Int := d.e + d.n + d.w + d.s
+def dirFluxX (d : Dir4) : Int := d.e - d.w
+def dirFluxY (d : Dir4) : Int := d.n - d.s
+def dirEnergySq (d : Dir4) : Int := d.e * d.e + d.n * d.n + d.w * d.w + d.s * d.s
+def dirScale (c : Int) (d : Dir4) : Dir4 :=
+  { e := c * d.e, n := c * d.n, w := c * d.w, s := c * d.s }
+
+/-- Theorem 9 (HPP / TLM 90-Degree Head-On Unitary Wave Scattering):
+    the 2x-scaled 4-port cardinal scattering matrix maps head-on (a, 0, a, 0) to
+    orthogonal (0, 2a, 0, 2a), preserves mass and net vector flux up to scale 2,
+    conserves exact L2 wave energy (scale 4 = 2^2), and is strictly involutive (U^2 = I). -/
+theorem hpp_tlm_90deg_headon_unitary_wave_scattering (d : Dir4) (a : Int) :
+    let d' := hppScatter2 d
+    hppScatter2 { e := a, n := 0, w := a, s := 0 } = { e := 0, n := 2 * a, w := 0, s := 2 * a } ∧
+    dirMass d' = 2 * dirMass d ∧
+    dirFluxX d' = 2 * dirFluxX d ∧
+    dirFluxY d' = 2 * dirFluxY d ∧
+    dirEnergySq d' = 4 * dirEnergySq d ∧
+    hppScatter2 d' = dirScale 4 d := by
+  dsimp only
+  cases d with
+  | mk e n w s =>
+    have h2 : ∀ x : Int, 2 * x = x + x := by intro x; omega
+    have h4eq : ∀ x : Int, 4 * x = x + x + x + x := by intro x; omega
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+    · simp only [hppScatter2, Dir4.mk.injEq]
+      exact ⟨by omega, by omega, by omega, by omega⟩
+    · simp only [hppScatter2, dirMass]
+      omega
+    · simp only [hppScatter2, dirFluxX]
+      omega
+    · simp only [hppScatter2, dirFluxY]
+      omega
+    · simp only [hppScatter2, dirEnergySq, h4eq, Int.sub_eq_add_neg, Int.mul_add, Int.add_mul,
+        Int.mul_neg, Int.neg_mul, Int.neg_neg, Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
+      omega
+    · simp only [hppScatter2, dirScale, Dir4.mk.injEq]
+      exact ⟨by omega, by omega, by omega, by omega⟩
 
 end QCPF.BilateralZeroDivisorAndCliffordErgodicity
