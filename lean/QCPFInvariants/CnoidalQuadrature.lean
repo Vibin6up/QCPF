@@ -3,7 +3,7 @@
 -- Self-contained Lean 4.14.0 proofs (zero Mathlib).
 -- Formalizes Flatt modular cnoidal quadrature, (3,4,5)/64 fork rail, and single-division Pade radial trapping.
 
-namespace Holofield.CnoidalQuadrature
+namespace QCPF.CnoidalQuadrature
 
 private theorem sq_nonneg (a : Int) : 0 ≤ a * a := by
   cases Int.le_total 0 a with
@@ -130,4 +130,4 @@ theorem pade_sqrt_shrink_trapped (phi phi_new : Int) (hn : 0 < phi_new) (hle : p
 example : ((2 * 3 : Int) * (2 * 3) + (1 - 3 * 3) * (1 - 3 * 3) = (1 + 3 * 3) * (1 + 3 * 3)) := by decide
 example : 4 * ((4 + 3 * 100) * (4 + 3 * 100)) * 10 < 3 * 100 * ((3 * 4 + 100) * (3 * 4 + 100)) := by decide
 
-end Holofield.CnoidalQuadrature
+end QCPF.CnoidalQuadrature

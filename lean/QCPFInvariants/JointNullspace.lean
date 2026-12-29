@@ -3,7 +3,7 @@
 -- Self-contained Lean 4.14.0 proofs (zero Mathlib, zero sorry, zero axiom).
 -- Formalizes AlphaEdit orthogonal nullspace zero-interference & Dual GradMax zero-shock birth.
 
-namespace Holofield.JointNullspace
+namespace QCPF.JointNullspace
 
 def dot : List Int → List Int → Int
   | a :: as, b :: bs => a * b + dot as bs
@@ -59,4 +59,4 @@ example :
   · decide
   · decide
 
-end Holofield.JointNullspace
+end QCPF.JointNullspace

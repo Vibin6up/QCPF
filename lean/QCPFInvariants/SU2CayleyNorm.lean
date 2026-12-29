@@ -3,7 +3,7 @@
 -- Self-contained Lean 4.14.0 proofs (zero Mathlib, zero sorry, zero axiom).
 -- Formalizes zero-SFU SU(2) Cayley-Kuramoto-Lohe and Hopf fiber norm preservation.
 
-namespace Holofield.SU2CayleyNorm
+namespace QCPF.SU2CayleyNorm
 
 structure Quat where
   w : Int
@@ -78,4 +78,4 @@ theorem hopf_fiber_normSq (t : Int) :
 example : normSq (cayleyNum 2 3 5) = 39 * 39 := by decide
 example : normSq (fiberNum 7) = 50 * 50 := by decide
 
-end Holofield.SU2CayleyNorm
+end QCPF.SU2CayleyNorm

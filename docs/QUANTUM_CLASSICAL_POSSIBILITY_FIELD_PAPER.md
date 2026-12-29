@@ -17,7 +17,7 @@ limitations under the License.
 # Biphasic Spinor–Soliton Possibility Fields: Unifying Classical Soliton Mechanics, Modular Cnoidal Gauge Forks, Open-Quantum Lindblad Collapse, and Bilateral Ephaptic Neurodynamics in Bounded-Memory Neural Networks
 
 **Author:** Michael Rainwater  
-**Repository:** [`Vibin6up/QCPF`](https://github.com/Vibin6up/QCPF) (Companion Implementation: [`Vibin6up/Holofield`](https://github.com/Vibin6up/Holofield))  
+**Authoring Workspace:** [`Vibin6up/QCPF`](https://github.com/Vibin6up/QCPF) — Quantum–Classical Possibility Fields (Companion Neural Implementation: [`Vibin6up/Holofield`](https://github.com/Vibin6up/Holofield))  
 **Document Type:** Formal Unifying Theoretical Paper & Lean `v4.14.0` Algebraic Lock  
 **Date:** December 29, 2026  
 **Companion Specifications:** [`Holofield MISSION.md`](https://github.com/Vibin6up/Holofield/blob/main/MISSION.md) · [`BLUEPRINT.md`](https://github.com/Vibin6up/Holofield/blob/main/BLUEPRINT.md) · [`QUANTUM_HOLOFIELD_MASTER_BUILD.md`](https://github.com/Vibin6up/Holofield/blob/main/QUANTUM_HOLOFIELD_MASTER_BUILD.md)  
@@ -72,7 +72,7 @@ To preserve strict scientific integrity under physics, neuroscience, and machine
 | **Radical-Pair Spin Chemistry & Living-Cell Control** — Hore & Mouritsen (2016); Zadeh-Haghighi et al. (*Sci. Adv.*, Feb 2026); Lew et al. (`arXiv:2612.25583`, Dec 15, 2026); Rishabh et al. (`arXiv:2611.17497`) | Competing spin-selective singlet/triplet jump channels ($k_S, k_T$) operate at $300\text{ K}$. **Zadeh-Haghighi et al. (Feb 2026)** showed $\mathrm{Mg}$ nuclear-spin isotope effects alter tubulin polymerization; **Lew et al. (Dec 2026)** achieved room-temperature microwave Rabi control inside **living human cells** via `MagLOV2` radical-pair spin-to-chemical amplification (QSCA). | Demonstrates warm biological tissue exploits **competing spin-selective open-system jump amplification**, *not* fault-tolerant multi-qubit consciousness gates. |
 | **Cytoskeletal UV Tryptophan Superradiance** — Babcock et al. (*J. Phys. Chem. B* 2024); Kurian (*Sci. Adv.* 2025); Gassab, Pusuluk & Craddock (*Entropy* Feb 2026) | Collective room-temperature UV superradiance observed across $>10^5$ microtubule tryptophan chromophores. **Gassab et al. (Feb 2026)** model tubulin lattices via Lindblad equations showing superradiant export vs. subradiant retention. | Operates on **ultrafast picosecond UV excitonic timescales**; energetic/structural disorder suppresses long-range macroscopic neural transport. |
 | **Myelin C–H Vibrational Cavity cQED** — Liu, Chen & Ao (*Phys. Rev. E* 110:024402, 2024) | Theoretical cavity-QED model showing cylindrical lipid myelin sheaths could enhance IR entangled biphoton cascade emission along C–H Morse oscillators. | Purely theoretical; lacks in vivo coincidence-counting biphoton verification or a proven transduction gate at nodes of Ranvier. |
-| **Institutional Synthesis** — Awad, Bowen, Plenio, Wong et al. (`arXiv:2612.07508`, Dec 4, 2026) | 24-author roadmap delineating 32 open problems, strictly separating *"quantum for biology"* (models/sensing) from falsifiable *"quantum in biology"*. | Anchors our strict demarcation: `Holofield` implements **quantum-like mathematical computation** inspired by both physics and neurobiology—never metaphysical claims. |
+| **Institutional Synthesis** — Awad, Bowen, Plenio, Wong et al. (`arXiv:2612.07508`, Dec 4, 2026) | 24-author roadmap delineating 32 open problems, strictly separating *"quantum for biology"* (models/sensing) from falsifiable *"quantum in biology"*. | Anchors our strict demarcation: `QCPF` formalizes **quantum-like mathematical computation** inspired by both physics and neurobiology—never metaphysical claims. |
 
 ---
 
@@ -116,7 +116,7 @@ where the Bohm quantum pressure $-\frac{\hbar_{\mathrm{eff}}^2}{2m}\frac{\Delta\
 **Real Spacetime Algebra Saturation ($\mathcal{Cl}^+_{1,3}(\mathbb{R})$, Zero Ad-Hoc $\sqrt{-1}$):**  
 In Hestenes–Doran–Lasenby **Spacetime Algebra** $\mathrm{STA} = \mathcal{Cl}_{1,3}(\mathbb{R})$ (Doran & Lasenby, *Geometric Algebra for Physicists*, 2003, Chs. 5 & 8; Lasenby, Doran & Gull, 1998), the unit `3+1D` pseudoscalar $I = \gamma_0\gamma_1\gamma_2\gamma_3$ satisfies $I^2 = -1$ purely from real spacetime geometry—fulfilling Korobochka's realist program without postulating an abstract complex scalar $\sqrt{-1}$. Every Dirac spinor lives in the **8-dimensional real even subalgebra $\mathcal{Cl}^+_{1,3}(\mathbb{R}) \cong \mathcal{Cl}_{3,0}(\mathbb{R})$** with exact canonical polar decomposition:
 $$\psi = \sqrt{\rho}\,e^{I\beta/2}\,R, \qquad R \in \mathrm{Spin}^+(1,3) \cong \mathrm{SL}(2,\mathbb{C}), \tag{2.7b}$$
-which saturates all **`8` real coordinates** (`32 B` = two `float4` registers) of our bilateral `Holofield v4.0` cortical fiber $(y_i, \Psi_i, d_i)$ **one-to-one**:
+which saturates all **`8` real coordinates** (`32 B` = two `float4` registers) of the `QCPF` bilateral cortical fiber $(y_i, \Psi_i, d_i)$ **one-to-one**:
 - **`1` calibrated volume density ($\rho \leftrightarrow \Phi_i = \|\Psi_i\|_2^2$):** Conformal volume / Madelung occupancy density.
 - **`3` spatial $\mathrm{SU}(2)$ rotor coordinates ($q_i \in \mathrm{Spin}(3) \cong \mathrm{SU}(2)$):** Packed with $\sqrt{\Phi_i}$ into the sub-unit `float4` quaternion $\Psi_i = \sqrt{\Phi_i}\,q_i$.
 - **`3` hyperbolic boost rapidities ($\mathbf{y}_i \in \mathbb{B}^3_c \cong \mathbb{H}^3$):** Poincaré-ball tree-depth coordinates bridged via [`GudermannianBridge.lean`](../lean/QCPFInvariants/GudermannianBridge.lean), combining with $q_i$ into the full 6-parameter Lorentz rotor $R \in \mathrm{SL}(2,\mathbb{C})$.
@@ -173,7 +173,7 @@ Define the *held soliton occupancy* $\Phi(x) \equiv \mathrm{cn}^2(kx \mid m) \in
 
 *Proof.* (1) By the fundamental Jacobi identity $\mathrm{sn}^2 + \mathrm{cn}^2 = 1$, $\Psi_{\mathrm{wave}}^2 = \mathrm{sn}^2\mathrm{cn}^2 = (1 - \mathrm{cn}^2)\mathrm{cn}^2 = \Phi(1 - \Phi)$; multiplying by $4$ and rearranging gives $(2\Phi - 1)^2 + 4\Psi_{\mathrm{wave}}^2 = 4\Phi^2 - 4\Phi + 1 + 4\Phi - 4\Phi^2 = 1$. (2) Set $\eta = \mathrm{artanh}(2d)$ so $\tanh\eta = 2d$; by definition of $\mathrm{gd}(\eta)$, $\sin(\mathrm{gd}(\eta)) = \tanh\eta = 2d \implies \mathrm{gd}(\eta) = \arcsin(2d)$. (3) Direct expansion gives $(2u)^2 + (1 - u^2)^2 = 4u^2 + 1 - 2u^2 + u^4 = (1 + u^2)^2$. $\square$
 
-*Physical & Architectural Meaning:* At $\Phi = \frac{1}{2}$ (uncollapsed equilibrium), wave-interference amplitude $|\Psi_{\mathrm{wave}}| = \frac{1}{2}$ is **maximal**. Collapsing onto either discrete particle endpoint ($\Phi \to 1$ committed, or $\Phi \to 0$ rejected) forces $\Psi_{\mathrm{wave}} \to 0$ **identically**. Moreover, Eq. (3.5) directly links Flatt's fork parameter $d$ to `Holofield`'s machine-checked hyperbolic-to-spinor bridge [`GudermannianBridge.lean`](../lean/QCPFInvariants/GudermannianBridge.lean) ($q_0 = \mathrm{sech}(\sqrt{c}\,d_H)$)!
+*Physical & Architectural Meaning:* At $\Phi = \frac{1}{2}$ (uncollapsed equilibrium), wave-interference amplitude $|\Psi_{\mathrm{wave}}| = \frac{1}{2}$ is **maximal**. Collapsing onto either discrete particle endpoint ($\Phi \to 1$ committed, or $\Phi \to 0$ rejected) forces $\Psi_{\mathrm{wave}} \to 0$ **identically**. Moreover, Eq. (3.5) directly links Flatt's fork parameter $d$ to `QCPF`'s machine-checked hyperbolic-to-spinor bridge [`GudermannianBridge.lean`](../lean/QCPFInvariants/GudermannianBridge.lean) ($q_0 = \mathrm{sech}(\sqrt{c}\,d_H)$)!
 
 ### 3.3 Theorem 2 — $\mathrm{SU}(2) \to \mathrm{SO}(3)$ Dark-Sector Erasure & Non-Erasable Holonomy
 
@@ -403,7 +403,7 @@ Genuine quantum-like possibility computation is confirmed iff the full model bea
 
 ## 8. Machine-Checked Formal Proofs in Zero-Mathlib Lean 4.14.0 & GPU Stress Verification
 
-Before implementing `Holofield v4.0` runtime kernels, every exact algebraic bridge uniting Sections 2–6 was formalized in self-contained **Lean `v4.14.0`** under [`../lean/QCPFInvariants/`](../lean/QCPFInvariants/README.md) with **zero `Mathlib` dependency**, **zero `sorry` / `admit` / `axiom`**, and **full offline reproducibility** (`< 3 s` `lake build`).
+Before implementing runtime GPU kernels, every exact algebraic bridge uniting Sections 2–6 was formalized in self-contained **Lean `v4.14.0`** under [`../lean/QCPFInvariants/`](../lean/QCPFInvariants/README.md) with **zero `Mathlib` dependency**, **zero `sorry` / `admit` / `axiom`**, and **full offline reproducibility** (`< 3 s` `lake build`).
 
 ### 8.1 Zero-Mathlib Proof Architecture, Content-Addressed `SPEC_LOCK` & Anti-Vacuity Protocol
 
@@ -469,9 +469,9 @@ PYTHONPATH=. python3 -m unittest tests/test_qcpf_invariants.py -v
 
 ## Acknowledgments & Special Thanks
 
-This work builds directly on open research and clean-room conceptual foundations credited across the `Solis`, `Helion`, and `Holofield` repositories. Special thanks to:
+This work builds directly on open research and clean-room conceptual foundations credited across the `QCPF`, `Solis`, `Helion`, and `Holofield` repositories. Special thanks to:
 
-- **[@cirnosad](https://x.com/cirnosad)** (*Korobochka*) — for *SpinorFlow*, *Relativistic Soliton Mechanics* (2025), *Quantum Mechanics from the Schwinger Limit* (2025), and dropping breadcrumbs along the way across `Solis`, `Helion`, and `Holofield`.
+- **[@cirnosad](https://x.com/cirnosad)** (*Korobochka*) — for *SpinorFlow*, *Relativistic Soliton Mechanics* (2025), *Quantum Mechanics from the Schwinger Limit* (2025), and dropping breadcrumbs along the way across `QCPF`, `Solis`, `Helion`, and `Holofield`.
 - **Vivien Cheng, Jerry Liu, Stuart H. Sul, Yasa Baig, Morris Yau, and Christopher Ré** (Stanford Hazy Research — [*Plato's Key: The Shared Geometry of Language Models*](https://arxiv.org/abs/2612.33762), [`HazyResearch/platos-key`](https://github.com/HazyResearch/platos-key)) and **Leo Kozachkov, Ksenia V. Kastanenka, and Dmitry Krotov** (*PNAS* 2023) — cited in `Solis` for cross-model orthogonal Procrustes geometry and the neuron–astrocyte two-timescale framing.
 - **[@tomdcore](https://x.com/tomdcore) (Tomás Correia)** ([`Toolbloxindex/OpenStriker`](https://github.com/Toolbloxindex/OpenStriker), `MIT`), **Denis Sachek** ([`SachekDenis/SpinorMind`](https://github.com/SachekDenis/SpinorMind), `MIT`), **[`evaccorp/MarsMV4`](https://github.com/evaccorp/MarsMV4)**, **[`mbzuai-oryx/LoopedWSP`](https://github.com/mbzuai-oryx/LoopedWSP)** ([`arXiv:2612.41432`](https://arxiv.org/abs/2612.41432), `MIT`), **JetBrains Research** ([`jet-complexity/ai-complexity-notes`](https://github.com/jet-complexity/ai-complexity-notes), `CC-BY-4.0`), and **Isaac Gibbs & Emmanuel J. Candès** (NeurIPS 2021, *Adaptive Conformal Inference Under Distribution Shift*) — cited in `Helion` for clean-room conceptual inspiration on negative oracle mutation self-testing, dual-mode sandbox isolation, Critically Damped GENERIC Lyapunov stopping energy, metric-polar and zero-SFU dyadic spinor geometry, looped weight-space snapping, fresh-context adversarial auditing, and online conformal calibration.
 - **James Jackson** ([`SymbioteOS`](https://github.com/jacksonjp0311-gif/symbioteos), `MIT`) — for clean-room conceptual inspiration on drift coherence, cellular sheaf arbitration, stateless spike bypass, micro-verifiers, and idle-tab pacing.

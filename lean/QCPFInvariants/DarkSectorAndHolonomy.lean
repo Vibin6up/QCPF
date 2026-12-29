@@ -5,9 +5,9 @@
 
 import SU2CayleyNorm
 
-namespace Holofield.DarkSectorAndHolonomy
+namespace QCPF.DarkSectorAndHolonomy
 
-open Holofield.SU2CayleyNorm
+open QCPF.SU2CayleyNorm
 
 structure Vec3 where
   x : Int
@@ -99,4 +99,4 @@ example : spinHalfChar { w := 3, x := 1, y := 2, z := 0 } ≠
 example : qsub (qmul (cayleyNum 2 0 0) (cayleyNum 0 3 0))
     (qmul (cayleyNum 0 3 0) (cayleyNum 2 0 0)) = { w := 0, x := 0, y := 0, z := 48 } := by decide
 
-end Holofield.DarkSectorAndHolonomy
+end QCPF.DarkSectorAndHolonomy

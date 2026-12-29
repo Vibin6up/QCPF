@@ -66,14 +66,14 @@
     ]
   },
   "files": {
-    "SU2CayleyNorm.lean": "89424ef8f73de22de5d686f1047bd8073eec276288c69694ef7b1b47b5c90cf8",
-    "JointNullspace.lean": "2299c8de79f66d069f5fbb75ed2c00842650ae013181e97291e32215595ad4da",
-    "RNSClockPeriod.lean": "7192fa0c8010ee35b247fe4e009634e4bab927846feeba6909003dabf94abc37",
-    "GudermannianBridge.lean": "adf8cc34edbb5af247bd949624f1620264709b0e5f2c6c7521c289136300fa39",
-    "CnoidalQuadrature.lean": "d49131ddccfd382189946e1e83a649bd9189b71267167be05200ec7b212997a5",
-    "DarkSectorAndHolonomy.lean": "06be5b5de6eb6c23bd96e1d65b71066afe7804db61a6376dc94036f3c47cef53",
-    "CompetingHazardAndQQ.lean": "472b9eff24f6a9d129aca60b88bf7c14710ed2e83dd9a87d2fe8c524e42314c0",
-    "BilateralSheafAndBAC.lean": "bfdb881c7cefb7688fd4fbdf715508df022589bbadb1326810e9e9c5b8573734",
-    "FLINTAndIkedaStencils.lean": "5fc604efedbc6714852d5f777c3431f03c160e7e04db8891ec02d701a89df821"
+    "SU2CayleyNorm.lean": "9d7227572b809e0852396d030754570c806c444680a644a4d4f94f74497dcb52",
+    "JointNullspace.lean": "8d1d68e244a8f826e5cfc338e4e8825134229524c49211657ca34d1d2eb1fe61",
+    "RNSClockPeriod.lean": "16333c7ccfa5dbd1666d2d4afb635993ca4f2bbb895885b323844aa2f9501573",
+    "GudermannianBridge.lean": "755c9ec8aa26ffc07c5ca894a94599c92dbf55dfc8c19f68abe56d164eb9dc34",
+    "CnoidalQuadrature.lean": "e342ba4fa0f4340f63dc0993b1dcb7fda670ceac11b54b8d2b2e82d60b4771ad",
+    "DarkSectorAndHolonomy.lean": "3e49d8823122e73c4a87e35db98347c64504b4e2a99962605a2eafed590d17ef",
+    "CompetingHazardAndQQ.lean": "5f7482266f80055d787f3e5e831ca798407c5812f638ea2ac88439b448ad3864",
+    "BilateralSheafAndBAC.lean": "f8d9f1c07844286c071c43d41fdccbe69b3a3a000c405aa9b58c3f7e7a5583d6",
+    "FLINTAndIkedaStencils.lean": "900d2b49567cc8b571fabc327f5d46b97c6af270658531917f9f3e7b577703b0"
   }
 }

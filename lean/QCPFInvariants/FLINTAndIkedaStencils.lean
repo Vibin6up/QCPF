@@ -5,9 +5,9 @@
 
 import SU2CayleyNorm
 
-namespace Holofield.FLINTAndIkedaStencils
+namespace QCPF.FLINTAndIkedaStencils
 
-open Holofield.SU2CayleyNorm
+open QCPF.SU2CayleyNorm
 
 private theorem quat_eq {a b : Quat}
     (hw : a.w = b.w) (hx : a.x = b.x) (hy : a.y = b.y) (hz : a.z = b.z) : a = b := by
@@ -58,4 +58,4 @@ example : householder4 { w := 1, x := 2, y := 0, z := 0 }
     (householder4 { w := 1, x := 2, y := 0, z := 0 } { w := 3, x := -1, y := 4, z := 2 }) =
     qscale 25 { w := 3, x := -1, y := 4, z := 2 } := by decide
 
-end Holofield.FLINTAndIkedaStencils
+end QCPF.FLINTAndIkedaStencils

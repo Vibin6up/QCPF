@@ -3,7 +3,7 @@
 -- Self-contained Lean 4.14.0 proofs (zero Mathlib, zero sorry, zero axiom).
 -- Formalizes the zero-SFU Gudermannian-Cayley Poincare H^3 <-> SU(2) bridge.
 
-namespace Holofield.GudermannianBridge
+namespace QCPF.GudermannianBridge
 
 private theorem sq_two_mul (a : Int) : (2 * a) * (2 * a) = a * a + a * a + a * a + a * a := by
   have h2 : (2 : Int) = 1 + 1 := rfl
@@ -31,4 +31,4 @@ theorem gc_positive_depth_clamp (num den : Nat) (hden : den > 0) (hclamped : 100
 example : 1000 * (1000 - 995) ≥ 5 * 1000 ∧ 1000 > 995 := by
   exact gc_positive_depth_clamp 995 1000 (by decide) (by decide)
 
-end Holofield.GudermannianBridge
+end QCPF.GudermannianBridge

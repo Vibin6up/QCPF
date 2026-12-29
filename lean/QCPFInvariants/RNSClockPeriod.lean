@@ -3,7 +3,7 @@
 -- Self-contained Lean 4.14.0 proofs (zero Mathlib, zero sorry, zero axiom).
 -- Formalizes the L=8 co-prime RNS-FHRR phase clock period & CRT collision-freedom.
 
-namespace Holofield.RNSClockPeriod
+namespace QCPF.RNSClockPeriod
 
 def rnsPeriod : Nat := 3 * 5 * 7 * 11 * 13 * 17 * 19 * 23
 
@@ -121,4 +121,4 @@ theorem rns_crt_collision_free (t1 t2 : Nat)
 -- Anti-vacuity concrete witness
 example : (12345678 : Nat) < rnsPeriod := by native_decide
 
-end Holofield.RNSClockPeriod
+end QCPF.RNSClockPeriod

@@ -5,9 +5,9 @@
 
 import SU2CayleyNorm
 
-namespace Holofield.BilateralSheafAndBAC
+namespace QCPF.BilateralSheafAndBAC
 
-open Holofield.SU2CayleyNorm
+open QCPF.SU2CayleyNorm
 
 def qneg (q : Quat) : Quat := { w := -q.w, x := -q.x, y := -q.y, z := -q.z }
 def qadd (a b : Quat) : Quat := { w := a.w + b.w, x := a.x + b.x, y := a.y + b.y, z := a.z + b.z }
@@ -93,4 +93,4 @@ theorem gaba_b_fork_shunt_bounds (d0 denom : Nat) (hden : denom ≥ 1) :
     d0 ≤ d0 * denom :=
   Nat.le_mul_of_pos_right d0 hden
 
-end Holofield.BilateralSheafAndBAC
+end QCPF.BilateralSheafAndBAC

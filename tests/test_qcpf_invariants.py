@@ -311,6 +311,14 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertIn("@cirnosad", readme)
         self.assertIn("Copyright 2026 Michael Rainwater", (REPO_ROOT / "LICENSE").read_text(encoding="utf-8"))
         self.assertIn("Copyright 2026 Michael Rainwater", readme)
+        paper = (REPO_ROOT / "docs" / "QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md").read_text(encoding="utf-8")
+        self.assertIn("**Authoring Workspace:** [`Vibin6up/QCPF`]", paper)
+        for lp in sorted((REPO_ROOT / "lean" / "QCPFInvariants").glob("*.lean")):
+            if lp.name == "lakefile.lean":
+                continue
+            ltxt = lp.read_text(encoding="utf-8")
+            self.assertIn("namespace QCPF.", ltxt, f"Missing QCPF namespace in {lp}")
+            self.assertNotIn("namespace Holofield.", ltxt, f"Stale Holofield namespace in {lp}")
 
 
 if __name__ == "__main__":

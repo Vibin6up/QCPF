@@ -3,7 +3,7 @@
 -- Self-contained Lean 4.14.0 proofs (zero Mathlib).
 -- Formalizes 3-channel GKSL competing-hazard collapse, rational survival bounds, and sub-unit Luders QQ == 0.
 
-namespace Holofield.CompetingHazardAndQQ
+namespace QCPF.CompetingHazardAndQQ
 
 /-- Positive abstention floor g0 > 0 eliminates 0/0 singularities in Cem Say 2QCFA ratios. -/
 theorem hazard_denom_positive (a b g0 : Int) (ha : 0 ≤ a) (hb : 0 ≤ b) (hg : 0 < g0) :
@@ -124,4 +124,4 @@ theorem luders_cue_order_asymmetry_witness :
     ay_bn ≠ bn_ay := by
   decide
 
-end Holofield.CompetingHazardAndQQ
+end QCPF.CompetingHazardAndQQ
