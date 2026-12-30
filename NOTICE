@@ -167,6 +167,19 @@ Key Foundational References & Conceptual Acknowledgments:
     cerebellar coding); clean-room protocol nod to Wright, M. C. (Dec 30,
     2026, enuminous/papers EFMW-CI-001 & COLLAPSE-IDENTIFIABILITY-001 —
     default copyright, zero code/prose copied, zero consciousness claims).
+  - Ozaki, K., Ogita, T., Oishi, S., & Rump, S. M. (2012, BIT Numer. Math.
+    52:163); Ootomo, H., Ozaki, K., & Yokota, R. (SC24 / IJHPCA, 2024):
+    error-free matrix splitting & Tensor-Core Ozaki emulation.
+  - Li, X.-L. (2015-2024, PSGD): preconditioned SGD square-root Lie-group
+    whitener updates avoiding raw covariance squaring.
+  - Zador, A. M. (2019, Nature Comm. 10:3770, Genomic Bottleneck); Petersen,
+    C. C. H., et al. (1998, PNAS 95:4732); Brunel, N., et al. (2004, Neuron
+    43:745): discrete/ternary-like consolidated synapses & sparse cerebellar
+    zones enabling 768 B/Mote (3.0 B/n) and 6-bit (0.75 B/cell) whole-brain
+    86.11B fit inside 88.25 GiB RAM.
+  - Eilenberg, S., & Mac Lane, S. (1945); Godement, R. (1958): 2-category
+    naturality prisms & horizontal interchange (pedagogical 3D visualization
+    nod to Kiran @kirancodes, Dec 2026; zero code or prose copied).
 
 Full bibliography (170+ verified citations) is maintained in
 docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md Section 9.

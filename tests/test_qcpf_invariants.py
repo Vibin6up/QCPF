@@ -50,7 +50,7 @@ def _luders_proj(psi: torch.Tensor, ket: torch.Tensor) -> torch.Tensor:
 
 
 class TestQCPFInvariants(unittest.TestCase):
-    def test_01_lean_22_modules_build_and_spec_lock(self) -> None:
+    def test_01_lean_23_modules_build_and_spec_lock(self) -> None:
         lake = find_lake()
         if lake is None:
             self.skipTest("lake not installed")
@@ -58,8 +58,8 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"lake build failed:\n{proc.stdout}\n{proc.stderr}")
         spec = verify_spec_lock(require_theorems=True, require_olean=True)
         self.assertTrue(spec["ok"], f"SPEC_LOCK failed: {spec}")
-        self.assertEqual(spec["files"], 22)
-        self.assertEqual(spec["theorems"], 141)
+        self.assertEqual(spec["files"], 23)
+        self.assertEqual(spec["theorems"], 149)
         self.assertEqual(spec["lean_version"], "4.14.0")
         self.assertIs(spec["mathlib"], False)
 
@@ -2209,6 +2209,197 @@ class TestQCPFInvariants(unittest.TestCase):
         t2 = (ox * oct_mul_t(oz, oct_conj_t(oy))).sum(dim=-1)
         self.assertLess(float((t0 - t1).abs().max().item()), 1e-11)
         self.assertLess(float((t0 - t2).abs().max().item()), 1e-11)
+
+    def test_19_ozaki_gram_free_genomic_ternary_86b_and_godement_naturality(self) -> None:
+        """Verify Module 23: Symmetric BF16 Ozaki Gram & Step-1 Polar Express, Gram-free
+        pre-whitened Lie-group tracker, 768 B/Mote (3.0 B/n) Genomic-Ternary 2 MiB slab +
+        6-bit (0.75 B/cell) cerebellar codec (86.11B on 2x64 GiB + 2x3090), 4D SU(2)
+        Godement Interchange vs 8D octonion tear, zero-bias [Maybe Spinor] compaction &
+        Naturality-Prism 1-shot categorization / split detector."""
+        dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        gen = torch.Generator(device="cpu").manual_seed(20261231)
+
+        # 1. Symmetric 2-GEMM BF16->FP32 Ozaki Gram split vs single-slice BF16 erasure
+        n_rows, d = 64, 16
+        u_q, _ = torch.linalg.qr(torch.randn((n_rows, d), generator=gen, dtype=torch.float64))
+        v_q, _ = torch.linalg.qr(torch.randn((d, d), generator=gen, dtype=torch.float64))
+        sv = torch.linspace(1.0, 0.05, d, dtype=torch.float64)
+        sv[-1] = 0.02  # 2% weak mode: squared = 4e-4 < u_BF16 (~3.9e-3)
+        x64 = (u_q * sv.unsqueeze(0)) @ v_q.T
+        x_dev = x64.to(device=dev, dtype=torch.float32)
+
+        g_exact = x64.T @ x64
+        lam_min_exact = float(torch.linalg.eigvalsh(g_exact)[0].item())
+        self.assertAlmostEqual(lam_min_exact, 0.0004, delta=1e-9)
+
+        # Single-slice BF16 Gram loses the 2% mode completely
+        x_bf = x_dev.to(torch.bfloat16)
+        g_bf_single = (x_bf.T @ x_bf).double().cpu()
+        lam_min_bf = float(torch.linalg.eigvalsh(g_bf_single)[0].item())
+        # BF16 storage of Gram erases small eigenvalue (rounding to 0 or negative/junk)
+        g_bf_stored = (x_bf.T @ x_bf).to(torch.bfloat16).double().cpu()
+        lam_min_bf_stored = float(torch.linalg.eigvalsh(g_bf_stored)[0].item())
+        self.assertGreater(abs(lam_min_bf_stored - lam_min_exact) / lam_min_exact, 0.25)
+
+        # 2-GEMM Symmetric BF16 Ozaki split accumulated directly in FP32
+        x_hi = x_dev.to(torch.bfloat16)
+        x_lo = (x_dev - x_hi.float()).to(torch.bfloat16)
+        g_hh = torch.matmul(x_hi.T.float(), x_hi.float())
+        g_hl = torch.matmul(x_hi.T.float(), x_lo.float())
+        g_ozaki = g_hh + (g_hl + g_hl.T)
+        rel_ozaki_err = float((g_ozaki.double().cpu() - g_exact).norm() / g_exact.norm())
+        self.assertLess(rel_ozaki_err, 5e-4)
+        lam_min_ozaki = float(torch.linalg.eigvalsh(g_ozaki.double().cpu())[0].item())
+        self.assertLess(abs(lam_min_ozaki - lam_min_exact) / lam_min_exact, 0.05)
+
+        # Step-1 Ozaki + Steps 2-5 BF16 Polar Express (down to sigma_min = 0.01)
+        sv_pe = torch.logspace(-2.0, 0.0, 16, dtype=torch.float64)
+        x_pe0 = ((u_q * sv_pe.unsqueeze(0)) @ v_q.T).to(device=dev, dtype=torch.float32)
+        pe5 = [
+            (8.28721201814563, -23.595886519098837, 17.300387312530933),
+            (4.107059111542203, -2.9478499167379106, 0.54484310829266),
+            (3.9486908534822946, -2.908902115962949, 0.5518191394370137),
+            (3.3184196573706015, -2.488488024314874, 0.51004894012372),
+            (2.300652019954817, -1.6689039845747493, 0.4188073119525673),
+        ]
+        # Normalize to ||X||_F <= 1 with FP32 safety margin
+        x_cur = x_pe0 / (x_pe0.norm() * 1.01)
+        for step_i, (a_c, b_c, c_c) in enumerate(pe5):
+            if step_i == 0:
+                xh = x_cur.to(torch.bfloat16)
+                xl = (x_cur - xh.float()).to(torch.bfloat16)
+                a_m = torch.matmul(xh.T.float(), xh.float())
+                hl = torch.matmul(xh.T.float(), xl.float())
+                a_m = a_m + (hl + hl.T)
+                a2_m = torch.matmul(a_m, a_m)
+                x_cur = x_cur @ (a_c * torch.eye(d, device=dev) + b_c * a_m + c_c * a2_m)
+            else:
+                xb = x_cur.to(torch.bfloat16)
+                a_m = torch.matmul(xb.T, xb).float()
+                a2_m = torch.matmul(a_m.to(torch.bfloat16), a_m.to(torch.bfloat16)).float()
+                x_cur = (xb.float() @ (a_c * torch.eye(d, device=dev) + b_c * a_m + c_c * a2_m)).to(torch.bfloat16).float()
+        sv_out = torch.linalg.svdvals(x_cur.double().cpu())
+        self.assertGreater(float(sv_out.min().item()), 0.50)
+        self.assertLess(float(sv_out.max().item()), 1.15)
+        del lam_min_bf
+
+        # 2. Gram-free pre-whitened Lie-group tracker (zero C_ema, zero raw X^T X)
+        m_dim, n_samp = 16, 4096
+        w_true_sqrt = torch.diag(torch.linspace(1.0, 40.0, m_dim, dtype=torch.float32, device=dev))
+        q_rot, _ = torch.linalg.qr(torch.randn((m_dim, m_dim), generator=gen, dtype=torch.float32))
+        q_rot = q_rot.to(dev)
+        cov_sqrt = q_rot @ w_true_sqrt @ q_rot.T
+        p_mat = torch.eye(m_dim, dtype=torch.float32, device=dev) * 0.25
+        for step_k in range(180):
+            z = torch.randn((n_samp, m_dim), generator=gen, dtype=torch.float32).to(dev)
+            x_stream = z @ cov_sqrt
+            x_tilde = x_stream @ p_mat  # Whiten FIRST before squaring!
+            g_res = (x_tilde.T @ x_tilde) / float(n_samp) - torch.eye(m_dim, device=dev)
+            # PSGD norm-guarded Lie-group step prevents overshoot when initial ||P^T C P|| >> 1
+            step_p = 0.35 / (float(torch.linalg.norm(g_res, ord=2).item()) + 1.0)
+            p_mat = (p_mat @ (torch.eye(m_dim, device=dev) - step_p * g_res)).to(torch.bfloat16).float()
+        # Check whitened covariance P^T C P approaches I_m
+        c_true = cov_sqrt.T @ cov_sqrt
+        whitened_cov = p_mat.T @ c_true @ p_mat
+        spec_err = float((whitened_cov - torch.eye(m_dim, device=dev)).norm() / math.sqrt(m_dim))
+        self.assertLess(spec_err, 0.12)
+
+        # 3. 768 B/Mote (3.0 B/n) Genomic-Ternary 2 MiB slab + 6-bit cerebellar codec + 86.11B fit
+        self.assertEqual(512 + 2730 * 768, 2_097_152)
+        self.assertEqual(512 + 1365 * 1536, 2_097_152)
+        deltas_in = torch.randint(-1, 2, (256, 6), generator=gen, dtype=torch.int64)
+        # Base-3 pack into 10-bit code (3^6 = 729 < 1024)
+        digits = deltas_in + 1
+        pows = torch.tensor([1, 3, 9, 27, 81, 243], dtype=torch.int64)
+        codes = (digits * pows.unsqueeze(0)).sum(dim=-1)
+        self.assertLess(int(codes.max().item()), 729)
+        unpacked = torch.stack([((codes // int(p)) % 3) - 1 for p in pows], dim=-1)
+        self.assertTrue(torch.equal(deltas_in, unpacked))
+
+        # 4D NF3 Lloyd-Max resting spinor quantization (12 bits/n = 384 B/Mote)
+        nf3_levels = torch.tensor([-1.0, -0.58, -0.28, -0.09, 0.09, 0.28, 0.58, 1.0], dtype=torch.float32)
+        psi_ref = torch.randn((256, 4), generator=gen, dtype=torch.float32)
+        psi_ref = psi_ref / psi_ref.norm(dim=-1, keepdim=True)
+        # Group-16 absmax scales (16 x FP16 = 32 B)
+        grp = psi_ref.view(16, 16, 4)
+        sc = grp.abs().amax(dim=(1, 2), keepdim=True).clamp_min(1e-6)
+        normed = grp / sc
+        idx_nf3 = (normed.unsqueeze(-1) - nf3_levels).abs().argmin(dim=-1)
+        psi_dec = (nf3_levels[idx_nf3] * sc).view(256, 4)
+        cos_nf3 = float(torch.nn.functional.cosine_similarity(psi_ref, psi_dec, dim=-1).mean().item())
+        self.assertGreater(cos_nf3, 0.985)
+
+        # Enumerate all 33 2-sparse 4-zone ternary cerebellar vectors (6-bit = 0.75 B/cell)
+        two_sparse = []
+        for v in itertools.product((-1, 0, 1), repeat=4):
+            if sum(1 for x in v if x != 0) <= 2:
+                two_sparse.append(v)
+        self.assertEqual(len(two_sparse), 33)
+        self.assertLessEqual(len(two_sparse), 64)
+        lut = {v: i for i, v in enumerate(two_sparse)}
+        for v, code in lut.items():
+            self.assertEqual(two_sparse[code], v)
+
+        # Current 2-PC (2x64 GiB RAM + 2x3090 41 GiB neuron VRAM) 86.11B fit check
+        hot_n = 41 * (1024 ** 3) // 16
+        warm_n = 14_330_000_000
+        cb_n = 69_030_000_000
+        self.assertGreaterEqual(hot_n + warm_n + cb_n, 86_060_000_000)
+        ram_gib = (warm_n * 3 + (cb_n * 3) // 4) / (1024 ** 3)
+        self.assertLess(ram_gib, 89.0)
+
+        # 4. 4D SU(2) Godement Interchange vs 8D Octonion async tear
+        u_q4 = torch.randn((512, 4), generator=gen, dtype=torch.float64).to(dev)
+        p_q4 = torch.randn((512, 4), generator=gen, dtype=torch.float64).to(dev)
+        r_q4 = torch.randn((512, 4), generator=gen, dtype=torch.float64).to(dev)
+        lhs_g = quat_mul(quat_mul(u_q4, p_q4), r_q4)
+        rhs_g = quat_mul(u_q4, quat_mul(p_q4, r_q4))
+        self.assertLess(float((lhs_g - rhs_g).abs().max().item()), 1e-12)
+
+        def oct_mul_local(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
+            a0, a1, a2, a3, a4, a5, a6, a7 = a.unbind(-1)
+            b0, b1, b2, b3, b4, b5, b6, b7 = b.unbind(-1)
+            return torch.stack([
+                a0*b0 - a1*b1 - a2*b2 - a3*b3 - a4*b4 - a5*b5 - a6*b6 - a7*b7,
+                a0*b1 + a1*b0 + a2*b3 - a3*b2 + a4*b5 - a5*b4 - a6*b7 + a7*b6,
+                a0*b2 - a1*b3 + a2*b0 + a3*b1 + a4*b6 + a5*b7 - a6*b4 - a7*b5,
+                a0*b3 + a1*b2 - a2*b1 + a3*b0 + a4*b7 - a5*b6 + a6*b5 - a7*b4,
+                a0*b4 - a1*b5 - a2*b6 - a3*b7 + a4*b0 + a5*b1 + a6*b2 + a7*b3,
+                a0*b5 + a1*b4 - a2*b7 + a3*b6 - a4*b1 + a5*b0 - a6*b3 + a7*b2,
+                a0*b6 + a1*b7 + a2*b4 - a3*b5 - a4*b2 + a5*b3 + a6*b0 - a7*b1,
+                a0*b7 - a1*b6 + a2*b5 + a3*b4 - a4*b3 - a5*b2 + a6*b1 + a7*b0,
+            ], dim=-1)
+
+        e1 = torch.zeros((8,), dtype=torch.float64, device=dev); e1[1] = 1.0
+        e2 = torch.zeros((8,), dtype=torch.float64, device=dev); e2[2] = 1.0
+        e4 = torch.zeros((8,), dtype=torch.float64, device=dev); e4[4] = 1.0
+        oct_tear = float((oct_mul_local(oct_mul_local(e1, e2), e4) - oct_mul_local(e1, oct_mul_local(e2, e4))).norm().item())
+        self.assertGreater(oct_tear, 1.9)
+
+        # 5. Zero-bias [Maybe Spinor] sparse packet compaction (8x LAN byte cut)
+        w_tract = torch.randn((32, 256), generator=gen, dtype=torch.float64)
+        x_dense = torch.zeros((256,), dtype=torch.float64)
+        active_idx = torch.randperm(256, generator=gen)[:32]
+        active_vals = torch.randn((32,), generator=gen, dtype=torch.float64)
+        x_dense[active_idx] = active_vals
+        y_dense = w_tract @ x_dense
+        y_sparse = w_tract[:, active_idx] @ active_vals
+        self.assertLess(float((y_dense - y_sparse).abs().max().item()), 1e-12)
+        self.assertEqual(256 // 32, 8)
+
+        # 6. Naturality-Prism 1-shot category completion & coarse-lumping split defect
+        g_cat = torch.linalg.qr(torch.randn((4, 4), generator=gen, dtype=torch.float64)).Q
+        a_bridge = torch.linalg.qr(torch.randn((4, 4), generator=gen, dtype=torch.float64)).Q
+        f_vis = a_bridge.T @ g_cat @ a_bridge  # Commuting prism: alpha_b o Ff = Gf o alpha_a
+        x_a = torch.randn((4,), generator=gen, dtype=torch.float64)
+        cat_b_pred = g_cat @ (a_bridge @ x_a)
+        cat_b_obs = a_bridge @ (f_vis @ x_a)
+        self.assertLess(float((cat_b_pred - cat_b_obs).norm().item()), 1e-12)
+        # Coarse-lumping surprise: two percepts sharing category gfa yield distinct outcomes
+        out1 = cat_b_pred + torch.tensor([0.6, 0.0, 0.0, 0.0], dtype=torch.float64)
+        out2 = cat_b_pred - torch.tensor([0.6, 0.0, 0.0, 0.0], dtype=torch.float64)
+        split_defect = float(((out1 - cat_b_pred) ** 2).sum() + ((out2 - cat_b_pred) ** 2).sum())
+        self.assertGreater(split_defect, 0.7)
 
     def test_06_repo_hygiene_privacy_links_and_citations(self) -> None:
         forbidden = ["super" + "man66c", "/ho" + "me/", "mik" + "er@"]

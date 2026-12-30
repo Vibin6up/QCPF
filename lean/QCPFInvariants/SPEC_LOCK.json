@@ -187,6 +187,16 @@
       "baker_log_prime_unique_factorization_and_pythagorean_comma_lock",
       "raychaudhuri_vorticity_anti_collapse_and_spin8_triality_duality",
       "prior_likelihood_log_ratio_identifiability_and_marr_albus_four_claw_sparsity"
+    ],
+    "OzakiGramFreeGenomicTernaryAndGodement.lean": [
+      "genomic_ternary_768_tile_exact_2mib_and_current_2pc_128gib_86b_whole_brain_fit",
+      "base3_six_tap_ternary_10bit_and_cerebellar_2sparse_6bit_bijection",
+      "symmetric_ozaki_two_gemm_gram_identity_vs_low_slice_squaring_survival",
+      "gram_free_prewhitened_lie_update_quadratic_contraction_and_condition_flatten",
+      "godement_callosal_4d_su2_interchange_vs_8d_octonion_async_tear",
+      "zero_bias_distributive_maybe_compaction_exact_equivalence_and_bandwidth_cut",
+      "naturality_prism_one_shot_category_completion_and_split_surprise_detector",
+      "genomic_zero_byte_prior_and_odd_antisymmetric_ternary_consolidation"
     ]
   },
   "files": {
@@ -211,6 +221,7 @@
     "VernierPLLAndTelescopingNucleus.lean": "7cd3af66ab4e2a359bde5e1e6c7a869cf99760806982f70ee48b673413fecab2",
     "VortexDipoleSwizzleAndDualPrimeGraph.lean": "efe343bb519bd4c040fcea46ac2549124b5c58f8215e05cd58abbc4f5b367726",
     "IsingLayerJSpaceAndWitnessShells.lean": "40497282a6451b1688c48f839cd21207e3c92c7326e40db33a416024241085fc",
-    "PostFP32TilesMooseLiftsAndWholeBrain2PC.lean": "5ce605535963385789162fa7792b438de55dcfa573a277cca44bf610fd7ba274"
+    "PostFP32TilesMooseLiftsAndWholeBrain2PC.lean": "5ce605535963385789162fa7792b438de55dcfa573a277cca44bf610fd7ba274",
+    "OzakiGramFreeGenomicTernaryAndGodement.lean": "ace795bcaffd8d10a0c63ea6c11db91b9a46625fa065b2087beec82c8386d849"
   }
 }
