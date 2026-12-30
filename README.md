@@ -47,6 +47,7 @@ Grateful acknowledgment as well to the researchers and open-source builders whos
 - **Hermann von Helmholtz (1858), Ludwig Prandtl (1918), David I. Spivak (2012), & [`ZedPL/zedc`](https://github.com/ZedPL/zedc) (`MIT`)** — Stokes 2D-to-3D vortex-dipole roll-up, aspect-ratio induced drag, Remap Conservation Law ($\Sigma \dashv \Delta \dashv \Pi$), and disjoint-bit $\mathrm{GF}(2)$ XOR shared-memory swizzles (clean-room math reference; zero code copied).
 - **[`openai/math`](https://github.com/openai/math) (`Apache-2.0`, Dec 25–29, 2026, *Family 387: BSD / Synthetic Arithmetic Cohomology I–IV*)** — elementary finite combinatorial mechanisms (mod-`p` hidden-mask `1 -> 1/2` energy drop, `3`-side leave-one-digit-out `2/3` stencil, and Near/Far dual prime-graph telescoping incompatibility detector; zero code copied, global manuscripts undergoing community review).
 - **Tokuhiro Eto (`arXiv:2612.39031v1`, Dec 23, 2026, `CC BY-NC-ND 4.0` — academic literature citation only; zero prose, figures, or code copied), V. G. Drinfeld (1987), G. Tobar & F. Costa (*Class. Quantum Grav.* 2020), S. Wolfram (2020), & J. Lukasiewicz / E. W. Dijkstra** — 4-corner Walsh–Hadamard center-hub saturation & multi-prime direct-sum subadditivity, shtuka jet-filtration barcodes, nonsingular `SU(2)` phase-loop holonomy, branchial overlap clustering, and RPN LIFO stack closure.
+- **Luke Hutchison (`lukehutch/gr-qc` Paper VI, default copyright), Abderrahmene Hamdi & Ryohei Sasano (`alphaXiv:2612.nnt`, Dec 29, 2026), Alejandro Teixeira Muñoz (`zenodo.25757383`, Dec 29, 2026, `CC BY 4.0 / MIT`), Michael P. Frank (`mikepfrank/prime-research`, Dec 2026), & Derek Charles Frangos (2026, `ASPA`)** — clean-room academic literature citations only (zero code/prose copied; zero consciousness or global RH claims): `Phi=0.5` marginal-preserving steering, Degen/Artin vs. 3-body associator cut, qutrit rank-2 negation, `3->7` Fano lock, `64`-cell shared-operator `NNT` communicating grid, OKHAM dyadic `d=2` scale lock & binomial tails, inverse-zeta precision caution, and `ASPA` diagnostics.
 - **Byunggu Yu** (`DIWD`, `arXiv:2612.40287`; `Padong`, `arXiv:2612.38462`) and **Pavel Chuklanov** (`arXiv:2611.33942`) — strict unitary/dissipative wave operator splitting and norm-controlled empirical de-quantization audits.
 - **David Hestenes, Chris Doran, Anthony Lasenby, & Stephen Gull** (*Geometric Algebra for Physicists*, 2003; *GTG*, 1998) and **E. C. Zeeman, S. W. Hawking, D. B. Malament, J. Myrheim, R. D. Sorkin, G. W. Gibbons, S. N. Solodukhin, & S. Surya** — real 8-D Spacetime Algebra ($\mathcal{Cl}^+_{1,3}(\mathbb{R})$, $I^2 = -1$) and coordinate-free causal-diamond metric/curvature reconstruction (*"Order + Number = Geometry"*).
 - **Jerome R. Busemeyer, Zheng Wang, Emmanuel M. Pothos, Andrei Khrennikov, & Ehtibar N. Dzhafarov** — open-system GKSL quantum-like cognition, Contextuality-by-Default, and the parameter-free `QQ == 0` cue-order identity.
@@ -73,7 +74,7 @@ Full derivations live in [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](d
 
 ## Pre-Implementation Bugs & Refinements Caught by Formalizing in Lean 4
 
-Translating the assembled equations into exact integer/polynomial proofs in Lean `v4.14.0` caught **ten concrete hardware-critical refinements** before any CUDA kernel was written:
+Translating the assembled equations into exact integer/polynomial proofs in Lean `v4.14.0` caught **eleven concrete hardware-critical refinements** before any CUDA kernel was written:
 
 1. **Single-Division Radial `sqrt` Trapping & 1-Tick Reflex Lag (`CnoidalQuadrature.lean`):** Replacing two-division `fmaxf` scaling with `(phi + 3*phi_new)/(3*phi + phi_new)` satisfies $\Phi(\Phi + 3\Phi_{\mathrm{new}})^2 - \Phi_{\mathrm{new}}(3\Phi + \Phi_{\mathrm{new}})^2 \equiv (\Phi - \Phi_{\mathrm{new}})^3$, trapping $\Phi_{\mathrm{actual}}$ inside `[0.04, 1.0]` forever with zero post-hoc clamping—while revealing that 1-tick exogenous pop-out (`0.04 -> 1.0`) requires a direct snap or 3 scalar sub-steps (`>= 0.9999`).
 2. **8-Fold Zero-SFU Reciprocal Cubic Survival (`CompetingHazardAndQQ.lean`):** Caught that a clamped Padé(1,2) sketch for `1 - exp(-x)` reached `7.8%` error, jumped discontinuously at `x = 2.5`, and exceeded `1.0` above `x = 3`. Replaced with $S(x) = (6 / (6 + 6u + 3u^2 + u^3))^8$ ($u = x/8$): `1` division, `3` squarings, `0` SFUs, guaranteed $0 < S(x) \le 1$ on $[0, \infty)$, and measured worst-case error **`2.63e-4`** across `[0, 25]`.
@@ -85,10 +86,11 @@ Translating the assembled equations into exact integer/polynomial proofs in Lean
 8. **`16D` Single-Observer Zero-Divisor Blindness, Clifford-Torus Rational Rut, Async `SeqLock`, FMA Polisher, `HPP/TLM` Scattering & 2-Tap Cyclic `GF(2)` Swizzle (`BilateralZeroDivisorAndCliffordErgodicity.lean`, `VortexDipoleSwizzleAndDualPrimeGraph.lean`):** Proved `8D` octonion fibers have zero blind spots while `16D` bilateral `(H_L, H_R)` pairings introduce zero divisors (`A * X = 0`) requiring balanced `(u, +v) / (u, -v)` complementary views and cross-block syndrome `X_hat_L - X_hat_R`; active `+v / -v` motor reversal unconfounds drift vs. gradient; coprime `SU(2)` Clifford-torus windings visit `16/16` `{+1,-1}^4` orthants while Chebyshev-demodulated `(Psi_L, Psi_R^n)` tracks low-order knots; odd/even `SeqLock` enables lock-free async CPU `"read at watch"`; zero-SFU FMA Newton polishing `q * (1.5 - 0.5 * ||q||^2)` stabilizes unit-sphere carriers without overshoot; `HPP/TLM` `90°` scattering is energy-conserving and involutive (`U^2 = I`); and the 2-tap cyclic `GF(2)` involution `i ^ ((i >> 3) & 7) ^ ((i >> 6) & 7)` lifts **all six dyadic strides `{1, 2, 4, 8, 16, 32}`** to `8/8` conflict-free SMEM banks.
 9. **Non-Local Looped Spinor Dynamics, Monotonic Möbius–`LLB` Gyro-Anchor, `ε-Loxo-Rel` `2:1` GQA & `MP-2S(p=1/2)` (`SpinorLoopedLoxoRelAndLLB.lean`):** Identified radial turnover in uncapped `u / (1 + ||u||^2)` above `||u|| = 1`, replacing it with monotonic Poincaré–Möbius saturation (`ṽ_max = 0.40`, `49/9` margin), skew-symmetric even-`D` gyroscopic precession, Poincaré `LLB` relaxation, shifted `32`-plane `ε-Loxo-Rel` relative phase, Chiral-Pair `(k, Jk)` `2:1` GQA, pure bilinear local fields, Huginn detached pre-loop burn-in, `MP-2S(p = 1/2)` (`c_rms = 0.45`, `W_Q`-only Soft-Stiefel), and the exact factor-4 AM–GM positivity bound for the `609`-float/head causal Ewald far-field accumulator.
 10. **Singular `1/psi*` Phase-Loop Divergence, Clone-Voting Probability Inflation & Unbalanced Shtuka Event Legs (`ShtukaJetAndPhaseLoopCollapse.lean`):** Eliminated singular `1/psi*` alignment terms via quadratic completion of squares (`2*beta*I* = alpha*J`), replaced naive clone-sum voting (where `k` redundant clones of a weaker branch flip the winner) with connected-component branchial overlap clustering, balanced Wake-birth (`+1`) vs. NREM-consolidation (`-1`) Shtuka filtration legs, and verified zero-SFU bipolar Genesis lead–lag pivot reciprocity (`T_eta * T_{1/eta} = 1`), 4-corner Walsh–Hadamard hub involution (`H_4^2 = 4 I_4`), nonsingular `SU(2)` phase-loop collapse gating (`V_loop(+I_2)=0` vs. `V_loop(-I_2)=4`), and inductive `SU(2)` RPN LIFO depth-`0` closure.
+11. **Rank-1 Holonomy Erasure, Hyperloop State-Pooling Cancellation & Inverse-Zeta Precision Traps (`OctonionicAgencyAndCommunicatingCells.lean`):** Verified marginal-preserving `Y`-steering (`|delta| <= min(p, 1-p)`, peak at `Phi=0.5`), Degen/Artin 2-body associativity vs. 3-body associator cut (`||[a,b,c]|| = 2|sin theta|||c_perp||`), qutrit rank-2 coherent negation vs. rank-1 erasure, `3->7` Fano frame lock (`480×` reduction), `64`-cell shared-operator `NNT` communicating grid (`> 21×` smaller, preserving antisymmetric registers vs. pooled zeroing), zero-SFU Astra future-debt potential `V(q_eff, m)`, OKHAM `d=2` angular-momentum scale lock & Euler–binomial tail filter, and affine shift-stretch plasticity + 2-float `(tr, det)` 6-regime switching.
 
 ---
 
-## Machine-Checked Lean `v4.14.0` Proof Suite (`19` Modules, `116` Theorems, Zero `Mathlib`)
+## Machine-Checked Lean `v4.14.0` Proof Suite (`20` Modules, `124` Theorems, Zero `Mathlib`)
 
 | Module | Thms | Certified Invariants |
 | :--- | :---: | :--- |
@@ -111,6 +113,7 @@ Translating the assembled equations into exact integer/polynomial proofs in Lean
 | [`VortexDipoleSwizzleAndDualPrimeGraph.lean`](lean/QCPFInvariants/VortexDipoleSwizzleAndDualPrimeGraph.lean) | `6` | Stokes 2D-to-3D vortex-dipole roll-up & aspect drag, 2-tap cyclic `GF(2)` XOR SMEM swizzle (`8/8` conflict-free across `{1,2,4,8,16,32}`), Spivak remap widening & monoid merge, masked modular `1 -> 1/2` energy drop, `3`-side `2/3` stencil & dual Near/Far prime-graph bias detector |
 | [`SpinorLoopedLoxoRelAndLLB.lean`](lean/QCPFInvariants/SpinorLoopedLoxoRelAndLLB.lean) | `7` | Monotonic Poincaré–Möbius `ṽ_max = 0.40` (`49/9` margin), even-`D` gyroscopic precession, Poincaré `LLB` gyro-anchor, `ε-Loxo-Rel` relative phase & `(k, Jk)` `2:1` GQA, pure bilinear local fields, `MP-2S(p=1/2)` polar preconditioner & causal Ewald factor-4 AM–GM positivity |
 | [`ShtukaJetAndPhaseLoopCollapse.lean`](lean/QCPFInvariants/ShtukaJetAndPhaseLoopCollapse.lean) | `6` | Genesis bipolar lead–lag pivot reciprocity, `ShtukaCondition` jet-filtration barcodes & leg cancellation, 4-corner Walsh–Hadamard hub involution & multi-prime sum subadditivity, nonsingular `SU(2)` phase-loop collapse gate & focus alignment, clone-invariant branchial clustering & `SU(2)` RPN LIFO depth-`0` closure |
+| [`OctonionicAgencyAndCommunicatingCells.lean`](lean/QCPFInvariants/OctonionicAgencyAndCommunicatingCells.lean) | `8` | `Phi=0.5` marginal-preserving steering, Degen/Artin vs. 3-body associator cut, qutrit rank-2 coherent negation, `3->7` Fano frame lock & 7D Lagrange–Killing metric, `64`-cell shared-operator `NNT` communicating grid, zero-SFU Astra future-debt potential, OKHAM `d=2` scale lock & binomial tails, affine shift-stretch commutator & `(tr, det)` 6-regime switch |
 
 ---
 
@@ -129,10 +132,10 @@ If the empirical gates in [`Holofield`](https://github.com/Vibin6up/Holofield/bl
 Requires Lean `v4.14.0` (via `elan`) for `lake build`, and Python `3.11+` + PyTorch (CPU or CUDA) for the numerical stress suite:
 
 ```bash
-# 1. Build all 19 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 116 theorems, 0 sorry)
+# 1. Build all 20 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 124 theorems, 0 sorry)
 python3 verify_qcpf.py
 
-# 2. Run all 15 standalone tests (Lean build, 4-mode anti-vacuity, 4.19M-update GPU stress, Cl(1,3), 2QCFA/RRNS/CAT(0), anti-buckling, chiral DM/Phi_4/NF4, chords/nested-Rabi/DMN, Vernier PLL/nucleus, 16D folding/Clifford-torus/async-SeqLock/FMA-polisher/HPP-double-slit, vortex-dipole/2-tap-GF(2)-swizzle/dual-prime-graph, Spinor-Looped/Loxo-Rel/LLB/MP-2S/Ewald, Genesis lead-lag/Shtuka barcodes/Hadamard hub/phase-loop/branchial RPN & hygiene)
+# 2. Run all 16 standalone tests (Lean build, 4-mode anti-vacuity, 4.19M-update GPU stress, Cl(1,3), 2QCFA/RRNS/CAT(0), anti-buckling, chiral DM/Phi_4/NF4, chords/nested-Rabi/DMN, Vernier PLL/nucleus, 16D folding/Clifford-torus/async-SeqLock/FMA-polisher/HPP-double-slit, vortex-dipole/2-tap-GF(2)-swizzle/dual-prime-graph, Spinor-Looped/Loxo-Rel/LLB/MP-2S/Ewald, Genesis lead-lag/Shtuka barcodes/Hadamard hub/phase-loop/branchial RPN, Octonionic agency/rank-2 qutrit/Fano/NNT/Astra debt/OKHAM/phase portraits & hygiene)
 PYTHONPATH=. python3 -m unittest discover -s tests -v
 ```
 
@@ -143,10 +146,10 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 | Path | Description |
 | :--- | :--- |
 | [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md) | Full 9-section unifying mathematical paper, formal proof ledger, and 150+ entry bibliography. |
-| [`docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md`](docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md) | Clean-room `Sprints Q7–Q12` (`Holofield v4.0–v4.4`) handoff addendum: chiral DM, rational `Phi_4`, `ExactXAXB`, `NF4 -> L2 FP16`, orthogonal Born readout, polyphonic chords, nested-shell Rabi, DMN world-echo cavity, Vernier `PLL`, telescoping nucleus, `16D` zero-divisor syndrome, Clifford-torus ergodicity, async pinned `CallosumSeqLock`, FMA polisher, `HPP/TLM`, vortex-dipole, 2-tap cyclic `GF(2)` swizzle, dual Near/Far prime-graph detector, Module 18 (`ṽ_max = 0.40` Möbius–`LLB`, `ε-Loxo-Rel`, `(k, Jk)` `2:1` GQA, Huginn loops, `MP-2S(p=1/2)` & Ewald), & Module 19 (Genesis bipolar lead–lag pivot, Shtuka barcodes, 4-corner Walsh–Hadamard hub, nonsingular `SU(2)` phase-loop collapse gate & clone-invariant branchial / RPN LIFO closure). |
-| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`19` modules, `116` theorems) and `SPEC_LOCK.json`. |
+| [`docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md`](docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md) | Clean-room `Sprints Q7–Q13` (`Holofield v4.0–v4.6` & `Mote v0.5`) handoff addendum: Modules 13–20 including octonionic agency geometry, rank-2 qutrit negation, `3->7` Fano lock, `64`-cell shared-operator `NNT` communicating grid, zero-SFU Astra future-debt potential, OKHAM `d=2` scale lock, and `(tr, det)` 6-regime switching. |
+| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`20` modules, `124` theorems) and `SPEC_LOCK.json`. |
 | [`verify_qcpf.py`](verify_qcpf.py) | Standalone `SPEC_LOCK.json` / `lake build` verifier and pure-PyTorch `SU(2)` reference helpers. |
-| [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `15`-test suite covering Lean lock, 4-mode anti-vacuity, RTX 3090/CPU stress, `Cl(1,3)`, `2QCFA`/`RRNS`/`CAT(0)`, prime-ligament stiffness, wake-rim reflections, chiral DM/rational `Phi_4`/`NF4`, chords/nested-Rabi/DMN, Vernier PLL/nucleus, `16D` folding/Clifford-torus/async-SeqLock/FMA/HPP, vortex-dipole/2-tap-`GF(2)`-swizzle/dual-prime-graph, Spinor-Looped/`Loxo-Rel`/`LLB`/`MP-2S`/Ewald, Genesis lead–lag/Shtuka/Hadamard/phase-loop/branchial-RPN & link hygiene. |
+| [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `16`-test suite covering Lean lock, 4-mode anti-vacuity, RTX 3090/CPU stress, `Cl(1,3)`, `2QCFA`/`RRNS`/`CAT(0)`, prime-ligament stiffness, wake-rim reflections, chiral DM/rational `Phi_4`/`NF4`, chords/nested-Rabi/DMN, Vernier PLL/nucleus, `16D` folding/Clifford-torus/async-SeqLock/FMA/HPP, vortex-dipole/2-tap-`GF(2)`-swizzle/dual-prime-graph, Spinor-Looped/`Loxo-Rel`/`LLB`/`MP-2S`/Ewald, Genesis lead–lag/Shtuka/Hadamard/phase-loop/branchial-RPN, Octonionic agency/`NNT`/Astra debt/OKHAM/`(tr, det)` & link hygiene. |
 | [`CITATION.cff`](CITATION.cff) · [`NOTICE`](NOTICE) · [`LICENSE`](LICENSE) | Machine-readable citation metadata, clean-room attributions, and Apache-2.0 license. |
 
 ---
@@ -158,11 +161,11 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
   author      = {Rainwater, Michael},
   title       = {Biphasic Spinor--Soliton Possibility Fields: Unifying Classical Soliton Mechanics, Modular Cnoidal Gauge Forks, Open-Quantum Lindblad Collapse, and Bilateral Ephaptic Neurodynamics in Bounded-Memory Neural Networks},
   institution = {6upLabs / Vibin6up},
-  number      = {QCPF-v1.1.0},
+  number      = {QCPF-v1.2.0},
   year        = {2026},
   month       = dec,
-  note        = {GitHub Release v1.1.0; 19 zero-Mathlib Lean 4.14.0 modules (116 theorems) and 15 verification suites},
-  url         = {https://github.com/Vibin6up/QCPF/releases/tag/v1.1.0}
+  note        = {GitHub Release v1.2.0; 20 zero-Mathlib Lean 4.14.0 modules (124 theorems) and 16 verification suites},
+  url         = {https://github.com/Vibin6up/QCPF/releases/tag/v1.2.0}
 }
 ```
 

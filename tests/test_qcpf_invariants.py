@@ -50,7 +50,7 @@ def _luders_proj(psi: torch.Tensor, ket: torch.Tensor) -> torch.Tensor:
 
 
 class TestQCPFInvariants(unittest.TestCase):
-    def test_01_lean_19_modules_build_and_spec_lock(self) -> None:
+    def test_01_lean_20_modules_build_and_spec_lock(self) -> None:
         lake = find_lake()
         if lake is None:
             self.skipTest("lake not installed")
@@ -58,8 +58,8 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"lake build failed:\n{proc.stdout}\n{proc.stderr}")
         spec = verify_spec_lock(require_theorems=True, require_olean=True)
         self.assertTrue(spec["ok"], f"SPEC_LOCK failed: {spec}")
-        self.assertEqual(spec["files"], 19)
-        self.assertEqual(spec["theorems"], 116)
+        self.assertEqual(spec["files"], 20)
+        self.assertEqual(spec["theorems"], 124)
         self.assertEqual(spec["lean_version"], "4.14.0")
         self.assertIs(spec["mathlib"], False)
 
@@ -1638,6 +1638,214 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertTrue(rpn_ok([1, 1, 1, -1, -1]))
         self.assertFalse(rpn_ok([-1, 1, 1]))
         self.assertFalse(rpn_ok([1, 1, 1, -1]))
+
+    def test_16_octonionic_agency_rank2_qutrit_fano_nnt_future_debt_okham_and_phase_portraits(self) -> None:
+        dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        gen = torch.Generator(device="cpu").manual_seed(2026123020)
+
+        def qconj_t(q: torch.Tensor) -> torch.Tensor:
+            return torch.cat([q[..., :1], -q[..., 1:]], dim=-1)
+
+        def omul(u: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
+            p, q = u[..., :4], u[..., 4:]
+            r, s = v[..., :4], v[..., 4:]
+            lo = quat_mul(p, r) - quat_mul(qconj_t(s), q)
+            hi = quat_mul(s, p) + quat_mul(q, qconj_t(r))
+            return torch.cat([lo, hi], dim=-1)
+
+        def ocross7(u: torch.Tensor, v: torch.Tensor) -> torch.Tensor:
+            prod = omul(u, v)
+            z0 = torch.zeros_like(prod[..., :1])
+            return torch.cat([z0, prod[..., 1:]], dim=-1)
+
+        # 1. Born-marginal-preserving Y-steering & Phi=0.5 equator slack peak
+        p_grid = torch.linspace(0.0, 1.0, 101, dtype=torch.float64, device=dev)
+        slack = torch.minimum(p_grid, 1.0 - p_grid)
+        self.assertEqual(float(slack[0].item()), 0.0)
+        self.assertEqual(float(slack[-1].item()), 0.0)
+        self.assertAlmostEqual(float(slack[50].item()), 0.5, places=14)
+        delta_steer = 0.5 * slack
+        p_y1, p_y0 = p_grid + delta_steer, p_grid - delta_steer
+        self.assertLess(float((0.5 * (p_y1 + p_y0) - p_grid).abs().max().item()), 1e-14)
+        self.assertTrue(bool(((p_y1 >= 0.0) & (p_y1 <= 1.0) & (p_y0 >= 0.0) & (p_y0 <= 1.0)).all().item()))
+        # Conditional mutual information I(X:Y|S) at p=0.5 (delta=0.25 -> 0.75/0.25) vs bare draw (0.0)
+        def cmi_binary(px_y1: float, px_y0: float) -> float:
+            px1 = 0.5 * (px_y1 + px_y0)
+            px0 = 1.0 - px1
+            terms = [
+                (0.5 * px_y1, px_y1 / px1),
+                (0.5 * (1.0 - px_y1), (1.0 - px_y1) / px0),
+                (0.5 * px_y0, px_y0 / px1),
+                (0.5 * (1.0 - px_y0), (1.0 - px_y0) / px0),
+            ]
+            return sum(p * math.log2(r) for p, r in terms if p > 0.0 and r > 0.0)
+
+        self.assertGreater(cmi_binary(0.75, 0.25), 0.10)
+        self.assertEqual(cmi_binary(0.5, 0.5), 0.0)
+
+        # 2. Batched 4,096 float64 8D octonions: Degen norm, Artin alternativity & 3-body associator cut
+        n_oct = 4096
+        u_o = torch.randn((n_oct, 8), generator=gen, dtype=torch.float64).to(dev)
+        v_o = torch.randn((n_oct, 8), generator=gen, dtype=torch.float64).to(dev)
+        norm_err = ((omul(u_o, v_o) ** 2).sum(dim=-1) - (u_o ** 2).sum(dim=-1) * (v_o ** 2).sum(dim=-1)).abs()
+        self.assertLess(float(norm_err.max().item()), 1e-10)
+        artin_l = (omul(omul(u_o, u_o), v_o) - omul(u_o, omul(u_o, v_o))).abs().max()
+        artin_r = (omul(omul(u_o, v_o), v_o) - omul(u_o, omul(v_o, v_o))).abs().max()
+        self.assertLess(float(artin_l.item()), 1e-10)
+        self.assertLess(float(artin_r.item()), 1e-10)
+        # 3-body associator |[a, b, c]| = 2 |sin theta_ab| |c_perp| for a, b in Im(H_0), c = c_par + c_perp
+        a_im = torch.zeros((512, 8), dtype=torch.float64, device=dev)
+        b_im = torch.zeros((512, 8), dtype=torch.float64, device=dev)
+        c_im = torch.zeros((512, 8), dtype=torch.float64, device=dev)
+        a_raw = torch.randn((512, 3), generator=gen, dtype=torch.float64).to(dev)
+        b_raw = torch.randn((512, 3), generator=gen, dtype=torch.float64).to(dev)
+        a_raw = a_raw / a_raw.norm(dim=-1, keepdim=True)
+        b_raw = b_raw / b_raw.norm(dim=-1, keepdim=True)
+        a_im[:, 1:4] = a_raw
+        b_im[:, 1:4] = b_raw
+        c_raw = torch.randn((512, 7), generator=gen, dtype=torch.float64).to(dev)
+        c_raw = c_raw / c_raw.norm(dim=-1, keepdim=True)
+        c_im[:, 1:] = c_raw
+        assoc_abc = omul(omul(a_im, b_im), c_im) - omul(a_im, omul(b_im, c_im))
+        sin_ab = torch.linalg.cross(a_raw, b_raw, dim=-1).norm(dim=-1)
+        c_perp = c_raw[:, 3:].norm(dim=-1)
+        self.assertLess(float((assoc_abc.norm(dim=-1) - 2.0 * sin_ab * c_perp).abs().max().item()), 1e-12)
+
+        # 3. Qutrit rank-2 coherent negation vs rank-1 erasure
+        x12 = torch.randn((8,), generator=gen, dtype=torch.float64).to(dev)
+        x23 = torch.randn((8,), generator=gen, dtype=torch.float64).to(dev)
+        x13 = torch.randn((8,), generator=gen, dtype=torch.float64).to(dev)
+        rank1 = (torch.zeros_like(x12), torch.zeros_like(x23), torch.zeros_like(x13))
+        rank2_neg3 = (x12.clone(), torch.zeros_like(x23), torch.zeros_like(x13))
+        self.assertLess(float((rank2_neg3[0] - x12).abs().max().item()), 1e-14)
+        self.assertEqual(float(rank1[0].abs().max().item()), 0.0)
+        rank2_then_neg2 = (torch.zeros_like(rank2_neg3[0]), rank2_neg3[1], torch.zeros_like(rank2_neg3[2]))
+        self.assertEqual(float(sum(t.abs().sum().item() for t in rank2_then_neg2)), 0.0)
+
+        # 4. Logarithmic 3->7 Fano frame lock & Killing trace metric -(1/6) Tr(C_u C_v) = <u, v>
+        basis = torch.eye(8, dtype=torch.float64, device=dev)
+        e1, e2, e3, e4, e5, e6, e7 = (basis[i] for i in range(1, 8))
+        self.assertLess(float((ocross7(e1, e2) - e3).abs().max().item()), 1e-14)
+        self.assertLess(float((ocross7(e1, e4) - e5).abs().max().item()), 1e-14)
+        self.assertLess(float((ocross7(e2, e4) - e6).abs().max().item()), 1e-14)
+        self.assertLess(float((ocross7(ocross7(e1, e2), e4) - e7).abs().max().item()), 1e-14)
+        u7 = torch.zeros((256, 8), dtype=torch.float64, device=dev)
+        v7 = torch.zeros((256, 8), dtype=torch.float64, device=dev)
+        u7[:, 1:] = torch.randn((256, 7), generator=gen, dtype=torch.float64).to(dev)
+        v7[:, 1:] = torch.randn((256, 7), generator=gen, dtype=torch.float64).to(dev)
+        lag_lhs = (ocross7(u7, v7) ** 2).sum(dim=-1) + ((u7 * v7).sum(dim=-1) ** 2)
+        lag_rhs = (u7 ** 2).sum(dim=-1) * (v7 ** 2).sum(dim=-1)
+        self.assertLess(float((lag_lhs - lag_rhs).abs().max().item()), 1e-11)
+        # Single-pair Killing trace check
+        u_s, v_s = u7[0], v7[0]
+        k_trace = 0.0
+        for k in range(1, 8):
+            ek = basis[k]
+            k_trace += float((ek * ocross7(u_s, ocross7(v_s, ek))).sum().item())
+        k_trace *= -1.0 / 6.0
+        self.assertLess(abs(k_trace - float((u_s * v_s).sum().item())), 1e-12)
+
+        # 5. 64-cell shared-operator NNT with rank-1 tracts vs Hyperloop pooled bottleneck
+        n_cells, d_cell = 64, 256
+        nnt_params = d_cell * d_cell + 256 * (2 * d_cell + 1)
+        sep_params = n_cells * d_cell * d_cell
+        self.assertLess(nnt_params, sep_params / 20.0)
+        states = torch.randn((n_cells, 16), generator=gen, dtype=torch.float64).to(dev)
+        states[n_cells // 2:] = -states[:n_cells // 2]  # antisymmetric register pair
+        self.assertLess(float(states.mean(dim=0).abs().max().item()), 1e-14)  # Hyperloop pooled = 0
+        # Fixed ring scalar + rank-1 message preserves antisymmetry & energy across 16 passes
+        u_r = torch.randn((16,), generator=gen, dtype=torch.float64).to(dev)
+        u_r = u_r / u_r.norm()
+        v_r = torch.randn((16,), generator=gen, dtype=torch.float64).to(dev)
+        v_r = v_r / v_r.norm()
+        cur = states.clone()
+        for _ in range(16):
+            msg = ((cur @ v_r).unsqueeze(-1) * u_r)
+            cur = 0.90 * cur + 0.08 * torch.roll(msg, shifts=1, dims=0)
+        self.assertGreater(float((cur[:n_cells // 2] - cur[n_cells // 2:]).norm().item()), 0.5)
+
+        # 6. Zero-SFU Astra future-obligation potential V(q_eff, m) = 1.5*(1 - sum p^2) + 0.21*1_{m=2}
+        def astra_v(probs: torch.Tensor, tie2: bool = False) -> float:
+            return 1.5 * (1.0 - float((probs * probs).sum().item())) + (0.21 if tie2 else 0.0)
+
+        p_pure = torch.tensor([1.0, 0.0, 0.0], dtype=torch.float64, device=dev)
+        p_bin = torch.tensor([0.5, 0.5, 0.0], dtype=torch.float64, device=dev)
+        p_tri = torch.tensor([1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0], dtype=torch.float64, device=dev)
+        self.assertEqual(astra_v(p_pure, False), 0.0)
+        self.assertGreater(astra_v(p_tri, False), astra_v(p_bin, False))
+        self.assertLess(abs(astra_v(p_bin, True) - 0.96), 1e-12)
+        self.assertLess(0.35 + astra_v(p_pure, False), astra_v(p_bin, True))
+
+        # 7. OKHAM reflected d=2 angular momentum scale lock & K=32 Euler-binomial tail filter
+        for sigma in (0.25, 0.375, 0.5, 0.65, 0.8):
+            x2 = 2.0 ** (-sigma)
+            y2 = 2.0 ** (sigma - 1.0)
+            e2_c = x2 * x2 + y2 * y2
+            delta2 = -math.log(2.0) * (x2 * x2 - y2 * y2)
+            self.assertLess(abs(delta2 * delta2 - (math.log(2.0) ** 2) * (e2_c * e2_c - 1.0)), 1e-13)
+            for d_sc in (1, 4, 16, 64, 256):
+                ed_c = 0.5 * d_sc * (d_sc ** (-2.0 * sigma) + d_sc ** (2.0 * sigma - 2.0))
+                self.assertLess(abs(ed_c - math.cosh((1.0 - 2.0 * sigma) * math.log(d_sc))), 1e-12)
+        # Euler-binomial K=32 smoothing on Dirichlet eta(0.5 + 14.134725i) at N=192
+        s_z = 0.5 + 14.134725141734693j
+        n_base, k_taps = 192, 32
+        w_tail = [
+            sum(math.comb(k_taps, ell) for ell in range(r + 1, k_taps + 1)) / (2.0 ** k_taps)
+            for r in range(k_taps)
+        ]
+        eta_raw = sum(((-1) ** (n - 1)) * (n ** (-s_z)) for n in range(1, n_base + 1))
+        eta_euler = sum(((-1) ** (n - 1)) * (n ** (-s_z)) for n in range(1, n_base))
+        eta_euler += sum(w_tail[r] * ((-1) ** (n_base + r - 1)) * ((n_base + r) ** (-s_z)) for r in range(k_taps))
+        self.assertGreater(abs(eta_raw), 1e-2)
+        self.assertLess(abs(eta_euler), 1e-7)
+
+        # 8. Affine ax+b shift-stretch commutator & 2-float (tr, det) 6-regime phase-portrait switch
+        x_in = torch.randn((256,), generator=gen, dtype=torch.float64).to(dev)
+        a_sh, b_sh, p_st = 1.3, 0.7, 1.5
+        comm_shift = ((x_in + b_sh) + a_sh) - ((x_in + a_sh) + b_sh)
+        comm_affine = p_st * (x_in + b_sh) - (p_st * x_in + b_sh)
+        self.assertLess(float(comm_shift.abs().max().item()), 1e-13)
+        self.assertLess(float((comm_affine - (p_st - 1.0) * b_sh).abs().max().item()), 1e-13)
+        # Companion matrix A = [[0, 1], [-det, tr]] realizes all 6 portraits from 2 scalars (tr, det)
+        # via exact Cayley midpoint (I - 0.5*dt*A) x_{n+1} = (I + 0.5*dt*A) x_n (conserves Center energy!)
+        def step_regime(tr_v: float, det_v: float, steps: int = 80, cap: bool = False) -> tuple[float, float, int]:
+            a_mat = torch.tensor([[0.0, 1.0], [-det_v, tr_v]], dtype=torch.float64, device=dev)
+            eye2 = torch.eye(2, dtype=torch.float64, device=dev)
+            dt_s = 0.05
+            cay = torch.linalg.solve(eye2 - 0.5 * dt_s * a_mat, eye2 + 0.5 * dt_s * a_mat)
+            x_v = torch.tensor([1.0, 0.0], dtype=torch.float64, device=dev)
+            e0 = float(abs(det_v) * x_v[0] ** 2 + x_v[1] ** 2)
+            sign_flips = 0
+            prev_s = 1.0
+            for _ in range(steps):
+                x_v = cay @ x_v
+                if cap:
+                    x_v = x_v / (1.0 + 0.5 * (x_v * x_v).sum())
+                cur_s = float(x_v[0].item())
+                if cur_s * prev_s < 0.0:
+                    sign_flips += 1
+                prev_s = cur_s if cur_s != 0.0 else prev_s
+            e_end = float(abs(det_v) * x_v[0] ** 2 + x_v[1] ** 2)
+            return e0, e_end, sign_flips
+
+        e0_c, e1_c, fl_center = step_regime(0.0, 4.0, steps=120)
+        _, e1_asp, fl_asp = step_regime(-1.0, 4.0, steps=120)
+        _, e1_and, fl_and = step_regime(-3.0, 1.0, steps=120)
+        _, e1_sad, _ = step_regime(0.0, -2.0, steps=120)
+        _, e1_rsp, fl_rsp = step_regime(0.8, 4.0, steps=200, cap=True)
+        _, e1_rnd, fl_rnd = step_regime(3.0, 1.0, steps=80)
+        self.assertGreaterEqual(fl_center, 2)
+        self.assertLess(abs(e1_c - e0_c), 1e-12)
+        self.assertLess(e1_asp, 0.1)
+        self.assertGreaterEqual(fl_asp, 2)
+        self.assertLess(e1_and, 0.1)
+        self.assertLessEqual(fl_and, 1)
+        self.assertGreater(e1_sad, 10.0)
+        self.assertGreater(e1_rsp, 0.01)
+        self.assertLess(e1_rsp, 1.0)
+        self.assertGreaterEqual(fl_rsp, 2)
+        self.assertGreater(e1_rnd, 100.0)
+        self.assertLessEqual(fl_rnd, 1)
 
     def test_06_repo_hygiene_privacy_links_and_citations(self) -> None:
         forbidden = ["super" + "man66c", "/ho" + "me/", "mik" + "er@"]

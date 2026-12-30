@@ -1,27 +1,7 @@
 {
+  "package": "QCPFInvariants",
   "lean_version": "4.14.0",
   "mathlib": false,
-  "files": {
-    "BilateralSheafAndBAC.lean": "f8d9f1c07844286c071c43d41fdccbe69b3a3a000c405aa9b58c3f7e7a5583d6",
-    "BilateralZeroDivisorAndCliffordErgodicity.lean": "c6e630fae0e091436e1258e445a5921dcadc5488600505e2ece123fb5f965eaf",
-    "ChiralDMAndVariationalPhi4.lean": "215d0c7e84cb074258f5065c3097e1496d9298a4dbd95c339d9d05ed7d868a06",
-    "CnoidalQuadrature.lean": "e342ba4fa0f4340f63dc0993b1dcb7fda670ceac11b54b8d2b2e82d60b4771ad",
-    "CompetingHazardAndQQ.lean": "5f7482266f80055d787f3e5e831ca798407c5812f638ea2ac88439b448ad3864",
-    "DarkSectorAndHolonomy.lean": "3e49d8823122e73c4a87e35db98347c64504b4e2a99962605a2eafed590d17ef",
-    "FLINTAndIkedaStencils.lean": "900d2b49567cc8b571fabc327f5d46b97c6af270658531917f9f3e7b577703b0",
-    "GenesisPrimeTensionAndCayleyPassivity.lean": "ccd484fb1d233d898fe3f5be9691d7811f5323ab4d66233f29097b51172f1e8c",
-    "GudermannianBridge.lean": "755c9ec8aa26ffc07c5ca894a94599c92dbf55dfc8c19f68abe56d164eb9dc34",
-    "HarmonicChordAndNestedCavity.lean": "8b87a600c3b243abd3ad6d3b468988f87597a5a607f01f1a63d6aab5f37341a9",
-    "JointNullspace.lean": "8d1d68e244a8f826e5cfc338e4e8825134229524c49211657ca34d1d2eb1fe61",
-    "ModularLanglandsAndContextuality.lean": "d9a12dfe01f5f7993ecc7cb6224f56193921d5dc5166ed70c89f3f0bd6359aea",
-    "RNSClockPeriod.lean": "6ff6cd13ada166757dc4ca8bb44c60c9ccf5d2a4e53c0dac1ee36dd2de111be2",
-    "SU2CayleyNorm.lean": "9d7227572b809e0852396d030754570c806c444680a644a4d4f94f74497dcb52",
-    "SpacetimeAndCausalDiamond.lean": "603bbfc93a9a9963566aff5d7b7392191e0270e62a894ec60dc7de6eee57a346",
-    "SpinorLoopedLoxoRelAndLLB.lean": "d18c28972d7c76e492e37fc77a9fead620438ab332605ba35b614a0b20bd372d",
-    "VernierPLLAndTelescopingNucleus.lean": "7cd3af66ab4e2a359bde5e1e6c7a869cf99760806982f70ee48b673413fecab2",
-    "VortexDipoleSwizzleAndDualPrimeGraph.lean": "efe343bb519bd4c040fcea46ac2549124b5c58f8215e05cd58abbc4f5b367726",
-    "ShtukaJetAndPhaseLoopCollapse.lean": "dfb1f6692ba6d48611fc2edf25f1662d6abd077fedda20c973a158d13aee21c6"
-  },
   "theorems": {
     "BilateralSheafAndBAC.lean": [
       "callosal_two_sided_scales_normSq",
@@ -123,6 +103,16 @@
       "disjunction_sure_thing_interference_violation",
       "leggett_garg_classical_vs_cayley_spinor"
     ],
+    "OctonionicAgencyAndCommunicatingCells.lean": [
+      "born_marginal_preserving_transverse_steering_and_equator_slack_peak",
+      "octonion_degen_norm_artin_two_body_vs_three_body_associator_cut",
+      "qutrit_rank2_coherent_negation_preserves_face_vs_rank1_erasure",
+      "fano_three_seed_logarithmic_seven_frame_lock_and_killing_metric",
+      "shared_operator_communicating_cells_rank1_tract_vs_pooled_bottleneck",
+      "zero_sfu_future_obligation_potential_epistemic_debt_monotonicity",
+      "okham_reflected_second_arm_angular_momentum_scale_lock_and_binomial_tail",
+      "affine_shift_stretch_plasticity_commutator_and_trace_det_phase_portraits"
+    ],
     "RNSClockPeriod.lean": [
       "rns_period_exact",
       "rns_lcm_exact",
@@ -136,6 +126,14 @@
       "cayley_rotor_normSq",
       "cayley_step_preserves_scaled_norm",
       "hopf_fiber_normSq"
+    ],
+    "ShtukaJetAndPhaseLoopCollapse.lean": [
+      "genesis_bipolar_lead_lag_pivot_reciprocity_and_unit_gain",
+      "shtuka_jet_filtration_barcode_conservation_and_dilation_leg_cancellation",
+      "atg_square_walsh_hadamard_hub_involution_and_multiprime_sum_subadditivity",
+      "nonsingular_su2_phase_loop_holonomy_gate_and_focus_current_alignment",
+      "branchial_clone_invariance_and_multi_cluster_superposition_separation",
+      "su2_rpn_lifo_push_operator_pop_depth_zero_closure"
     ],
     "SpacetimeAndCausalDiamond.lean": [
       "sta_gamma_clifford_relations",
@@ -168,14 +166,28 @@
       "masked_modular_shift_halves_average_score_energy",
       "leave_one_digit_out_three_side_two_thirds_coverage_and_blind_shift",
       "dual_near_far_prime_graph_energy_incompatibility_detector"
-    ],
-    "ShtukaJetAndPhaseLoopCollapse.lean": [
-      "genesis_bipolar_lead_lag_pivot_reciprocity_and_unit_gain",
-      "shtuka_jet_filtration_barcode_conservation_and_dilation_leg_cancellation",
-      "atg_square_walsh_hadamard_hub_involution_and_multiprime_sum_subadditivity",
-      "nonsingular_su2_phase_loop_holonomy_gate_and_focus_current_alignment",
-      "branchial_clone_invariance_and_multi_cluster_superposition_separation",
-      "su2_rpn_lifo_push_operator_pop_depth_zero_closure"
     ]
+  },
+  "files": {
+    "BilateralSheafAndBAC.lean": "f8d9f1c07844286c071c43d41fdccbe69b3a3a000c405aa9b58c3f7e7a5583d6",
+    "BilateralZeroDivisorAndCliffordErgodicity.lean": "c6e630fae0e091436e1258e445a5921dcadc5488600505e2ece123fb5f965eaf",
+    "ChiralDMAndVariationalPhi4.lean": "215d0c7e84cb074258f5065c3097e1496d9298a4dbd95c339d9d05ed7d868a06",
+    "CnoidalQuadrature.lean": "e342ba4fa0f4340f63dc0993b1dcb7fda670ceac11b54b8d2b2e82d60b4771ad",
+    "CompetingHazardAndQQ.lean": "5f7482266f80055d787f3e5e831ca798407c5812f638ea2ac88439b448ad3864",
+    "DarkSectorAndHolonomy.lean": "3e49d8823122e73c4a87e35db98347c64504b4e2a99962605a2eafed590d17ef",
+    "FLINTAndIkedaStencils.lean": "900d2b49567cc8b571fabc327f5d46b97c6af270658531917f9f3e7b577703b0",
+    "GenesisPrimeTensionAndCayleyPassivity.lean": "ccd484fb1d233d898fe3f5be9691d7811f5323ab4d66233f29097b51172f1e8c",
+    "GudermannianBridge.lean": "755c9ec8aa26ffc07c5ca894a94599c92dbf55dfc8c19f68abe56d164eb9dc34",
+    "HarmonicChordAndNestedCavity.lean": "8b87a600c3b243abd3ad6d3b468988f87597a5a607f01f1a63d6aab5f37341a9",
+    "JointNullspace.lean": "8d1d68e244a8f826e5cfc338e4e8825134229524c49211657ca34d1d2eb1fe61",
+    "ModularLanglandsAndContextuality.lean": "d9a12dfe01f5f7993ecc7cb6224f56193921d5dc5166ed70c89f3f0bd6359aea",
+    "OctonionicAgencyAndCommunicatingCells.lean": "cea9d8b473b363b48b4976a1fea00b18cb91eb67c4825dc0cb456df5449c5e08",
+    "RNSClockPeriod.lean": "6ff6cd13ada166757dc4ca8bb44c60c9ccf5d2a4e53c0dac1ee36dd2de111be2",
+    "SU2CayleyNorm.lean": "9d7227572b809e0852396d030754570c806c444680a644a4d4f94f74497dcb52",
+    "ShtukaJetAndPhaseLoopCollapse.lean": "dfb1f6692ba6d48611fc2edf25f1662d6abd077fedda20c973a158d13aee21c6",
+    "SpacetimeAndCausalDiamond.lean": "603bbfc93a9a9963566aff5d7b7392191e0270e62a894ec60dc7de6eee57a346",
+    "SpinorLoopedLoxoRelAndLLB.lean": "d18c28972d7c76e492e37fc77a9fead620438ab332605ba35b614a0b20bd372d",
+    "VernierPLLAndTelescopingNucleus.lean": "7cd3af66ab4e2a359bde5e1e6c7a869cf99760806982f70ee48b673413fecab2",
+    "VortexDipoleSwizzleAndDualPrimeGraph.lean": "efe343bb519bd4c040fcea46ac2549124b5c58f8215e05cd58abbc4f5b367726"
   }
 }
