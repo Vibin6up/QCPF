@@ -14,12 +14,12 @@ See the License for the specific language governing permissions and
 limitations under the License.
 -->
 
-# `Holofield v4.0+` Clean-Room Addendum (`Sprints Q7–Q11`, `Holofield v4.0–v4.4`): Chiral DM Exchange, Zero-SFU Rational $\Phi_4^{\mathrm{log}}$, `ExactXAXB`, `NF4` L2-Hot Packing, Orthogonal Born Readout, Spontaneous Harmonic Cognition & Non-Local Looped Spinor Dynamics
+# `Holofield v4.0+` Clean-Room Addendum (`Sprints Q7–Q12`, `Holofield v4.0–v4.4`): Chiral DM Exchange, Zero-SFU Rational $\Phi_4^{\mathrm{log}}$, `ExactXAXB`, `NF4` L2-Hot Packing, Orthogonal Born Readout, Spontaneous Harmonic Cognition, Non-Local Looped Spinor Dynamics & Shtuka / Phase-Loop / Branchial Closure
 
 **Author:** Michael Rainwater  
 **License:** Apache License, Version 2.0 (100% clean-room; zero code, PTX, or weights copied from `LicenseRef-MITNC-1.0` sources)  
-**Upstream Formal Proofs:** [`ChiralDMAndVariationalPhi4.lean`](../lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean) (`7` thms), [`HarmonicChordAndNestedCavity.lean`](../lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean) (`9` thms), [`VernierPLLAndTelescopingNucleus.lean`](../lean/QCPFInvariants/VernierPLLAndTelescopingNucleus.lean) (`5` thms), [`BilateralZeroDivisorAndCliffordErgodicity.lean`](../lean/QCPFInvariants/BilateralZeroDivisorAndCliffordErgodicity.lean) (`9` thms), [`VortexDipoleSwizzleAndDualPrimeGraph.lean`](../lean/QCPFInvariants/VortexDipoleSwizzleAndDualPrimeGraph.lean) (`6` thms) & [`SpinorLoopedLoxoRelAndLLB.lean`](../lean/QCPFInvariants/SpinorLoopedLoxoRelAndLLB.lean) (`7` thms) — **`18` modules / `110` theorems total** in [`SPEC_LOCK.json`](../lean/QCPFInvariants/SPEC_LOCK.json)  
-**Mathematical Basis:** §2.5, §6.5–§6.7 & §8 of [`QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md)
+**Upstream Formal Proofs:** [`ChiralDMAndVariationalPhi4.lean`](../lean/QCPFInvariants/ChiralDMAndVariationalPhi4.lean) (`7` thms), [`HarmonicChordAndNestedCavity.lean`](../lean/QCPFInvariants/HarmonicChordAndNestedCavity.lean) (`9` thms), [`VernierPLLAndTelescopingNucleus.lean`](../lean/QCPFInvariants/VernierPLLAndTelescopingNucleus.lean) (`5` thms), [`BilateralZeroDivisorAndCliffordErgodicity.lean`](../lean/QCPFInvariants/BilateralZeroDivisorAndCliffordErgodicity.lean) (`9` thms), [`VortexDipoleSwizzleAndDualPrimeGraph.lean`](../lean/QCPFInvariants/VortexDipoleSwizzleAndDualPrimeGraph.lean) (`6` thms), [`SpinorLoopedLoxoRelAndLLB.lean`](../lean/QCPFInvariants/SpinorLoopedLoxoRelAndLLB.lean) (`7` thms) & [`ShtukaJetAndPhaseLoopCollapse.lean`](../lean/QCPFInvariants/ShtukaJetAndPhaseLoopCollapse.lean) (`6` thms) — **`19` modules / `116` theorems total** in [`SPEC_LOCK.json`](../lean/QCPFInvariants/SPEC_LOCK.json)  
+**Mathematical Basis:** §2.5, §6.5–§6.8 & §8 of [`QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md)
 
 ---
 
@@ -245,7 +245,7 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 
 ## 8. `Sprint Q12` (`Holofield v4.4` Final Wrap) — Bipolar Genesis Lead–Lag Pivot, `ShtukaCondition` Barcodes, 4-Corner Walsh–Hadamard Hub, Nonsingular `SU(2)` Phase-Loop Collapse & Branchial / RPN Stack Closure (`Gate Q-14`)
 
-> **Status:** Formally proven and locked in `QCPF v1.1.0` (`Module 19`, `19` modules / `116` theorems total, `test_15` PASS). Clean-room synthesis of P. S. H. S (`@pshs04`, 2026), Drinfeld (1987) / `constantterm/gln` jet filtrations, Eto (`arXiv:2612.39031v1`, `CC BY-NC-ND 4.0`, literature citation only), Tobar & Costa (2020) / Gimarelli (2025) phase-loop holonomy (cleaned of singular `1/psi*` terms, zero consciousness claims), Wolfram (2020) branchial graphs, and Lukasiewicz / Dijkstra RPN stack automata.
+> **Status:** Formally proven and locked in `QCPF v1.1.0` (`Module 19`, `19` modules / `116` theorems total, `test_15` PASS) and **100% synced into companion repository `Vibin6up/Holofield v4.4.0`** (all `14/14` preregistered QCPF & Chuklanov de-quantization gates `Q-01..Q-14` passing). Clean-room synthesis of P. S. H. S (`@pshs04`, 2026), Drinfeld (1987) / `constantterm/gln` jet filtrations, Eto (`arXiv:2612.39031v1`, `CC BY-NC-ND 4.0`, literature citation only), Tobar & Costa (2020) / Gimarelli (2025) phase-loop holonomy (cleaned of singular `1/psi*` terms, zero consciousness claims), Wolfram (2020) branchial graphs, and Lukasiewicz / Dijkstra RPN stack automata.
 
 ### Task Q12.1 — Sync `Module 19` (`ShtukaJetAndPhaseLoopCollapse.lean`)
 - Sync `ShtukaJetAndPhaseLoopCollapse.lean` (`6` theorems, zero `Mathlib`, zero `sorry`) into `lean/HolofieldInvariants/` and update `SPEC_LOCK.json` (`19` files / `116` theorems).
