@@ -2,14 +2,14 @@ cff-version: 1.2.0
 message: "If you use QCPF in research or engineering, please cite it as below."
 title: "QCPF: Quantum-Classical Possibility Fields — Assembling and Formally Verifying Spinor-Soliton, Modular Cnoidal, Open-Quantum GKSL, Spacetime-Algebra, and Bilateral Neurodynamical Foundations for Bounded-Memory Neural Networks"
 type: software
-version: "1.3.0"
+version: "1.4.0"
 authors:
   - family-names: Rainwater
     given-names: Michael
 date-released: 2026-12-30
 license: Apache-2.0
 repository-code: "https://github.com/Vibin6up/QCPF"
-url: "https://github.com/Vibin6up/QCPF/releases/tag/v1.3.0"
+url: "https://github.com/Vibin6up/QCPF/releases/tag/v1.4.0"
 abstract: >-
   QCPF assembles and formally verifies algebraic, geometric, open-quantum, and
   neurodynamical invariants connecting relativistic soliton envelopes, modular
@@ -27,9 +27,13 @@ abstract: >-
   Lee-Yang zero-mode splits, `d >= 7` minimax bounds, monotone ZPD DAGs, Unsold
   closed-shell multipole torque immunity, 13-node cuboctahedral shells,
   centered `J'-space` GNW cones, associative Witness levers, co-moving `NOW`
-  skew-Pade delay memory, and unicursal 12-shell cycles into a bounded-memory
-  neural architecture. Ships 21 zero-Mathlib Lean v4.14.0 modules (133 theorems,
-  zero sorry/admit/axiom, SHA-256 SPEC_LOCK.json) and a 17-test GPU/CPU
+  skew-Pade delay memory, unicursal 12-shell cycles, post-FP32 4,096 B /
+  1,536 B tiles, BF16 self-correcting MP-2S / Polar Express, Sym^3 / 2O / 2I
+  spinor lifts, deconstructed 5D figure-8 SU(2) moose links, log-prime commas,
+  Raychaudhuri vorticity anti-collapse, Spin(8) triality, and 2-PC 86.06B
+  whole-brain Marr-Albus sizing into a bounded-memory neural architecture.
+  Ships 22 zero-Mathlib Lean v4.14.0 modules (141 theorems, zero
+  sorry/admit/axiom, SHA-256 SPEC_LOCK.json) and an 18-test GPU/CPU
   numerical verification suite.
 keywords:
   - quantum-cognition
@@ -49,10 +53,10 @@ preferred-citation:
   authors:
     - family-names: Rainwater
       given-names: Michael
-  version: "1.3.0"
+  version: "1.4.0"
   year: 2026
   month: 12
   license: Apache-2.0
   institution:
     name: "6upLabs / Vibin6up"
-  url: "https://github.com/Vibin6up/QCPF/blob/v1.3.0/docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md"
+  url: "https://github.com/Vibin6up/QCPF/blob/v1.4.0/docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md"

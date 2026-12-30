@@ -27,5 +27,6 @@ lean_lib QCPFInvariants where
     `SpinorLoopedLoxoRelAndLLB,
     `ShtukaJetAndPhaseLoopCollapse,
     `OctonionicAgencyAndCommunicatingCells,
-    `IsingLayerJSpaceAndWitnessShells
+    `IsingLayerJSpaceAndWitnessShells,
+    `PostFP32TilesMooseLiftsAndWholeBrain2PC
   ]

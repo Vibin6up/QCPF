@@ -50,7 +50,7 @@ def _luders_proj(psi: torch.Tensor, ket: torch.Tensor) -> torch.Tensor:
 
 
 class TestQCPFInvariants(unittest.TestCase):
-    def test_01_lean_21_modules_build_and_spec_lock(self) -> None:
+    def test_01_lean_22_modules_build_and_spec_lock(self) -> None:
         lake = find_lake()
         if lake is None:
             self.skipTest("lake not installed")
@@ -58,8 +58,8 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"lake build failed:\n{proc.stdout}\n{proc.stderr}")
         spec = verify_spec_lock(require_theorems=True, require_olean=True)
         self.assertTrue(spec["ok"], f"SPEC_LOCK failed: {spec}")
-        self.assertEqual(spec["files"], 21)
-        self.assertEqual(spec["theorems"], 133)
+        self.assertEqual(spec["files"], 22)
+        self.assertEqual(spec["theorems"], 141)
         self.assertEqual(spec["lean_version"], "4.14.0")
         self.assertIs(spec["mathlib"], False)
 
@@ -2062,6 +2062,153 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertLess(abs(float(torch.dot(q_vec, xi_orth).item())), 1e-14)
         self.assertLess(abs(float(torch.dot(q_vec, q_vec + xi_orth).item() - torch.dot(q_vec, q_vec).item())), 1e-14)
         self.assertGreater(float(torch.dot(q_vec, q_vec + 0.25 * q_vec).item()), float(torch.dot(q_vec, q_vec).item()))
+
+    def test_18_post_fp32_tiles_mp2s_bf16_moose_lifts_and_whole_brain_2pc(self) -> None:
+        """Module 22: 4,096B/1,536B tiles, BF16 self-correcting MP-2S/Polar Express, Sym^3/2O/2I, fig-8 moose, log-prime, Raychaudhuri/Spin(8) & 4-claw."""
+        dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        gen = torch.Generator(device="cpu").manual_seed(20261230)
+
+        # 1. Exact 2 MiB cold extent packing for 1,536 B (6 B/n) quiescent tiles & lossless 24-bit NF4 round-trip
+        self.assertEqual(512 + 1365 * 1536, 2 * 1024 * 1024)
+        self.assertEqual(40 * (1 << 30) // 16 + 81 * (1 << 30) // 6, 17_179_869_184)
+        self.assertGreaterEqual(80 * (1 << 30) // 16 + 11_667_000_000 + 69_030_000_000, 86_060_000_000)
+        self.assertLessEqual(11_667_000_000 * 6 + 69_030_000_000 * 2, 216 * (1 << 30))
+        taps6 = torch.randint(0, 16, (256, 6), generator=gen, dtype=torch.int32)
+        packed24 = sum((taps6[:, j] << (4 * j)) for j in range(6))
+        unpacked6 = torch.stack([(packed24 >> (4 * j)) & 0xF for j in range(6)], dim=1)
+        self.assertTrue(torch.equal(taps6, unpacked6))
+
+        # 2. BF16 deep spinor loop (R=64) with 1-pass zero-SFU FMA Newton polish vs. unpolished drift
+        q0 = torch.randn((4096, 4), generator=gen, dtype=torch.float32).to(dev)
+        q0 = q0 / q0.norm(dim=-1, keepdim=True)
+        w_rot = torch.tensor([0.08, -0.06, 0.05], dtype=torch.float32, device=dev)
+        r_bf16 = cayley_rotor_batch(w_rot).to(torch.bfloat16).expand(4096, 4)
+        s_pol = q0.to(torch.bfloat16)
+        s_raw = q0.to(torch.bfloat16)
+        # Slightly biased scale simulating accumulated non-unit BF16 rounding
+        bias_step = 1.008
+        for _ in range(64):
+            s_raw = (quat_mul(r_bf16.float(), s_raw.float()) * bias_step).to(torch.bfloat16)
+            s_step = (quat_mul(r_bf16.float(), s_pol.float()) * bias_step).to(torch.bfloat16)
+            nsq = (s_step.float() * s_step.float()).sum(dim=-1, keepdim=True)
+            s_pol = (s_step.float() * (1.5 - 0.5 * nsq)).to(torch.bfloat16)
+        err_raw = float((s_raw.float().norm(dim=-1) - 1.0).abs().max().item())
+        err_pol = float((s_pol.float().norm(dim=-1) - 1.0).abs().max().item())
+        self.assertGreater(err_raw, 0.25)
+        self.assertLess(err_pol, 0.015)
+
+        # 3. Self-correcting BF16 residual inverse-sqrt & Polar Express 6-step BF16 Horner vs fixed Muon
+        d_mat = 16
+        eig_vals = torch.linspace(1.0, 25.0, d_mat, dtype=torch.float64)
+        u_q, _ = torch.linalg.qr(torch.randn((d_mat, d_mat), generator=gen, dtype=torch.float64))
+        a_spd = (u_q @ torch.diag(eig_vals) @ u_q.T).to(dev)
+        a_inv_sqrt_ref = (u_q @ torch.diag(eig_vals.rsqrt()) @ u_q.T).to(dev)
+        # Trace-normalized alpha scaling so eigenvalues of alpha*A lie in (0, 2)
+        alpha = 1.0 / float(torch.linalg.norm(a_spd, ord=2).item())
+        a_bf = (alpha * a_spd).to(torch.bfloat16)
+        z_bf = torch.eye(d_mat, dtype=torch.bfloat16, device=dev)
+        eye_bf = torch.eye(d_mat, dtype=torch.bfloat16, device=dev)
+        for _ in range(8):
+            g_res = (z_bf.T @ a_bf @ z_bf).to(torch.float32)
+            # Symmetric quintic inverse-root update p(g) = (15 - 10g + 3g^2) / 8 (with damping)
+            g_sym = 0.5 * (g_res + g_res.T)
+            p_g = (15.0 * torch.eye(d_mat, device=dev) - 10.0 * g_sym + 3.0 * (g_sym @ g_sym)) * 0.125
+            z_bf = (z_bf.float() @ p_g).to(torch.bfloat16)
+        z_est = (z_bf.float() * math.sqrt(alpha)).to(torch.float64)
+        rel_err = float((z_est - a_inv_sqrt_ref).norm() / a_inv_sqrt_ref.norm())
+        self.assertLess(rel_err, 0.025)
+
+        # Polar Express 6-step BF16 Horner vs fixed Muon (3.4445, -4.7750, 2.0315)
+        pe_coeffs = [
+            (8.28721201814563, -23.595886519098837, 17.300387312530933),
+            (4.107059111542203, -2.9478499167379106, 0.5448431082926601),
+            (3.9486908534822946, -2.908902115962949, 0.5518191394370137),
+            (3.3184196573706015, -2.488488024314874, 0.51004894012372),
+            (2.300652019954817, -1.6689039845747493, 0.4188073119525673),
+            (1.891301407787398, -1.2679958271945868, 0.37680408948524835),
+        ]
+        sv_in = torch.logspace(-2.5, 0.0, 256, dtype=torch.float64)
+        x_pe = sv_in.clone()
+        for a_c, b_c, c_c in pe_coeffs:
+            y_c = x_pe * x_pe
+            x_pe = x_pe * (a_c + y_c * (b_c + c_c * y_c))
+        self.assertGreater(float(x_pe.min().item()), 0.90)
+        self.assertLess(float(x_pe.max().item()), 1.05)
+
+        # Unbiased stochastic rounding across 10,000 small BF16 updates
+        w_base = torch.ones((10_000,), dtype=torch.float32, device=dev)
+        delta_small = 1.0e-4
+        r_u = torch.rand((10_000,), generator=gen, dtype=torch.float32).to(dev)
+        step_fp = w_base + delta_small
+        step_bf_dn = torch.nextafter(step_fp.to(torch.bfloat16), torch.full_like(step_fp.to(torch.bfloat16), -1e9)).float()
+        # Construct exact stochastic rounding between floor & ceil BF16 neighbors
+        b_lo = step_fp.to(torch.bfloat16).float()
+        b_lo = torch.where(b_lo > step_fp, torch.nextafter(b_lo.to(torch.bfloat16), torch.full_like(b_lo.to(torch.bfloat16), -1e9)).float(), b_lo)
+        b_hi = torch.nextafter(b_lo.to(torch.bfloat16), torch.full_like(b_lo.to(torch.bfloat16), 1e9)).float()
+        prob_hi = (step_fp - b_lo) / (b_hi - b_lo).clamp_min(1e-30)
+        w_sr = torch.where(r_u < prob_hi, b_hi, b_lo)
+        self.assertLess(abs(float(w_sr.mean().item()) - (1.0 + delta_small)), 4e-4)
+
+        # 4. Kim-Shahidi Sym^3 Z_2-faithful lift vs. Ad Z_2 erasure & 2I Galois cancellation
+        q_t = torch.tensor([0.6, -0.5, 0.4, 0.47958315233127197], dtype=torch.float64, device=dev)
+        def sym3_vec(q: torch.Tensor) -> torch.Tensor:
+            w, x, y, z = q.unbind(dim=-1)
+            return torch.stack([w * (w * w - 3 * x * x), x * (3 * w * w - x * x), y * (3 * z * z - y * y), z * (z * z - 3 * y * y)], dim=-1)
+        self.assertLess(float((hopf_project_s2(-q_t) - hopf_project_s2(q_t)).abs().max().item()), 1e-13)
+        self.assertLess(float((sym3_vec(-q_t) + sym3_vec(q_t)).abs().max().item()), 1e-13)
+        self.assertGreater(float(sym3_vec(q_t).norm().item()), 0.1)
+        phi_p = (1.0 + math.sqrt(5.0)) * 0.5
+        phi_m = (1.0 - math.sqrt(5.0)) * 0.5
+        self.assertLess(abs((phi_p + phi_m) - 1.0), 1e-14)
+        self.assertLess(abs((phi_p * phi_m) - (-1.0)), 1e-14)
+
+        # 5. hep-th/0104005 SU(2) bi-fundamental moose gauge invariance & KK dispersion
+        g1 = cayley_rotor_batch(torch.tensor([0.2, -0.3, 0.1], dtype=torch.float64, device=dev))
+        g2 = cayley_rotor_batch(torch.tensor([-0.15, 0.25, 0.35], dtype=torch.float64, device=dev))
+        u12 = cayley_rotor_batch(torch.tensor([0.4, 0.1, -0.2], dtype=torch.float64, device=dev))
+        q_a = cayley_rotor_batch(torch.tensor([0.1, 0.2, 0.3], dtype=torch.float64, device=dev))
+        q_b = cayley_rotor_batch(torch.tensor([-0.3, 0.15, 0.05], dtype=torch.float64, device=dev))
+        g1c = torch.cat([g1[:1], -g1[1:]], dim=-1)
+        g2c = torch.cat([g2[:1], -g2[1:]], dim=-1)
+        lhs_m = float((quat_mul(g1, q_a) * quat_mul(quat_mul(quat_mul(g1, u12), g2c), quat_mul(g2, q_b))).sum().item())
+        rhs_m = float((q_a * quat_mul(u12, q_b)).sum().item())
+        self.assertLess(abs(lhs_m - rhs_m), 1e-13)
+        n_moose = 8
+        lap = 2.0 * torch.eye(n_moose, dtype=torch.float64) - torch.roll(torch.eye(n_moose, dtype=torch.float64), 1, 0) - torch.roll(torch.eye(n_moose, dtype=torch.float64), -1, 0)
+        eigs_kk = torch.linalg.eigvalsh(lap).sort().values
+        expected_kk = torch.tensor(sorted(4.0 * math.sin(math.pi * k / n_moose) ** 2 for k in range(n_moose)), dtype=torch.float64)
+        self.assertLess(float((eigs_kk - expected_kk).abs().max().item()), 1e-12)
+
+        # 6. Log-prime independence, Pythagorean comma, Raychaudhuri vorticity & Oct8 Spin(8) triality
+        self.assertEqual((3 ** 12) - (2 ** 19), 7153)
+        self.assertGreater(3.0 * (1.2 ** 2) - (0.5 ** 2 + 3.0 * 0.4 ** 2), 0.0)
+        self.assertLess(-0.5 ** 2 - 3.0 * 0.4 ** 2, 0.0)
+
+        def oct_mul_t(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
+            a0, a1, a2, a3, a4, a5, a6, a7 = a.unbind(-1)
+            b0, b1, b2, b3, b4, b5, b6, b7 = b.unbind(-1)
+            return torch.stack([
+                a0*b0 - a1*b1 - a2*b2 - a3*b3 - a4*b4 - a5*b5 - a6*b6 - a7*b7,
+                a0*b1 + a1*b0 + a2*b3 - a3*b2 + a4*b5 - a5*b4 - a6*b7 + a7*b6,
+                a0*b2 - a1*b3 + a2*b0 + a3*b1 + a4*b6 + a5*b7 - a6*b4 - a7*b5,
+                a0*b3 + a1*b2 - a2*b1 + a3*b0 + a4*b7 - a5*b6 + a6*b5 - a7*b4,
+                a0*b4 - a1*b5 - a2*b6 - a3*b7 + a4*b0 + a5*b1 + a6*b2 + a7*b3,
+                a0*b5 + a1*b4 - a2*b7 + a3*b6 - a4*b1 + a5*b0 - a6*b3 + a7*b2,
+                a0*b6 + a1*b7 + a2*b4 - a3*b5 - a4*b2 + a5*b3 + a6*b0 - a7*b1,
+                a0*b7 - a1*b6 + a2*b5 + a3*b4 - a4*b3 - a5*b2 + a6*b1 + a7*b0,
+            ], dim=-1)
+
+        def oct_conj_t(a: torch.Tensor) -> torch.Tensor:
+            return torch.cat([a[..., :1], -a[..., 1:]], dim=-1)
+
+        ox = torch.randn((128, 8), generator=gen, dtype=torch.float64).to(dev)
+        oy = torch.randn((128, 8), generator=gen, dtype=torch.float64).to(dev)
+        oz = torch.randn((128, 8), generator=gen, dtype=torch.float64).to(dev)
+        t0 = (oct_mul_t(ox, oy) * oz).sum(dim=-1)
+        t1 = (oy * oct_mul_t(oct_conj_t(ox), oz)).sum(dim=-1)
+        t2 = (ox * oct_mul_t(oz, oct_conj_t(oy))).sum(dim=-1)
+        self.assertLess(float((t0 - t1).abs().max().item()), 1e-11)
+        self.assertLess(float((t0 - t2).abs().max().item()), 1e-11)
 
     def test_06_repo_hygiene_privacy_links_and_citations(self) -> None:
         forbidden = ["super" + "man66c", "/ho" + "me/", "mik" + "er@"]

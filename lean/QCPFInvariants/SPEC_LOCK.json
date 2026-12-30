@@ -177,6 +177,16 @@
       "isotropic_cuboctahedral_13_node_kissing_shell_second_moment_balance",
       "dehaene_j_space_centered_k_cone_triad_and_associative_witness_lever",
       "comoving_now_skew_pade_memory_unicursal_shell_and_witness_norm_lock"
+    ],
+    "PostFP32TilesMooseLiftsAndWholeBrain2PC.lean": [
+      "post_fp32_half_tile_4096_quiescent_1536_and_2pc_86b_whole_brain_fit",
+      "self_correcting_bf16_residual_inv_sqrt_and_polar_express_mp_soft_floor",
+      "kim_shahidi_sym3_z2_faithful_spin32_lift_vs_adjoint_z2_erasure",
+      "monomial_octahedral_zero_multiply_lift_and_icosahedral_galois_conjugate_cancel",
+      "arkani_hamed_cohen_georgi_deconstructed_5d_moose_and_figure8_callosum",
+      "baker_log_prime_unique_factorization_and_pythagorean_comma_lock",
+      "raychaudhuri_vorticity_anti_collapse_and_spin8_triality_duality",
+      "prior_likelihood_log_ratio_identifiability_and_marr_albus_four_claw_sparsity"
     ]
   },
   "files": {
@@ -200,6 +210,7 @@
     "SpinorLoopedLoxoRelAndLLB.lean": "d18c28972d7c76e492e37fc77a9fead620438ab332605ba35b614a0b20bd372d",
     "VernierPLLAndTelescopingNucleus.lean": "7cd3af66ab4e2a359bde5e1e6c7a869cf99760806982f70ee48b673413fecab2",
     "VortexDipoleSwizzleAndDualPrimeGraph.lean": "efe343bb519bd4c040fcea46ac2549124b5c58f8215e05cd58abbc4f5b367726",
-    "IsingLayerJSpaceAndWitnessShells.lean": "40497282a6451b1688c48f839cd21207e3c92c7326e40db33a416024241085fc"
+    "IsingLayerJSpaceAndWitnessShells.lean": "40497282a6451b1688c48f839cd21207e3c92c7326e40db33a416024241085fc",
+    "PostFP32TilesMooseLiftsAndWholeBrain2PC.lean": "5ce605535963385789162fa7792b438de55dcfa573a277cca44bf610fd7ba274"
   }
 }
