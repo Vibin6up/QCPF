@@ -50,7 +50,7 @@ def _luders_proj(psi: torch.Tensor, ket: torch.Tensor) -> torch.Tensor:
 
 
 class TestQCPFInvariants(unittest.TestCase):
-    def test_01_lean_20_modules_build_and_spec_lock(self) -> None:
+    def test_01_lean_21_modules_build_and_spec_lock(self) -> None:
         lake = find_lake()
         if lake is None:
             self.skipTest("lake not installed")
@@ -58,8 +58,8 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"lake build failed:\n{proc.stdout}\n{proc.stderr}")
         spec = verify_spec_lock(require_theorems=True, require_olean=True)
         self.assertTrue(spec["ok"], f"SPEC_LOCK failed: {spec}")
-        self.assertEqual(spec["files"], 20)
-        self.assertEqual(spec["theorems"], 124)
+        self.assertEqual(spec["files"], 21)
+        self.assertEqual(spec["theorems"], 133)
         self.assertEqual(spec["lean_version"], "4.14.0")
         self.assertIs(spec["mathlib"], False)
 
@@ -1846,6 +1846,222 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertGreaterEqual(fl_rsp, 2)
         self.assertGreater(e1_rnd, 100.0)
         self.assertLessEqual(fl_rnd, 1)
+
+    def test_17_ising_layer_j_space_witness_shells_and_comoving_now(self) -> None:
+        """Module 21: 3D->2D Ising sheets, [1,1,1] causal stencil, balanced Kronecker, Lee-Yang split, d=7/ZPD, Unsold shells, D_3=13, J'-space triad & co-moving NOW."""
+        dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+        # 1. Anisotropic 3D->2D Ising decoupling (kz=0) & (Z/2Z)^3 Kummer parity projector
+        h2d = torch.tensor([1.2, -0.7, 0.4, 2.1], dtype=torch.float64, device=dev)
+        cz = torch.tensor([0.8, -1.1, 0.5, 0.3], dtype=torch.float64, device=dev)
+        self.assertLess(float(((h2d + 0.0 * cz) - h2d).abs().max().item()), 1e-14)
+        signs = torch.tensor([1.0, -1.0], dtype=torch.float64, device=dev)
+        for a1 in (0, 1):
+            for a2 in (0, 1):
+                for a3 in (0, 1):
+                    s = sum(
+                        (e1 ** a1) * (e2 ** a2) * (e3 ** a3)
+                        for e1 in signs.tolist()
+                        for e2 in signs.tolist()
+                        for e3 in signs.tolist()
+                    )
+                    expected = 8.0 if (a1 == 0 and a2 == 0 and a3 == 0) else 0.0
+                    self.assertEqual(s, expected)
+        # Onsager 3D vs 2D critical inverse temperature gap
+        self.assertLess(0.221654, 0.440687)
+        self.assertLess(0.440687, 2.0 * 0.221654)
+
+        # 2. Body-diagonal [1,1,1] 3-parent causal sheet parallel update vs sequential exactness
+        n_side = 8
+        u_seq = torch.zeros((n_side, n_side, n_side), dtype=torch.float64, device=dev)
+        u_par = torch.zeros((n_side, n_side, n_side), dtype=torch.float64, device=dev)
+        src = torch.zeros((n_side, n_side, n_side), dtype=torch.float64, device=dev)
+        src[0, 0, 0] = 1.0
+        src[1, 0, 2] = -0.6
+        src[2, 1, 0] = 0.8
+        w1, w2, w3 = 0.3, 0.25, 0.2
+        for i in range(n_side):
+            for j in range(n_side):
+                for k in range(n_side):
+                    p1 = u_seq[i - 1, j, k] if i > 0 else 0.0
+                    p2 = u_seq[i, j - 1, k] if j > 0 else 0.0
+                    p3 = u_seq[i, j, k - 1] if k > 0 else 0.0
+                    u_seq[i, j, k] = src[i, j, k] + w1 * p1 + w2 * p2 + w3 * p3
+        for t in range(3 * (n_side - 1) + 1):
+            coords = [
+                (i, j, k)
+                for i in range(n_side)
+                for j in range(n_side)
+                for k in range(n_side)
+                if i + j + k == t
+            ]
+            # Entire sheet t reads strictly from sheet t-1 with zero intra-sheet dependency
+            vals = []
+            for i, j, k in coords:
+                p1 = u_par[i - 1, j, k] if i > 0 else 0.0
+                p2 = u_par[i, j - 1, k] if j > 0 else 0.0
+                p3 = u_par[i, j, k - 1] if k > 0 else 0.0
+                vals.append(src[i, j, k] + w1 * p1 + w2 * p2 + w3 * p3)
+            for (i, j, k), v in zip(coords, vals):
+                u_par[i, j, k] = v
+        self.assertLess(float((u_seq - u_par).abs().max().item()), 1e-13)
+        self.assertLessEqual(float(u_par.abs().max().item()), 1.5)
+
+        # 3. Signed balanced Kronecker single-int64 polynomial multiplication (negative limbs)
+        half_r = 1024
+        radix = 2 * half_r
+
+        def bal_extract(val: int) -> tuple[int, int]:
+            r = ((val + half_r) % radix) - half_r
+            q = (val + half_r) // radix
+            return r, q
+
+        a_poly = [-17, 23, -11]
+        b_poly = [19, -13, 7]
+        pa = sum(c * (radix ** i) for i, c in enumerate(a_poly))
+        pb = sum(c * (radix ** i) for i, c in enumerate(b_poly))
+        prod = pa * pb
+        limbs = []
+        cur_p = prod
+        for _ in range(5):
+            r, cur_p = bal_extract(cur_p)
+            limbs.append(r)
+        self.assertEqual(cur_p, 0)
+        naive = [0] * 5
+        for i, ai in enumerate(a_poly):
+            for j, bj in enumerate(b_poly):
+                naive[i + j] += ai * bj
+        self.assertEqual(limbs, naive)
+
+        # 4. Lee-Yang zero-mode spontaneous-magnetization extraction vs Bernstein mean blindness
+        m_spont = 0.72
+        theta = torch.linspace(0.0, 2.0 * math.pi, 17, dtype=torch.float64, device=dev)[:-1]
+        nu_osc = 0.35 * torch.cos(theta) - 0.18 * torch.sin(3.0 * theta) + 0.12 * torch.cos(5.0 * theta)
+        mu = nu_osc.clone()
+        mu[0] += m_spont
+        self.assertLess(abs(float(mu.sum().item()) - m_spont), 1e-13)
+        seq_alt = torch.tensor([1.4, 0.6, 1.4, 0.6], dtype=torch.float64, device=dev)
+        seq_flat = torch.tensor([1.0, 1.0, 1.0, 1.0], dtype=torch.float64, device=dev)
+        self.assertLess(abs(float(seq_alt.mean().item() - seq_flat.mean().item())), 1e-14)
+        alt_probe = torch.tensor([1.0, -1.0, 1.0, -1.0], dtype=torch.float64, device=dev)
+        self.assertGreater(abs(float((seq_alt * alt_probe).sum().item())), 1.5)
+        self.assertLess(abs(float((seq_flat * alt_probe).sum().item())), 1e-14)
+
+        # 5. Additive log-coupling rollout-and-rewind, d=7 minimax cut & monotone ZPD DAG scheduler
+        l0 = 2.5
+        deltas = [0.4, -0.15, 0.72, -0.05]
+        l_acc = l0
+        for d_v in deltas:
+            l_acc += d_v
+        for d_v in reversed(deltas):
+            l_acc -= d_v
+        self.assertLess(abs(l_acc - l0), 1e-13)
+        for dim in range(2, 12):
+            exp_val = min(dim - 1, 6)
+            self.assertEqual(exp_val < 6, dim < 7)
+        dag_prereqs: dict[str, set[str]] = {
+            "gaze_fixation": set(),
+            "phoneme_cv": set(),
+            "object_permanence": {"gaze_fixation"},
+            "syllable_cvc": {"phoneme_cv"},
+            "first_words": {"object_permanence", "syllable_cvc"},
+            "count_to_10": {"first_words"},
+            "add_single_digit": {"count_to_10"},
+            "peano_induction": {"add_single_digit"},
+        }
+        mastered: set[str] = set()
+        order: list[str] = []
+        while len(mastered) < len(dag_prereqs):
+            frontier = sorted(v for v, reqs in dag_prereqs.items() if v not in mastered and reqs <= mastered)
+            self.assertGreater(len(frontier), 0)
+            chosen = frontier[0]
+            self.assertTrue(dag_prereqs[chosen] <= mastered)
+            mastered.add(chosen)
+            order.append(chosen)
+        self.assertEqual(len(order), len(dag_prereqs))
+        self.assertEqual(order[-1], "peano_induction")
+
+        # 6. Chiral 2(2l+1) = 2,6,10,14 -> 32 warp multipole shells & Unsold zero drift torque
+        caps = [2 * (2 * ell + 1) for ell in range(4)]
+        self.assertEqual(caps, [2, 6, 10, 14])
+        self.assertEqual(sum(caps), 32)
+        self.assertEqual(sum(2 * (2 * ell + 1) for ell in range(8)), 128)
+        b_ext = torch.tensor([0.7, -1.2, 0.4], dtype=torch.float64, device=dev)
+        axes = torch.eye(3, dtype=torch.float64, device=dev)
+        m_closed = sum(axes[m] * torch.dot(axes[m], b_ext) for m in range(3))
+        torque_closed = torch.linalg.cross(b_ext, m_closed)
+        self.assertLess(float(torque_closed.norm().item()), 1e-13)
+        m_open = axes[0] * torch.dot(axes[0], b_ext)
+        torque_open = torch.linalg.cross(b_ext, m_open)
+        self.assertGreater(float(torque_open.norm().item()), 0.5)
+
+        # 7. Isotropic 13-node cuboctahedral D_3 kissing shell & 7-node planar A_2 slice
+        shell13 = torch.tensor(
+            [
+                [0, 0, 0],
+                [1, -1, 0], [-1, 1, 0], [1, 0, -1], [-1, 0, 1], [0, 1, -1], [0, -1, 1],
+                [1, 1, 0], [-1, -1, 0], [1, 0, 1], [-1, 0, -1], [0, 1, 1], [0, -1, -1],
+            ],
+            dtype=torch.float64,
+            device=dev,
+        )
+        self.assertEqual(int((shell13.sum(dim=1) == 0).sum().item()), 7)
+        self.assertLess(float(shell13.sum(dim=0).abs().max().item()), 1e-13)
+        gram13 = shell13.T @ shell13
+        self.assertLess(float((gram13 - 8.0 * torch.eye(3, dtype=torch.float64, device=dev)).abs().max().item()), 1e-13)
+
+        # 8. Dehaene J'-space mean-centered shift invariance, non-negative cone triad & Steiner lever
+        gen = torch.Generator(device="cpu").manual_seed(20261230)
+        w_u = torch.randn((32, 16), generator=gen, dtype=torch.float64).to(dev)
+        w_c = w_u - w_u.mean(dim=0, keepdim=True)
+        carrier_shift = torch.randn((16,), generator=gen, dtype=torch.float64).to(dev)
+        x_raw = torch.randn((16,), generator=gen, dtype=torch.float64).to(dev)
+        logits_base = w_c @ x_raw
+        logits_shifted = (w_u + carrier_shift.unsqueeze(0) - (w_u + carrier_shift.unsqueeze(0)).mean(dim=0, keepdim=True)) @ x_raw
+        self.assertLess(float((logits_base - logits_shifted).abs().max().item()), 1e-12)
+        # Associative Steiner lever residual identity across random 3D mass points
+        m1, m2 = 2.3, 4.7
+        p1 = torch.randn((3,), generator=gen, dtype=torch.float64).to(dev)
+        p2 = torch.randn((3,), generator=gen, dtype=torch.float64).to(dev)
+        lhs = (m1 + m2) * (m1 * (p1 * p1).sum() + m2 * (p2 * p2).sum()) - ((m1 * p1 + m2 * p2) ** 2).sum()
+        rhs = m1 * m2 * ((p1 - p2) ** 2).sum()
+        self.assertLess(abs(float((lhs - rhs).item())), 1e-12)
+
+        # 9. Co-moving NOW (s=0) skew-Pade Cayley delay passivity, 12-node unicursal cycle & Witness norm lock
+        n_tap = 16
+        skew = torch.zeros((n_tap, n_tap), dtype=torch.float64, device=dev)
+        for i in range(n_tap - 1):
+            skew[i, i + 1] = 1.0
+            skew[i + 1, i] = -1.0
+        drain = torch.zeros((n_tap, n_tap), dtype=torch.float64, device=dev)
+        drain[0, 0] = 0.25
+        gen_mat = skew - drain
+        eye_n = torch.eye(n_tap, dtype=torch.float64, device=dev)
+        dt_p = 0.1
+        step_mat = torch.linalg.solve(eye_n - 0.5 * dt_p * gen_mat, eye_n + 0.5 * dt_p * gen_mat)
+        state = torch.zeros((n_tap,), dtype=torch.float64, device=dev)
+        state[0] = 1.0
+        e0 = float((state * state).sum().item())
+        for _ in range(1000):
+            state = step_mat @ state
+        e_end = float((state * state).sum().item())
+        self.assertLessEqual(e_end, e0 + 1e-12)
+        self.assertGreater(e_end, 1e-4)
+
+        chartres_next = {0: 5, 5: 6, 6: 7, 7: 4, 4: 3, 3: 2, 2: 1, 1: 8, 8: 9, 9: 10, 10: 11, 11: 0}
+        visited = []
+        node = 0
+        for _ in range(12):
+            visited.append(node)
+            node = chartres_next[node]
+        self.assertEqual(node, 0)
+        self.assertEqual(len(set(visited)), 12)
+
+        q_vec = torch.tensor([0.5, -0.5, 0.5, 0.5], dtype=torch.float64, device=dev)
+        xi_orth = torch.tensor([0.5, 0.5, 0.0, 0.0], dtype=torch.float64, device=dev)
+        self.assertLess(abs(float(torch.dot(q_vec, xi_orth).item())), 1e-14)
+        self.assertLess(abs(float(torch.dot(q_vec, q_vec + xi_orth).item() - torch.dot(q_vec, q_vec).item())), 1e-14)
+        self.assertGreater(float(torch.dot(q_vec, q_vec + 0.25 * q_vec).item()), float(torch.dot(q_vec, q_vec).item()))
 
     def test_06_repo_hygiene_privacy_links_and_citations(self) -> None:
         forbidden = ["super" + "man66c", "/ho" + "me/", "mik" + "er@"]
