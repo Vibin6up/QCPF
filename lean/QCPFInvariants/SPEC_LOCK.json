@@ -19,7 +19,8 @@
     "SpacetimeAndCausalDiamond.lean": "603bbfc93a9a9963566aff5d7b7392191e0270e62a894ec60dc7de6eee57a346",
     "SpinorLoopedLoxoRelAndLLB.lean": "d18c28972d7c76e492e37fc77a9fead620438ab332605ba35b614a0b20bd372d",
     "VernierPLLAndTelescopingNucleus.lean": "7cd3af66ab4e2a359bde5e1e6c7a869cf99760806982f70ee48b673413fecab2",
-    "VortexDipoleSwizzleAndDualPrimeGraph.lean": "efe343bb519bd4c040fcea46ac2549124b5c58f8215e05cd58abbc4f5b367726"
+    "VortexDipoleSwizzleAndDualPrimeGraph.lean": "efe343bb519bd4c040fcea46ac2549124b5c58f8215e05cd58abbc4f5b367726",
+    "ShtukaJetAndPhaseLoopCollapse.lean": "dfb1f6692ba6d48611fc2edf25f1662d6abd077fedda20c973a158d13aee21c6"
   },
   "theorems": {
     "BilateralSheafAndBAC.lean": [
@@ -167,6 +168,14 @@
       "masked_modular_shift_halves_average_score_energy",
       "leave_one_digit_out_three_side_two_thirds_coverage_and_blind_shift",
       "dual_near_far_prime_graph_energy_incompatibility_detector"
+    ],
+    "ShtukaJetAndPhaseLoopCollapse.lean": [
+      "genesis_bipolar_lead_lag_pivot_reciprocity_and_unit_gain",
+      "shtuka_jet_filtration_barcode_conservation_and_dilation_leg_cancellation",
+      "atg_square_walsh_hadamard_hub_involution_and_multiprime_sum_subadditivity",
+      "nonsingular_su2_phase_loop_holonomy_gate_and_focus_current_alignment",
+      "branchial_clone_invariance_and_multi_cluster_superposition_separation",
+      "su2_rpn_lifo_push_operator_pop_depth_zero_closure"
     ]
   }
 }

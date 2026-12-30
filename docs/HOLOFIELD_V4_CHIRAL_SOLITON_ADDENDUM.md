@@ -240,3 +240,34 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 | `ε-Loxo-Rel` + `(k, Jk)` `2:1` GQA | Strictly lower long-context drift vs. baseline RoPE; `2×` smaller KV cache with `< 1e-6` symplectic phase err | Unpaired GQA breaks `J`-covariance |
 | Huginn detached pre-loop + `MP-2S(p=1/2)` | Stable loss/grad norm vs. full unroll; `<= 0.5×` activation RAM; `c_rms = 0.45` matched step RMS | Full unroll spikes activation memory or drifts step scale |
 | Causal Ewald `609`-float/head accumulator | Exact non-negative kernel energy & `< 1e-6` AM–GM bound; `0 B` `SM_86` spills | Missing factor-4 AM–GM bound allows negative tail spikes |
+
+---
+
+## 8. `Sprint Q12` (`Holofield v4.4` Final Wrap) — Bipolar Genesis Lead–Lag Pivot, `ShtukaCondition` Barcodes, 4-Corner Walsh–Hadamard Hub, Nonsingular `SU(2)` Phase-Loop Collapse & Branchial / RPN Stack Closure (`Gate Q-14`)
+
+> **Status:** Formally proven and locked in `QCPF v1.1.0` (`Module 19`, `19` modules / `116` theorems total, `test_15` PASS). Clean-room synthesis of P. S. H. S (`@pshs04`, 2026), Drinfeld (1987) / `constantterm/gln` jet filtrations, Eto (`arXiv:2612.39031v1`, `CC BY-NC-ND 4.0`, literature citation only), Tobar & Costa (2020) / Gimarelli (2025) phase-loop holonomy (cleaned of singular `1/psi*` terms, zero consciousness claims), Wolfram (2020) branchial graphs, and Lukasiewicz / Dijkstra RPN stack automata.
+
+### Task Q12.1 — Sync `Module 19` (`ShtukaJetAndPhaseLoopCollapse.lean`)
+- Sync `ShtukaJetAndPhaseLoopCollapse.lean` (`6` theorems, zero `Mathlib`, zero `sorry`) into `lean/HolofieldInvariants/` and update `SPEC_LOCK.json` (`19` files / `116` theorems).
+
+### Task Q12.2 — Bipolar Constant-Phase Genesis Lead–Lag Filter & 4-Corner Walsh–Hadamard Hub
+- Implement zero-SFU bilinear Tustin lead–lag pivot `GenesisBipolarLeadLagFilter` (`eta_R < 1` smoothing in `H_R`, `eta_L = 1/eta_R > 1` edge sharpening in `H_L`, unit pivot gain, exact cascade reciprocity) and zero-multiply `walsh_hadamard_4hub_mix` (`H_4^2 = 4 I_4`) + multi-prime `soft_w` subadditivity check in `holofield/wave_bus.py`.
+
+### Task Q12.3 — `ShtukaCondition` Jet-Filtration Barcodes & Modification Leg Conservation
+- Add `JetFiltrationShtukaTracker` (`< 128 B`) tracking 2D inclusion–exclusion barcodes `m_{ij}`, verifying zero off-diagonal drift under pure tempo/scale dilation, and balancing Wake-birth (`+1`) vs. NREM-consolidation (`-1`) leg charges to `0`.
+
+### Task Q12.4 — Nonsingular `SU(2)` Phase-Loop Holonomy Collapse Gate, Variational Focus Alignment & Collapse-Work Ledger
+- Add `su2_phase_loop_holonomy_potential` (`0` at `+I_2`, `4` at `-I_2`) and `variational_focus_vector` (`I* = (alpha / 2*beta) Im(conj(Psi) grad Psi)`, zero `1/psi*` singularity) in `holofield/spinor_math.py`, gate premature collapse in `CompetingHazardHalter`, and book `e_collapse_work` inside `CavityEnergyLedger` (5-bucket conservation).
+
+### Task Q12.5 — Clone-Invariant Branchial Overlap Clustering & Unitary `SU(2)` RPN LIFO Stack Closure
+- Add `branchial_cluster_efe_select` (`k <= 8`, `<= 256 B` overlap matrix) in `holofield/neuromodulation.py` and `SU2RPNStackValidator` (inductive depth-`0` closure & reversible `SU(2)` unbinding) in `holofield/recursive_language.py`.
+
+### Preregistered Falsification Gate `Q-14`
+
+| Metric | Target (`PASS`) | Falsification Control |
+| :--- | :--- | :--- |
+| `19` Lean modules / `116` theorems (`SPEC_LOCK.json`) | `lake build` exit `0`, `0` `sorry`/`admit`/`axiom` | Tampered digest or missing theorem rejected |
+| Bipolar Genesis lead–lag cascade | `|T_eta * T_{1/eta} - 1| < 1e-12`, unit pivot gain `|T(i*w0)| = 1` | Unpaired filter introduces phase dispersion |
+| `ShtukaCondition` barcode conservation | `sum m_{ij} = dim(D)`, off-diag `= 0` on dilation, `sum lambda = 0` | Unbalanced event leg leaks net rank |
+| `H_4` hub involution & `SU(2)` phase-loop gate | `||H_4(H_4(v)) - 4v|| < 1e-12`; `V_loop(+I_2)=0`, `V_loop(-I_2)=4`; 5-bucket err `< 1e-12` | Frustrated `-I_2` collapse violates loop gate |
+| Clone-invariant branchial & RPN LIFO closure | `k` clones never flip weaker branch; valid RPN closes, underflow rejected | Naive sum-voting flips on redundant clones |

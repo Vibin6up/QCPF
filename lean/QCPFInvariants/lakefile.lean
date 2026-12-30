@@ -24,5 +24,6 @@ lean_lib QCPFInvariants where
     `VernierPLLAndTelescopingNucleus,
     `BilateralZeroDivisorAndCliffordErgodicity,
     `VortexDipoleSwizzleAndDualPrimeGraph,
-    `SpinorLoopedLoxoRelAndLLB
+    `SpinorLoopedLoxoRelAndLLB,
+    `ShtukaJetAndPhaseLoopCollapse
   ]

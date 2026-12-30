@@ -86,7 +86,7 @@ Translating the assembled equations into exact integer/polynomial proofs in Lean
 
 ---
 
-## Machine-Checked Lean `v4.14.0` Proof Suite (`18` Modules, `110` Theorems, Zero `Mathlib`)
+## Machine-Checked Lean `v4.14.0` Proof Suite (`19` Modules, `116` Theorems, Zero `Mathlib`)
 
 | Module | Thms | Certified Invariants |
 | :--- | :---: | :--- |
@@ -108,6 +108,7 @@ Translating the assembled equations into exact integer/polynomial proofs in Lean
 | [`BilateralZeroDivisorAndCliffordErgodicity.lean`](lean/QCPFInvariants/BilateralZeroDivisorAndCliffordErgodicity.lean) | `9` | Hurwitz `8D` zero-blindspot ceiling, `16D` zero-divisor blindness, `2`-view exact fold recovery, cross-hemisphere syndrome & epistemic question, `+v / -v` unconfounding, Clifford-torus `16`-orthant ergodicity, async Callosum `SeqLock`, zero-SFU FMA unit polisher & `HPP/TLM` `90°` unitary scattering |
 | [`VortexDipoleSwizzleAndDualPrimeGraph.lean`](lean/QCPFInvariants/VortexDipoleSwizzleAndDualPrimeGraph.lean) | `6` | Stokes 2D-to-3D vortex-dipole roll-up & aspect drag, 2-tap cyclic `GF(2)` XOR SMEM swizzle (`8/8` conflict-free across `{1,2,4,8,16,32}`), Spivak remap widening & monoid merge, masked modular `1 -> 1/2` energy drop, `3`-side `2/3` stencil & dual Near/Far prime-graph bias detector |
 | [`SpinorLoopedLoxoRelAndLLB.lean`](lean/QCPFInvariants/SpinorLoopedLoxoRelAndLLB.lean) | `7` | Monotonic Poincaré–Möbius `ṽ_max = 0.40` (`49/9` margin), even-`D` gyroscopic precession, Poincaré `LLB` gyro-anchor, `ε-Loxo-Rel` relative phase & `(k, Jk)` `2:1` GQA, pure bilinear local fields, `MP-2S(p=1/2)` polar preconditioner & causal Ewald factor-4 AM–GM positivity |
+| [`ShtukaJetAndPhaseLoopCollapse.lean`](lean/QCPFInvariants/ShtukaJetAndPhaseLoopCollapse.lean) | `6` | Genesis bipolar lead–lag pivot reciprocity, `ShtukaCondition` jet-filtration barcodes & leg cancellation, 4-corner Walsh–Hadamard hub involution & multi-prime sum subadditivity, nonsingular `SU(2)` phase-loop collapse gate & focus alignment, clone-invariant branchial clustering & `SU(2)` RPN LIFO depth-`0` closure |
 
 ---
 
@@ -126,10 +127,10 @@ If the empirical gates in [`Holofield`](https://github.com/Vibin6up/Holofield/bl
 Requires Lean `v4.14.0` (via `elan`) for `lake build`, and Python `3.11+` + PyTorch (CPU or CUDA) for the numerical stress suite:
 
 ```bash
-# 1. Build all 18 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 110 theorems, 0 sorry)
+# 1. Build all 19 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 116 theorems, 0 sorry)
 python3 verify_qcpf.py
 
-# 2. Run all 14 standalone tests (Lean build, 4-mode anti-vacuity, 4.19M-update GPU stress, Cl(1,3), 2QCFA/RRNS/CAT(0), anti-buckling, chiral DM/Phi_4/NF4, chords/nested-Rabi/DMN, Vernier PLL/nucleus, 16D folding/Clifford-torus/async-SeqLock/FMA-polisher/HPP-double-slit, vortex-dipole/2-tap-GF(2)-swizzle/dual-prime-graph, Spinor-Looped/Loxo-Rel/LLB/MP-2S/Ewald & hygiene)
+# 2. Run all 15 standalone tests (Lean build, 4-mode anti-vacuity, 4.19M-update GPU stress, Cl(1,3), 2QCFA/RRNS/CAT(0), anti-buckling, chiral DM/Phi_4/NF4, chords/nested-Rabi/DMN, Vernier PLL/nucleus, 16D folding/Clifford-torus/async-SeqLock/FMA-polisher/HPP-double-slit, vortex-dipole/2-tap-GF(2)-swizzle/dual-prime-graph, Spinor-Looped/Loxo-Rel/LLB/MP-2S/Ewald, Genesis lead-lag/Shtuka barcodes/Hadamard hub/phase-loop/branchial RPN & hygiene)
 PYTHONPATH=. python3 -m unittest discover -s tests -v
 ```
 
@@ -141,9 +142,9 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 | :--- | :--- |
 | [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md) | Full 9-section unifying mathematical paper, formal proof ledger, and 150+ entry bibliography. |
 | [`docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md`](docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md) | Clean-room `Sprints Q7–Q11` (`Holofield v4.0–v4.4`) handoff addendum: chiral DM, rational `Phi_4`, `ExactXAXB`, `NF4 -> L2 FP16`, orthogonal Born readout, polyphonic chords, nested-shell Rabi, DMN world-echo cavity, Vernier `PLL`, telescoping nucleus, `16D` zero-divisor syndrome, Clifford-torus ergodicity, async pinned `CallosumSeqLock`, FMA polisher, `HPP/TLM`, vortex-dipole, 2-tap cyclic `GF(2)` swizzle, dual Near/Far prime-graph detector & Module 18 (`ṽ_max = 0.40` Möbius–`LLB`, `ε-Loxo-Rel`, `(k, Jk)` `2:1` GQA, Huginn loops, `MP-2S(p=1/2)` & Ewald). |
-| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`18` modules, `110` theorems) and `SPEC_LOCK.json`. |
+| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`19` modules, `116` theorems) and `SPEC_LOCK.json`. |
 | [`verify_qcpf.py`](verify_qcpf.py) | Standalone `SPEC_LOCK.json` / `lake build` verifier and pure-PyTorch `SU(2)` reference helpers. |
-| [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `14`-test suite covering Lean lock, 4-mode anti-vacuity, RTX 3090/CPU stress, `Cl(1,3)`, `2QCFA`/`RRNS`/`CAT(0)`, prime-ligament stiffness, wake-rim reflections, chiral DM/rational `Phi_4`/`NF4`, chords/nested-Rabi/DMN, Vernier PLL/nucleus, `16D` folding/Clifford-torus/async-SeqLock/FMA/HPP, vortex-dipole/2-tap-`GF(2)`-swizzle/dual-prime-graph, Spinor-Looped/`Loxo-Rel`/`LLB`/`MP-2S`/Ewald & link hygiene. |
+| [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `15`-test suite covering Lean lock, 4-mode anti-vacuity, RTX 3090/CPU stress, `Cl(1,3)`, `2QCFA`/`RRNS`/`CAT(0)`, prime-ligament stiffness, wake-rim reflections, chiral DM/rational `Phi_4`/`NF4`, chords/nested-Rabi/DMN, Vernier PLL/nucleus, `16D` folding/Clifford-torus/async-SeqLock/FMA/HPP, vortex-dipole/2-tap-`GF(2)`-swizzle/dual-prime-graph, Spinor-Looped/`Loxo-Rel`/`LLB`/`MP-2S`/Ewald, Genesis lead–lag/Shtuka/Hadamard/phase-loop/branchial-RPN & link hygiene. |
 | [`CITATION.cff`](CITATION.cff) · [`NOTICE`](NOTICE) · [`LICENSE`](LICENSE) | Machine-readable citation metadata, clean-room attributions, and Apache-2.0 license. |
 
 ---
@@ -155,10 +156,10 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
   author      = {Rainwater, Michael},
   title       = {Biphasic Spinor--Soliton Possibility Fields: Unifying Classical Soliton Mechanics, Modular Cnoidal Gauge Forks, Open-Quantum Lindblad Collapse, and Bilateral Ephaptic Neurodynamics in Bounded-Memory Neural Networks},
   institution = {6upLabs / Vibin6up},
-  number      = {QCPF-v1.0.0},
+  number      = {QCPF-v1.1.0},
   year        = {2026},
   month       = dec,
-  url         = {https://github.com/Vibin6up/QCPF/releases/tag/v1.0.0}
+  url         = {https://github.com/Vibin6up/QCPF/releases/tag/v1.1.0}
 }
 ```
 

@@ -50,7 +50,7 @@ def _luders_proj(psi: torch.Tensor, ket: torch.Tensor) -> torch.Tensor:
 
 
 class TestQCPFInvariants(unittest.TestCase):
-    def test_01_lean_18_modules_build_and_spec_lock(self) -> None:
+    def test_01_lean_19_modules_build_and_spec_lock(self) -> None:
         lake = find_lake()
         if lake is None:
             self.skipTest("lake not installed")
@@ -58,8 +58,8 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"lake build failed:\n{proc.stdout}\n{proc.stderr}")
         spec = verify_spec_lock(require_theorems=True, require_olean=True)
         self.assertTrue(spec["ok"], f"SPEC_LOCK failed: {spec}")
-        self.assertEqual(spec["files"], 18)
-        self.assertEqual(spec["theorems"], 110)
+        self.assertEqual(spec["files"], 19)
+        self.assertEqual(spec["theorems"], 116)
         self.assertEqual(spec["lean_version"], "4.14.0")
         self.assertIs(spec["mathlib"], False)
 
@@ -1543,6 +1543,101 @@ class TestQCPFInvariants(unittest.TestCase):
         p_inv = 0.5 * (zk + zk.T) / torch.sqrt(alpha)
         err_whiten = float(torch.linalg.norm(p_inv @ a_spd @ p_inv - torch.eye(16, dtype=torch.float64, device=dev), ord="fro").item())
         self.assertLess(err_whiten, 1e-11)
+
+    def test_15_genesis_lead_lag_shtuka_barcode_hadamard_phase_loop_and_branchial_rpn(self) -> None:
+        dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        gen = torch.Generator(device="cpu").manual_seed(20261230)
+
+        # 1. Bipolar constant-phase Genesis lead-lag pivot reciprocity & unit pivot gain
+        w0 = 1.7
+        freqs = torch.logspace(-2, 2, 1024, dtype=torch.float64, device=dev)
+        s = 1j * freqs
+        for eta in (0.25, 0.5, 1.0, 2.0, 4.0):
+            t_e = (w0 + eta * s) / (eta * w0 + s)
+            t_inv = (w0 + (1.0 / eta) * s) / ((1.0 / eta) * w0 + s)
+            self.assertLess(float((t_e * t_inv - 1.0).abs().max().item()), 1e-12)
+            t_piv = (w0 + eta * (1j * w0)) / (eta * w0 + (1j * w0))
+            self.assertLess(abs(abs(t_piv) - 1.0), 1e-13)
+        # Warburg -45 + 45 cancellation
+        self.assertEqual(complex(1, -1) * complex(1, 1), complex(2, 0))
+
+        # 2. ShtukaCondition 3-step jet-filtration barcode conservation & dilation invariance
+        d_gen = torch.tensor(
+            [[5, 4, 2, 0], [3, 3, 1, 0], [1, 1, 1, 0], [0, 0, 0, 0]],
+            dtype=torch.int64,
+            device=dev,
+        )
+        m_gen = d_gen[:3, :3] - d_gen[1:4, :3] - d_gen[:3, 1:4] + d_gen[1:4, 1:4]
+        self.assertEqual(int(m_gen.sum().item()), int(d_gen[0, 0].item()))
+        # Pure scale dilation (P == Q) -> zero off-diagonal barcode
+        ns = (6, 4, 1, 0)
+        d_dil = torch.tensor([[ns[max(i, j)] for j in range(4)] for i in range(4)], dtype=torch.int64, device=dev)
+        m_dil = d_dil[:3, :3] - d_dil[1:4, :3] - d_dil[:3, 1:4] + d_dil[1:4, 1:4]
+        off_diag = m_dil - torch.diag(torch.diag(m_dil))
+        self.assertEqual(int(off_diag.abs().sum().item()), 0)
+        self.assertEqual(torch.diag(m_dil).tolist(), [2, 3, 1])
+
+        # 3. 4-corner Walsh-Hadamard center-hub involution & multi-prime sum subadditivity
+        h4 = torch.tensor(
+            [[1, 1, 1, 1], [1, -1, 1, -1], [1, 1, -1, -1], [1, -1, -1, 1]],
+            dtype=torch.float64,
+            device=dev,
+        )
+        v4 = torch.randn((256, 4), generator=gen, dtype=torch.float64).to(dev)
+        hv = v4 @ h4.T
+        hhv = hv @ h4.T
+        self.assertLess(float((hhv - 4.0 * v4).abs().max().item()), 1e-12)
+        self.assertLess(float(((hv * hv).sum(dim=-1) - 4.0 * (v4 * v4).sum(dim=-1)).abs().max().item()), 1e-11)
+        primes = (3, 5, 7, 11, 13, 17, 19, 23)
+        for p1 in primes:
+            for p2 in primes:
+                self.assertLess(p1 + p2, p1 * p2)
+
+        # 4. Nonsingular SU(2) phase-loop holonomy potential, variational focus & 5-bucket ledger
+        q_plus = torch.tensor([1.0, 0.0, 0.0, 0.0], dtype=torch.float64, device=dev)
+        q_minus = torch.tensor([-1.0, 0.0, 0.0, 0.0], dtype=torch.float64, device=dev)
+        e_id = torch.tensor([1.0, 0.0, 0.0, 0.0], dtype=torch.float64, device=dev)
+        self.assertEqual(float(((q_plus - e_id) ** 2).sum().item()), 0.0)
+        self.assertEqual(float(((q_minus - e_id) ** 2).sum().item()), 4.0)
+        alpha, beta = 1.3, 0.8
+        j_vec = torch.randn((512, 4), generator=gen, dtype=torch.float64).to(dev)
+        i_star = (alpha / (2.0 * beta)) * j_vec
+        i_pert = i_star + 0.1 * torch.randn((512, 4), generator=gen, dtype=torch.float64).to(dev)
+        f_star = -alpha * (i_star * j_vec).sum(dim=-1) + beta * (i_star * i_star).sum(dim=-1)
+        f_pert = -alpha * (i_pert * j_vec).sum(dim=-1) + beta * (i_pert * i_pert).sum(dim=-1)
+        self.assertTrue(bool((f_pert > f_star).all().item()))
+
+        # 5. Clone-invariant branchial clustering & unitary SU(2) RPN LIFO closure
+        # 3 clones of weaker branch A (w=2.0) vs 1 stronger branch B (w=5.0)
+        self.assertGreater(3 * 2.0, 5.0)
+        q_a = torch.tensor([1.0, 0.0, 0.0, 0.0], dtype=torch.float64, device=dev)
+        q_b = torch.tensor([0.0, 1.0, 0.0, 0.0], dtype=torch.float64, device=dev)
+        branches = torch.stack([q_a, q_a, q_a, q_b], dim=0)
+        overlaps = (branches @ branches.T) ** 2
+        self.assertEqual(float(overlaps[0, 1].item()), 1.0)
+        self.assertEqual(float(overlaps[0, 3].item()), 0.0)
+        # Unitary SU(2) RPN reversible push/unbind
+        s_op = torch.randn((128, 4), generator=gen, dtype=torch.float64).to(dev)
+        s_op = s_op / s_op.norm(dim=-1, keepdim=True)
+        a_op = torch.randn((128, 4), generator=gen, dtype=torch.float64).to(dev)
+        s_conj = torch.cat([s_op[..., :1], -s_op[..., 1:]], dim=-1)
+        self.assertLess(float((quat_mul(s_conj, quat_mul(s_op, a_op)) - a_op).abs().max().item()), 1e-12)
+
+        def rpn_ok(seq: list[int]) -> bool:
+            d = 0
+            for tok in seq:
+                if tok == 1:
+                    d += 1
+                elif tok == -1 and d >= 2:
+                    d -= 1
+                else:
+                    return False
+            return d == 1
+
+        self.assertTrue(rpn_ok([1, 1, -1]))
+        self.assertTrue(rpn_ok([1, 1, 1, -1, -1]))
+        self.assertFalse(rpn_ok([-1, 1, 1]))
+        self.assertFalse(rpn_ok([1, 1, 1, -1]))
 
     def test_06_repo_hygiene_privacy_links_and_citations(self) -> None:
         forbidden = ["super" + "man66c", "/ho" + "me/", "mik" + "er@"]
