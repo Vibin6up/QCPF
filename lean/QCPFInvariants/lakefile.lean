@@ -29,5 +29,6 @@ lean_lib QCPFInvariants where
     `OctonionicAgencyAndCommunicatingCells,
     `IsingLayerJSpaceAndWitnessShells,
     `PostFP32TilesMooseLiftsAndWholeBrain2PC,
-    `OzakiGramFreeGenomicTernaryAndGodement
+    `OzakiGramFreeGenomicTernaryAndGodement,
+    `HypergridPascalGrayAndAnchoring
   ]

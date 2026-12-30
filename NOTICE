@@ -21,6 +21,8 @@ Key Foundational References & Conceptual Acknowledgments:
     the SpinorFlow reference architecture, and evaccorp/HexODE (Dec 29, 2026,
     LicenseRef-MITNC-1.0 — cited strictly as clean-room mathematical and
     spectroscopic literature; zero source code, PTX, or weights copied).
+  - Nikos Mpoukas (@MpoukasNikos, https://x.com/MpoukasNikos): special thanks
+    for key breadcrumbs contributing across QCPF, Holofield, and Mote.
   - Gemini Neon & Korobochka (@cirnosad) (Dec 2026, working paper): "From
     Non-Local Open Spinor Dynamics to the Looped Transformer" — cited strictly
     as clean-room mathematical literature for the non-local continuum looped
@@ -180,6 +182,19 @@ Key Foundational References & Conceptual Acknowledgments:
   - Eilenberg, S., & Mac Lane, S. (1945); Godement, R. (1958): 2-category
     naturality prisms & horizontal interchange (pedagogical 3D visualization
     nod to Kiran @kirancodes, Dec 2026; zero code or prose copied).
+  - Ciceksiz, Falgas-Ravry, Lato, & Sharifzadeh (arXiv:2604.12641) and Dunn,
+    J. (staccDOTsol/hypergrid-v2-2d-exact-lean, MIT, Dec 30, 2026): 2D
+    hypergrid V_2/Lambda_2 saturation sat* = SAT* = t1 + t2 - 1 (clean-room
+    reference; zero code copied).
+  - Bustillo Vazquez, P. (arXiv:2612.47110v1, pbustillo05/molecules, MIT,
+    Dec 29, 2026); Gantmakher & Krein (1937); Loewner (1955) / Whitney (1952):
+    Pascal Lax Gray shears, clamped PL shears, loop-free parallel wave-front
+    layerings & source-positive DAG anchoring (clean-room finite-algebraic
+    reference only; zero code/prose copied).
+  - Zhang, L., Cho, S., & Li, E. (TPColor/categorical-local-langlands-
+    conjecture, MIT, Dec 30, 2026): finite char-2 scalar center-collapse
+    obstruction (gl_2/sl_2) & 2-block Koszul parabolic parity sign (clean-room
+    reference only; zero code/prose copied).
 
 Full bibliography (170+ verified citations) is maintained in
 docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md Section 9.
