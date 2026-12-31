@@ -2,14 +2,14 @@ cff-version: 1.2.0
 message: "If you use QCPF in research or engineering, please cite it as below."
 title: "QCPF: Quantum-Classical Possibility Fields — Assembling and Formally Verifying Spinor-Soliton, Modular Cnoidal, Open-Quantum GKSL, Spacetime-Algebra, and Bilateral Neurodynamical Foundations for Bounded-Memory Neural Networks"
 type: software
-version: "2.0.0"
+version: "2.1.0"
 authors:
   - family-names: Rainwater
     given-names: Michael
 date-released: 2026-12-30
 license: Apache-2.0
 repository-code: "https://github.com/Vibin6up/QCPF"
-url: "https://github.com/Vibin6up/QCPF/releases/tag/v2.0.0"
+url: "https://github.com/Vibin6up/QCPF/releases/tag/v2.1.0"
 abstract: >-
   QCPF assembles and formally verifies algebraic, geometric, open-quantum, and
   neurodynamical invariants connecting relativistic soliton envelopes, modular
@@ -37,10 +37,21 @@ abstract: >-
   Godement callosal interchange, zero-bias [Maybe Spinor] sparse compaction, and
   Naturality-Prism 1-shot categorization, 2D hypergrid t1+t2-1 anchor
   skeletons, Pascal Lax Gray shears with zero-shock stabilization, clamped PL
-  shears, source-positive DAG anchoring, and char-2 center-collapse safety into
-  a bounded-memory neural architecture. Ships 24 zero-Mathlib Lean v4.14.0
-  modules (155 theorems, zero sorry/admit/axiom, SHA-256 SPEC_LOCK.json) and a
-  20-test GPU/CPU numerical verification suite.
+  shears, source-positive DAG anchoring, char-2 center-collapse safety,
+  half-address split LUTs with 1-bit XOR parity recovery, offset-balanced
+  unsigned zero-carry INT8/INT32 GEMMs with 16,384-MAC L1 overflow guards,
+  packed modular right-inverse rank certificates, Witt double-shear &
+  division-free adjugate routing, orbit-shear 113.75x compression, rank-1
+  radial volume Jacobians, regulated-adapter counterterm safety,
+  augmentation-ideal vacuum guards, transport-before-averaging reality locks,
+  non-nilpotent resolvents, 84-node 3-warp exact degree-7 5-simplex cubature,
+  bilateral quaternionic Hopf S^3 x S^3 -> S^4 readout with mod-12 Heisenberg
+  non-split torsion, zero-SFU Poincare-ball MinCyc S^4 single-pole vacuum
+  pinning & feedback-safe rank N = deg + 2*wt, Weil finite-jet truncation with
+  division-free Fermat-65537 CSR jet-ring products, and 24-bucket Clifford
+  grade-phase contraction into a bounded-memory neural architecture. Ships 26
+  zero-Mathlib Lean v4.14.0 modules (167 theorems, zero sorry/admit/axiom,
+  SHA-256 SPEC_LOCK.json) and a 22-test GPU/CPU numerical verification suite.
 keywords:
   - quantum-cognition
   - geometric-algebra
@@ -59,10 +70,10 @@ preferred-citation:
   authors:
     - family-names: Rainwater
       given-names: Michael
-  version: "2.0.0"
+  version: "2.1.0"
   year: 2026
   month: 12
   license: Apache-2.0
   institution:
     name: "6upLabs / Vibin6up"
-  url: "https://github.com/Vibin6up/QCPF/blob/v2.0.0/docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md"
+  url: "https://github.com/Vibin6up/QCPF/blob/v2.1.0/docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md"

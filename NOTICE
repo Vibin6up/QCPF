@@ -195,6 +195,31 @@ Key Foundational References & Conceptual Acknowledgments:
     conjecture, MIT, Dec 30, 2026): finite char-2 scalar center-collapse
     obstruction (gl_2/sl_2) & 2-block Koszul parabolic parity sign (clean-room
     reference only; zero code/prose copied).
+  - Schreiber, U., Sati, H., Giotopoulos, G., Golub, N., Khavkine, I., &
+    Kallel, S. (CQTS, NYU Abu Dhabi, 2026): clean-room academic references for
+    universal finite-algebraic, packing, numerical-stability, and homotopy
+    identities only (zero 11D supergravity, M-brane, or anyon physics claims;
+    zero prose or code copied):
+      * The I8 Project (github.com/SchreiberUrs/I8-project, CC0-1.0 Public
+        Domain, Dec 2026): half-address split LUTs, 1-bit XOR parity drop,
+        offset-balanced unsigned zero-carry GEMM, 16,384-MAC L1 overflow guard,
+        base-2^32 packed modular right-inverse certificates, Witt double-shear,
+        division-free adjugate routing, 113.75x orbit-shear quotienting, rank-1
+        radial volume Jacobian, regulated-adapter counterterm matching,
+        augmentation-ideal vacuum guard, transport-before-averaging reality
+        lock, non-nilpotent cube-zero resolvents, 84-node degree-7 5-simplex
+        cubature, Fermat-65537 CSR jet-ring product, and 24-bucket Clifford
+        grade-phase contraction.
+      * Kallel, S., Sati, H., & Schreiber, U. (arXiv:2601.03150v2, J. Geom.
+        Phys. 232:106057, Nov 2026): bilateral k=2 quaternionic Hopf
+        S^3 x S^3 -> S^4 readout & odd-torsion non-splittability (mod 12, 120).
+      * Golub, N., Sati, H., & Schreiber, U. (arXiv:2611.41736 &
+        arXiv:2612.02591, Nov-Dec 2026): Poincare-ball rational MinCyc S^4
+        loops, single-pole vacuum pinning & feedback-safe rank N = deg + 2*wt.
+      * Giotopoulos, G., Sati, H., & Schreiber, U. (arXiv:2612.42312v1, Dec 25,
+        2026): Koszul binary commutator Jacobi sufficiency.
+      * Giotopoulos, G., Khavkine, I., Sati, H., & Schreiber, U. (SIGMA 22:124,
+        Dec 27, 2026): finite Weil-jet factorization of smooth maps on J^inf.
 
-Full bibliography (170+ verified citations) is maintained in
+Full bibliography (175+ verified citations) is maintained in
 docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md Section 9.

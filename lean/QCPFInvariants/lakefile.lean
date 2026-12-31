@@ -30,5 +30,7 @@ lean_lib QCPFInvariants where
     `IsingLayerJSpaceAndWitnessShells,
     `PostFP32TilesMooseLiftsAndWholeBrain2PC,
     `OzakiGramFreeGenomicTernaryAndGodement,
-    `HypergridPascalGrayAndAnchoring
+    `HypergridPascalGrayAndAnchoring,
+    `HalfAddressZeroCarryAndPlasticitySafety,
+    `QuaternionicHopfMinCycAndFermatJetRing
   ]

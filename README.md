@@ -52,6 +52,7 @@ Grateful acknowledgment as well to the researchers and open-source builders whos
 - **N. Amsel et al. (*Polar Express*, ICLR 2026), N. Arkani-Hamed, A. G. Cohen, & H. Georgi (`hep-th/0104005`, 2001), S. Gelbart & H. Jacquet (1978), H. H. Kim & F. Shahidi (2002), I. Schur (1911), A. Baker (1966), A. K. Raychaudhuri (1955), D. Marr (1969) / J. S. Albus (1971)** — clean-room academic references (plus literature-only nods to S. Allahyar, Dec 2026, `sahibzada-allahyar/math`, and M. C. Wright, Dec 30, 2026, `enuminous/papers`, zero code/prose copied, zero consciousness or global GRH claims): post-`FP32` `4,096 B` / `1,536 B` tiles, `BF16` self-correcting residual inverse-sqrt & *Polar Express*, `Sym^3` $\mathbb{Z}_2$-faithful spin-$3/2$ lift, `2O` zero-multiply monomial & `2I` Galois-conjugate lifts, deconstructed 5D figure-8 `SU(2)` moose, log-prime Pythagorean comma, Raychaudhuri vorticity anti-collapse, `Spin(8)` triality, prior-likelihood identifiability, and Marr–Albus 4-claw whole-brain `86.06B` 2-PC fit.
 - **K. Ozaki et al. (2012), H. Ootomo, K. Ozaki, & R. Yokota (`SC24` / *IJHPCA*, 2024), X.-L. Li (`PSGD`, 2015–2024), A. M. Zador (*Nature Comm.* 10:3770, 2019), C. C. H. Petersen et al. (*PNAS* 95:4732, 1998), N. Brunel et al. (*Neuron* 43:745, 2004), & S. Eilenberg / S. Mac Lane (1945) / R. Godement (1958)** — clean-room academic references (plus pedagogical 3D visualization nod to **Kiran `@kirancodes`**, Dec 2026, zero code/prose copied): symmetric 2-GEMM `BF16` Ozaki Gram splits, Gram-free pre-whitened Lie-group `MP-2S`, Genomic-Ternary `768 B/Mote` (`3.0 B/n`) & `6-bit` (`0.75 B/cell`) whole-brain `86.11B` fit inside `88.25 GiB` RAM, `4D` `SU(2)` Godement callosal interchange, zero-bias `[Maybe Spinor]` sparse compaction, and Naturality-Prism 1-shot categorization.
 - **Ciceksiz, Falgas-Ravry, Lato, & Sharifzadeh (`arXiv:2604.12641`) / J. Dunn ([`staccDOTsol/hypergrid-v2-2d-exact-lean`](https://github.com/staccDOTsol/hypergrid-v2-2d-exact-lean), `MIT`, Dec 30, 2026), P. Bustillo Vazquez ([`arXiv:2612.47110v1`](https://github.com/pbustillo05/molecules), `MIT`, Dec 29, 2026; Gantmakher–Krein 1937; Loewner 1955 / Whitney 1952), & L. Zhang, S. Cho, & E. Li ([`TPColor/categorical-local-langlands-conjecture`](https://github.com/TPColor/categorical-local-langlands-conjecture), `MIT`, Dec 30, 2026)** — clean-room academic references (zero code/prose copied; finite combinatorial/linear-algebraic invariants only, noting AI-authored pure-math proofs are unverified-by-human outside standalone Lean checks): 2D hypergrid `t1 + t2 - 1` spanning-tree anchor skeleton & depth-2 `canonChain2` cross-ratio, Pascal Lax Gray shears with strict `n -> m` stabilization, clamped PL shears, source-positive DAG anchoring, and characteristic-2 center-collapse vs. odd-radix ternary safety.
+- **Urs Schreiber, Hisham Sati, Grigorios Giotopoulos, Nikita Golub, Igor Khavkine, & Sadok Kallel (CQTS, NYU Abu Dhabi, 2026)** — clean-room academic references (zero prose/code copied; universal finite-algebraic, packing, stability, cubature, Hopf `S^3 x S^3 -> S^4`, `MinCyc S^4`, and finite-jet invariants only; zero 11D-SUGRA, M-brane, or anyon physics claims): [*The I8 Project*](https://github.com/SchreiberUrs/I8-project) (`CC0-1.0` Public Domain, Dec 2026), `arXiv:2601.03150v2` (*J. Geom. Phys.* 232:106057, Nov 2026), `arXiv:2611.41736` & `arXiv:2612.02591` (Nov–Dec 2026), `arXiv:2612.42312v1` (Dec 25, 2026), and *SIGMA* 22:124 (Dec 27, 2026).
 - **Byunggu Yu** (`DIWD`, `arXiv:2612.40287`; `Padong`, `arXiv:2612.38462`) and **Pavel Chuklanov** (`arXiv:2611.33942`) — strict unitary/dissipative wave operator splitting and norm-controlled empirical de-quantization audits.
 - **David Hestenes, Chris Doran, Anthony Lasenby, & Stephen Gull** (*Geometric Algebra for Physicists*, 2003; *GTG*, 1998) and **E. C. Zeeman, S. W. Hawking, D. B. Malament, J. Myrheim, R. D. Sorkin, G. W. Gibbons, S. N. Solodukhin, & S. Surya** — real 8-D Spacetime Algebra ($\mathcal{Cl}^+_{1,3}(\mathbb{R})$, $I^2 = -1$) and coordinate-free causal-diamond metric/curvature reconstruction (*"Order + Number = Geometry"*).
 - **Jerome R. Busemeyer, Zheng Wang, Emmanuel M. Pothos, Andrei Khrennikov, & Ehtibar N. Dzhafarov** — open-system GKSL quantum-like cognition, Contextuality-by-Default, and the parameter-free `QQ == 0` cue-order identity.
@@ -96,7 +97,7 @@ Translating the assembled equations into exact integer/polynomial proofs in Lean
 
 ---
 
-## Machine-Checked Lean `v4.14.0` Proof Suite (`24` Modules, `155` Theorems, Zero `Mathlib`)
+## Machine-Checked Lean `v4.14.0` Proof Suite (`26` Modules, `167` Theorems, Zero `Mathlib`)
 
 | Module | Thms | Certified Invariants |
 | :--- | :---: | :--- |
@@ -124,6 +125,8 @@ Translating the assembled equations into exact integer/polynomial proofs in Lean
 | [`PostFP32TilesMooseLiftsAndWholeBrain2PC.lean`](lean/QCPFInvariants/PostFP32TilesMooseLiftsAndWholeBrain2PC.lean) | `8` | Post-`FP32` `4,096 B` / `1,536 B` tiles (`2 MiB` exact) & 2-PC `17.08B`/`86.06B` fit, `BF16` self-correcting residual inverse-sqrt & Philox SR, `Sym^3` $\mathbb{Z}_2$-faithful lift vs. `Ad`, `2O` monomial & `2I` Galois cancel, `hep-th/0104005` figure-8 `SU(2)` moose, `log_2(3)` irrationality & Pythagorean comma, Raychaudhuri vorticity & `Spin(8)` triality, prior-ratio identifiability & Marr–Albus 4-claw sparsity |
 | [`OzakiGramFreeGenomicTernaryAndGodement.lean`](lean/QCPFInvariants/OzakiGramFreeGenomicTernaryAndGodement.lean) | `8` | Genomic-Ternary `768 B/Mote` (`3.0 B/n`, `2 MiB` exact) + `6-bit` cerebellar (`88.25 GiB` current-2-PC `86.11B` fit), base-3 `10-bit` bijection, symmetric 2-GEMM `BF16` Ozaki Gram split, Gram-free pre-whitened Lie-group `MP-2S`, `4D` `SU(2)` Godement Interchange vs. `8D` octonion tear, zero-bias `[Maybe Spinor]` `8×` compaction, Naturality-Prism 1-shot completion & split surprise, odd-antisymmetric ternary snap |
 | [`HypergridPascalGrayAndAnchoring.lean`](lean/QCPFInvariants/HypergridPascalGrayAndAnchoring.lean) | `6` | 2D Hypergrid `t1 + t2 - 1` spanning-tree skeleton (`128.3×` on `[256]×[256]`) & depth-2 `canonChain2` recovery, `4×4` Pascal Lax Gray inverse & zero-shock neurogenesis stabilization, clamped PL shear bijection, source-positive DAG anchoring & wave-front invariance, char-2 center-collapse vs. odd mod-3 & Koszul sign, `192 GiB` Full-`NF4` / `128 GiB` solo `86.11B` unlocks |
+| [`HalfAddressZeroCarryAndPlasticitySafety.lean`](lean/QCPFInvariants/HalfAddressZeroCarryAndPlasticitySafety.lean) | `8` | Half-address split LUTs (`128×` / `2,048×`, `27 + 27` base-3) & 1-bit XOR parity recovery, offset-balanced unsigned zero-carry GEMM & `16,384`-MAC `L1` guard, base-`2^{32}` modular right-inverse certificate, Witt double-shear & division-free adjugate routing, `113.75×` orbit-shear compression & rank-1 radial volume Jacobian, `Start-Frozen` regulated-adapter parity, `A-Positive` vacuum guard, `Real-Branch` transport-before-averaging / skew phase lock / Schur / non-nilpotent resolvent & 84-node 3-warp exact degree-7 `Δ_5` cubature |
+| [`QuaternionicHopfMinCycAndFermatJetRing.lean`](lean/QCPFInvariants/QuaternionicHopfMinCycAndFermatJetRing.lean) | `4` | Bilateral quaternionic Hopf `S^3_L × S^3_R -> S^4` readout (`Z_2` retention & non-split `mod 12`/`120` Heisenberg torsion), zero-SFU Poincaré-ball `MinCyc S^4` single-pole vacuum pin & feedback-safe rank `N = deg + 2*wt`, Weil finite-jet truncation & division-free Fermat-`65537` CSR jet-ring `uint64` bound, `6×4 = 24`-bucket Clifford grade-phase contraction (`42.7×`) & Koszul binary Jacobi closure |
 
 ---
 
@@ -142,10 +145,10 @@ If the empirical gates in [`Holofield`](https://github.com/Vibin6up/Holofield/bl
 Requires Lean `v4.14.0` (via `elan`) for `lake build`, and Python `3.11+` + PyTorch (CPU or CUDA) for the numerical stress suite:
 
 ```bash
-# 1. Build all 24 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 155 theorems, 0 sorry)
+# 1. Build all 26 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 167 theorems, 0 sorry)
 python3 verify_qcpf.py
 
-# 2. Run all 20 standalone tests (Modules 1–24, Ozaki/Gram-free/Genomic-Ternary 86B, Hypergrid 2K-1, Pascal Lax Gray & hygiene)
+# 2. Run all 22 standalone tests (Modules 1–26, I8 packing/cubature/safety, S^3×S^3->S^4 Hopf, MinCyc S^4, Fermat-65537 & hygiene)
 PYTHONPATH=. python3 -m unittest discover -s tests -v
 ```
 
@@ -156,10 +159,10 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 | Path | Description |
 | :--- | :--- |
 | [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md) | Full 9-section unifying mathematical paper, formal proof ledger, and 150+ entry bibliography. |
-| [`docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md`](docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md) | Clean-room `Sprints Q7–Q16` (`Holofield v4.0–v5.0`) & `Sprints M5/T1–T3` (`Mote v0.5–v1.0`) handoff addendum: Modules 13–24 including Genomic-Ternary `768 B` / `0.75 B/cell` whole-brain fit, Gram-free + Ozaki `MP-2S`, Godement/Naturality-Prism, `2K-1` Hypergrid & Pascal Lax Gray. |
-| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`24` modules, `155` theorems) and `SPEC_LOCK.json`. |
+| [`docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md`](docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md) | Clean-room `Sprints Q7–Q17` (`Holofield v4.0–v5.1`) & `Sprints M5/T1–T3/v1.1` (`Mote v0.5–v1.1`) handoff addendum: Modules 13–26 including Genomic-Ternary `768 B` / `0.75 B/cell`, Ozaki `MP-2S`, `2K-1` Hypergrid, Pascal Lax Gray, I8 packing/cubature/plasticity-safety, Quaternionic Hopf `S^4`, `MinCyc S^4`, Fermat-`65537` jet-ring & `24`-bucket Clifford. |
+| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`26` modules, `167` theorems) and `SPEC_LOCK.json`. |
 | [`verify_qcpf.py`](verify_qcpf.py) | Standalone `SPEC_LOCK.json` / `lake build` verifier and pure-PyTorch `SU(2)` reference helpers. |
-| [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `20`-test suite covering Lean lock, 4-mode anti-vacuity, RTX 3090/CPU stress, Modules 1–24, Ozaki/Gram-free/Genomic-Ternary `86.11B`, Hypergrid `2K-1`, Pascal Lax Gray & link hygiene. |
+| [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `22`-test suite covering Lean lock, 4-mode anti-vacuity, RTX 3090/CPU stress, Modules 1–26, I8/CQTS booster laws & link hygiene. |
 | [`CITATION.cff`](CITATION.cff) · [`NOTICE`](NOTICE) · [`LICENSE`](LICENSE) | Machine-readable citation metadata, clean-room attributions, and Apache-2.0 license. |
 
 ---
@@ -171,11 +174,11 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
   author      = {Rainwater, Michael},
   title       = {Biphasic Spinor--Soliton Possibility Fields: Unifying Classical Soliton Mechanics, Modular Cnoidal Gauge Forks, Open-Quantum Lindblad Collapse, and Bilateral Ephaptic Neurodynamics in Bounded-Memory Neural Networks},
   institution = {6upLabs / Vibin6up},
-  number      = {QCPF-v2.0.0},
+  number      = {QCPF-v2.1.0},
   year        = {2026},
   month       = dec,
-  note        = {GitHub Release v2.0.0; 24 zero-Mathlib Lean 4.14.0 modules (155 theorems) and 20 verification suites},
-  url         = {https://github.com/Vibin6up/QCPF/releases/tag/v2.0.0}
+  note        = {GitHub Release v2.1.0; 26 zero-Mathlib Lean 4.14.0 modules (167 theorems) and 22 verification suites},
+  url         = {https://github.com/Vibin6up/QCPF/releases/tag/v2.1.0}
 }
 ```
 
