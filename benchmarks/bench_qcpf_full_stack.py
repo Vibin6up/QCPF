@@ -296,8 +296,15 @@ def run_full_stack_qcpf_benchmark(
     raw_r = torch.randn((n_spinors, 4), generator=gen, dtype=torch.float32).to(dev)
     psi_l = raw_l / raw_l.norm(dim=-1, keepdim=True).clamp_min(1e-8) * math.sqrt(0.5)
     psi_r = raw_r / raw_r.norm(dim=-1, keepdim=True).clamp_min(1e-8) * math.sqrt(0.5)
+    u0_l = psi_l / psi_l.norm(dim=-1, keepdim=True).clamp_min(1e-8)
+    psi_l_ba = psi_l.clone()
+    # Non-commuting 2D rotor pair (AB vs BA order-sensitivity & causal rotation gate;
+    # motivated by Josh E. Baker, R2D Addenda 245-247, Dec 29 2026, Prop. 245.4 & Thm. 247.4:
+    # orbit invariance alone cannot identify the active dynamical mechanism).
     w_vec = (torch.randn((n_spinors, 3), generator=gen, dtype=torch.float32) * 0.12).to(dev)
+    w_vec_b = (torch.randn((n_spinors, 3), generator=gen, dtype=torch.float32) * 0.12).to(dev)
     r_step = cayley_rotor_batch(w_vec, max_norm_sq=1.0)
+    r_step_b = cayley_rotor_batch(w_vec_b, max_norm_sq=1.0)
 
     # Exact signed 84-node degree-7 Delta_5 cubature rule (verified outside timed loop)
     cub_nodes, cub_weights = _simplex_delta5_84_nodes_and_weights(dev)
@@ -329,18 +336,24 @@ def run_full_stack_qcpf_benchmark(
     max_s4_norm_err_t = torch.tensor(0.0, dtype=torch.float32, device=dev)
     max_lamb_ell_err_t = torch.tensor(0.0, dtype=torch.float32, device=dev)
     viscous_ok_t = torch.tensor(True, dtype=torch.bool, device=dev)
+    viscous_eligible_t = torch.tensor(0, dtype=torch.int32, device=dev)
+    viscous_total = 0
     cub_acc_t = torch.zeros((5,), dtype=torch.float32, device=dev)
 
     t0 = time.perf_counter()
     for t in range(n_ticks):
-        psi_l = quat_mul(r_step, psi_l)
+        psi_l = quat_mul(r_step_b, quat_mul(r_step, psi_l))
+        psi_l_ba = quat_mul(r_step, quat_mul(r_step_b, psi_l_ba))
         psi_r = quat_mul(r_step, psi_r)
         phi_l = (psi_l * psi_l).sum(dim=-1, keepdim=True)
+        phi_ba = (psi_l_ba * psi_l_ba).sum(dim=-1, keepdim=True)
         phi_r = (psi_r * psi_r).sum(dim=-1, keepdim=True)
         target_phi = 0.50 + 0.30 * math.sin(0.05 * t)
         sc_l = (phi_l + 3.0 * target_phi) / (3.0 * phi_l + target_phi).clamp_min(1e-8)
+        sc_ba = (phi_ba + 3.0 * target_phi) / (3.0 * phi_ba + target_phi).clamp_min(1e-8)
         sc_r = (phi_r + 3.0 * target_phi) / (3.0 * phi_r + target_phi).clamp_min(1e-8)
         psi_l = psi_l * sc_l
+        psi_l_ba = psi_l_ba * sc_ba
         psi_r = psi_r * sc_r
 
         # Check BOTH hemispheres on GPU without host sync
@@ -370,13 +383,18 @@ def run_full_stack_qcpf_benchmark(
             ell_gap = (lm["j"] ** 2 + lm["w_sq"] * (lm["f"] ** 2) - (lm["x_sq"] ** 2) * lm["d"]).abs().max()
             ell_den = ((lm["x_sq"] ** 2) * lm["d"]).abs().max().clamp_min(1.0)
             max_lamb_ell_err_t = torch.maximum(max_lamb_ell_err_t, ell_gap / ell_den)
-            # Dynamic viscous check: certify S <= nu_eff * Z when C4*E*Y <= nu_eff^4 (and Poincare satisfied)
-            nu_eff = (lm["e_k"] * lm["y_k"]).clamp_min(1e-12).pow(0.25)
-            poinc_ok = lm["y_k"] ** 2 <= lm["e_k"] * lm["z_k"]
-            stretch_ok = lm["s_k"] ** 4 <= (lm["y_k"] ** 3) * (lm["z_k"] ** 3)
-            cond = poinc_ok & stretch_ok
-            visc_step = (~cond | (lm["s_k"] <= nu_eff * lm["z_k"] + 1e-4)).all()
+            # Fixed physical viscosity check matching exact Lean theorem premises:
+            #   Y^2 <= E * Z, S^4 <= C4 * Y^3 * Z^3, C4 * E * Y <= nu^4 => S <= nu * Z
+            nu_fixed = 1.25
+            c4_fixed = 64.0
+            poinc_ok = (lm["y_k"] ** 2) <= (lm["e_k"] * lm["z_k"])
+            stretch_ok = (lm["s_k"] ** 4) <= (c4_fixed * (lm["y_k"] ** 3) * (lm["z_k"] ** 3))
+            small_ey = (c4_fixed * lm["e_k"] * lm["y_k"]) <= (nu_fixed ** 4)
+            cond = poinc_ok & stretch_ok & small_ey
+            visc_step = (~cond | (lm["s_k"] <= nu_fixed * lm["z_k"] + 1e-4)).all()
             viscous_ok_t = viscous_ok_t & visc_step
+            viscous_eligible_t = viscous_eligible_t + cond.sum().to(torch.int32)
+            viscous_total += int(cond.numel())
 
     if use_cuda:
         torch.cuda.synchronize(dev)
@@ -389,7 +407,15 @@ def run_full_stack_qcpf_benchmark(
     max_s4_norm_err = float(max_s4_norm_err_t.item())
     max_lamb_ell_err = float(max_lamb_ell_err_t.item())
     viscous_ok = bool(viscous_ok_t.item())
+    viscous_eligible_count = int(viscous_eligible_t.item())
     cub_finite = bool(torch.isfinite(cub_acc_t).all().item())
+    u_ab = psi_l / psi_l.norm(dim=-1, keepdim=True).clamp_min(1e-8)
+    u_ba = psi_l_ba / psi_l_ba.norm(dim=-1, keepdim=True).clamp_min(1e-8)
+    dynamical_orbit_displacement = float((u_ab - u0_l).norm(dim=-1).mean().item())
+    dynamical_order_noncomm_gap = float((u_ab - u_ba).norm(dim=-1).mean().item())
+    dynamical_rotation_causal_ok = bool(
+        dynamical_orbit_displacement > 0.15 and dynamical_order_noncomm_gap > 1e-3
+    )
 
     # Half-address 27+27 codec throughput (cached LUTs)
     if use_cuda:
@@ -431,6 +457,11 @@ def run_full_stack_qcpf_benchmark(
         "cubature_84_finite": cub_finite,
         "max_lamb_ellipse_rel_err": round(max_lamb_ell_err, 9),
         "viscous_absorption_ok": viscous_ok,
+        "lean_viscous_eligible_count": viscous_eligible_count,
+        "lean_viscous_total_count": viscous_total,
+        "dynamical_orbit_displacement": round(dynamical_orbit_displacement, 6),
+        "dynamical_order_noncomm_gap": round(dynamical_order_noncomm_gap, 6),
+        "dynamical_rotation_causal_ok": dynamical_rotation_causal_ok,
         "beltrami_helical_x_sq": beltrami_x_sq,
         "mincyc_boundary_pole_err": mincyc_pole_err,
         "half_addr_27_27_exact": codec_exact,
@@ -445,6 +476,7 @@ def run_full_stack_qcpf_benchmark(
             and cub_finite
             and max_lamb_ell_err < 1e-4
             and viscous_ok
+            and dynamical_rotation_causal_ok
             and beltrami_x_sq == 0.0
             and mincyc_pole_err == 0.0
             and codec_exact

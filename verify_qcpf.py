@@ -138,15 +138,23 @@ def verify_spec_lock(
         }
 
     # Verify meta_files (lakefile.lean & lean-toolchain) digests & ban custom elaborator args
-    meta_files = lock.get("meta_files", {})
+    meta_files = lock.get("meta_files")
+    if not isinstance(meta_files, dict):
+        return {"ok": False, "reason": "missing meta_files dictionary in SPEC_LOCK.json"}
+    exp_ver = str(lock.get("lean_version", "")).strip()
     for mname in ("lakefile.lean", "lean-toolchain"):
         mp = target_dir / mname
         if not mp.exists():
             return {"ok": False, "reason": f"missing {mname}"}
-        if mname in meta_files:
-            msha = hashlib.sha256(mp.read_bytes()).hexdigest()
-            if msha != meta_files[mname]:
-                return {"ok": False, "reason": f"SHA-256 mismatch on {mname}"}
+        if mname not in meta_files:
+            return {"ok": False, "reason": f"unlocked {mname}"}
+        msha = hashlib.sha256(mp.read_bytes()).hexdigest()
+        if msha != meta_files[mname]:
+            return {"ok": False, "reason": f"SHA-256 mismatch on {mname}"}
+        if mname == "lean-toolchain" and exp_ver:
+            tc_txt = mp.read_text(encoding="utf-8").strip()
+            if tc_txt != exp_ver and not tc_txt.endswith(f":{exp_ver}") and not tc_txt.endswith(f":v{exp_ver}"):
+                return {"ok": False, "reason": f"lean-toolchain ({tc_txt}) disagrees with lean_version ({exp_ver})"}
     lf_code = strip_lean_comments((target_dir / "lakefile.lean").read_text(encoding="utf-8"))
     for banned in BANNED_LEAN_TOKENS:
         if re.search(rf"\b{banned}\b", lf_code):
@@ -174,6 +182,8 @@ def verify_spec_lock(
                 return {"ok": False, "reason": f"banned pattern '{pat}' in {fname}"}
         if require_theorems:
             expected_thms = [str(t) for t in theorems_map.get(fname, [])]
+            if len(expected_thms) != len(set(expected_thms)):
+                return {"ok": False, "reason": f"duplicate theorem entries in {fname}"}
             for tname in expected_thms:
                 if not re.search(rf"\btheorem\s+{re.escape(tname)}\b", code_only):
                     return {"ok": False, "reason": f"missing theorem '{tname}' in {fname}"}
@@ -329,17 +339,24 @@ def quat_mul(a, b):
 
 def cayley_rotor_batch(w, max_norm_sq: float | None = None):
     """Zero-SFU SU(2) Cayley rotor from Lie vector w (..., 3), overflow-safe and cone-clampable."""
+    import math
     import torch
 
     w_eff = w
-    w2 = (w_eff * w_eff).sum(dim=-1, keepdim=True)
     if max_norm_sq is not None:
         cap = float(max_norm_sq)
         if cap > 0.0:
-            over = torch.isfinite(w2) & (w2 > cap)
-            scale = torch.where(over, torch.sqrt(cap / w2.clamp_min(1e-18)), torch.ones_like(w2))
-            w_eff = w_eff * scale
-            w2 = (w_eff * w_eff).sum(dim=-1, keepdim=True)
+            # Pre-scale by max absolute component BEFORE squaring so finite large vectors
+            # (e.g. [1e20, 0, 0]) never overflow FP32 w^2 -> inf and flip hemisphere to [-1,0,0,0].
+            all_fin = torch.isfinite(w_eff).all(dim=-1, keepdim=True)
+            m = w_eff.abs().amax(dim=-1, keepdim=True).clamp_min(1.0)
+            w_div = torch.where(all_fin, w_eff / m, torch.zeros_like(w_eff))
+            norm_scaled = (w_div * w_div).sum(dim=-1, keepdim=True).sqrt()
+            rad = math.sqrt(cap)
+            over = all_fin & ((norm_scaled * m) > rad)
+            w_clamped = w_div * (rad / norm_scaled.clamp_min(1e-18))
+            w_eff = torch.where(over, w_clamped, w_eff)
+    w2 = (w_eff * w_eff).sum(dim=-1, keepdim=True)
     finite_mask = torch.isfinite(w2) & (w2 < 1e18)
     w2_safe = torch.where(finite_mask, w2, torch.zeros_like(w2))
     inv_d = 1.0 / (1.0 + w2_safe)
