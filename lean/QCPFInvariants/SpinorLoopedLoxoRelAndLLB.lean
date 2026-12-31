@@ -109,6 +109,7 @@ theorem conformal_mobius_sphere_norm_and_rapidity_conditioning_vs_turnover :
     (∀ u1 u2 : Int, 0 ≤ u1 → u1 < u2 →
       2 * u2 * (2 + u1) - 2 * u1 * (2 + u2) = 4 * (u2 - u1) ∧
       0 < 4 * (u2 - u1) ∧
+      0 < 2 + u1 ∧
       2 * u2 < 2 * (2 + u2)) := by
   refine ⟨?_, by decide, ⟨by decide, by decide⟩, ⟨by decide, by decide⟩, ⟨by decide, by decide⟩, ?_⟩
   · intro m p c
@@ -138,8 +139,8 @@ theorem conformal_mobius_sphere_norm_and_rapidity_conditioning_vs_turnover :
     have h_arg : m + 2 * c + p = 2 * (m + c) - (m - p) := by omega
     rw [h_arg]
     exact h_mob m p c (m - p) (m + c) rfl rfl
-  · intro u1 u2 _ hu
-    refine ⟨?_, by omega, by omega⟩
+  · intro u1 u2 hu1 hu
+    refine ⟨?_, by omega, by omega, by omega⟩
     simp only [two_mul_eq, Int.sub_eq_add_neg, Int.add_mul, Int.mul_add,
       Int.neg_mul, Int.mul_neg, Int.neg_add, Int.neg_neg]
     rw [Int.mul_comm u1 u2]; omega
@@ -434,7 +435,8 @@ theorem loxo_rel_doppler_passivity_and_gilbert_decay_ordering :
     (∀ gamma0 alphaG omega1 omega2 delta1 delta2 : Int,
       0 ≤ gamma0 → 0 < alphaG → 0 ≤ delta1 → delta1 ≤ delta2 → 0 ≤ omega1 → omega1 < omega2 →
       gamma0 ≤ gamma0 + 2 * alphaG * omega1 + delta1 ∧
-      gamma0 + 2 * alphaG * omega1 + delta1 < gamma0 + 2 * alphaG * omega2 + delta2) := by
+      gamma0 + 2 * alphaG * omega1 + delta1 < gamma0 + 2 * alphaG * omega2 + delta2 ∧
+      0 ≤ gamma0 + 2 * alphaG * omega1 + delta1) := by
   constructor
   · intro m u ePlus eMinus hm hlo hhi he0 hle hem
     have h1 : 0 ≤ (m + u) * eMinus := Int.mul_nonneg (by omega) (by omega)
@@ -454,7 +456,7 @@ theorem loxo_rel_doppler_passivity_and_gilbert_decay_ordering :
     have h_w1 : 0 ≤ alphaG * omega1 := Int.mul_nonneg (by omega) ho1
     have h_dw : 0 < alphaG * (omega2 - omega1) := Int.mul_pos ha (by omega)
     simp only [two_mul_eq, Int.add_mul, Int.sub_eq_add_neg, Int.mul_add, Int.mul_neg] at *
-    exact ⟨by omega, by omega⟩
+    exact ⟨by omega, by omega, by omega⟩
 
 /-- Theorem 5 (Chiral-Pair 2:1 GQA Quadrature De-Crushing vs. Naive Colinear Collapse):
     (a) Naive 2:1 GQA (c12 = s11, c21 = s22, tied beta) forces hx = kx * h0 and hy = ky * hz,

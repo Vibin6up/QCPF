@@ -203,14 +203,18 @@ theorem source_positive_dag_anchoring_and_wavefront_layering_schedule_invariance
 /--
 Finite characteristic-2 center-collapse obstruction (`TPColor/CLLC`, `PGL2AtTwo` principle):
 1. Mod-`2`, `tr(I_2) = 1 + 1 == 0`, merging the scalar center inside traceless `sl_2`, and
-   every trace-zero `2x2` matrix obeys `tr(M^2) - det(M) == 0 (mod 2)` (degenerate nilpotent cone);
+   every trace-zero `2x2` matrix `M = [[a,b],[c,d]]` (`a + d == 0 mod 2`) obeys both
+   `tr(M^2) = a^2 + 2bc + d^2 == 0 (mod 2)` and Cayley-Hamilton
+   `(M^2)_{11} + det(M) = (a^2 + bc) + (ad - bc) == 0 (mod 2)`;
 2. Odd-radix Genomic-Ternary (`mod 3`, `2` invertible) keeps `tr(I_2) = 2 != 0 (mod 3)`;
 3. 2-block parabolic Koszul parity sign `(-1)^(p2*(x+p1))` is a strict involution (`mod 2`).
 -/
 theorem char_two_center_collapse_obstruction_vs_odd_ternary_and_koszul_parabolic_sign
     (a b c d p1 p2 x : Int) :
     ((1 + 1) % 2 = 0 ∧ (1 + 1) % 3 = 2 ∧ (2 : Int) ≠ 0) ∧
-    ((a + d) % 2 = 0 → ((a * a + b * c) - (a * d - b * c)) % 2 = 0) ∧
+    ((a + d) % 2 = 0 →
+      (a * a + 2 * (b * c) + d * d) % 2 = 0 ∧
+      ((a * a + b * c) + (a * d - b * c)) % 2 = 0) ∧
     ((p2 * (x + p1) + p2 * (x + p1)) % 2 = 0) := by
   refine ⟨by decide, ?_, by omega⟩
   intro htr
@@ -221,7 +225,10 @@ theorem char_two_center_collapse_obstruction_vs_odd_ternary_and_koszul_parabolic
   have h2 : (a * d) % 2 = a % 2 := by
     have : a % 2 = 0 ∨ a % 2 = 1 := by omega
     rcases this with h | h <;> rw [Int.mul_emod, h, hd, h] <;> decide
-  omega
+  have h3 : (d * d) % 2 = a % 2 := by
+    have : a % 2 = 0 ∨ a % 2 = 1 := by omega
+    rcases this with h | h <;> rw [Int.mul_emod, hd, h] <;> decide
+  exact ⟨by omega, by omega⟩
 
 /-! ### 6. Overnight `192 GiB` Asymmetric 2-PC Full-NF4 & Single-PC `86.11B` Unlock -/
 
@@ -231,14 +238,16 @@ adding `2 x 32 GiB` DDR5 to `6upLabs PC` (`128 + 64 = 192 GiB`, `~173 GiB` avail
 1. Full lossless `6 B/n` `NF4` `17.08B` cortex + `0.75 B/cell` `69.03B` cerebellum (`128.30 GiB`)
    **exceeds** `109 GiB` available on `64 + 64`, yet **fits** inside `173 GiB` on `128 + 64`
    with `44 GiB` free headroom;
-2. Solo single-PC `86.11B` Genomic-Ternary (`88.25 GiB`) **exceeds** `49 GiB` available on a
-   single `64 GiB` PC, yet **fits** inside `113 GiB` on a single `128 GiB` `6upLabs PC` with `24 GiB` free.
+2. Solo single-PC `86.11B` Genomic-Ternary (`1× 3090`, `20.5 GiB` usable VRAM = `1.375B` hot,
+   `15.705B` warm cortical neurons + `69.03B` cerebellum = `92.10 GiB <= 93 GiB`) **exceeds**
+   `49 GiB` available on a single `64 GiB` PC, yet **fits** inside `113 GiB` on a single
+   `128 GiB` `6upLabs PC` with `20 GiB` free headroom.
 -/
 theorem overnight_192gib_asymmetric_2pc_full_nf4_86b_and_single_pc_86b_unlock :
     (14330000000 * 6 + (69030000000 * 3) / 4 > 109 * 1073741824) ∧
     (14330000000 * 6 + (69030000000 * 3) / 4 ≤ 129 * 1073741824 ∧ 129 + 44 = 173) ∧
-    (14330000000 * 3 + (69030000000 * 3) / 4 > 49 * 1073741824) ∧
-    (14330000000 * 3 + (69030000000 * 3) / 4 ≤ 89 * 1073741824 ∧ 89 + 24 = 113) := by
+    (15705000000 * 3 + (69030000000 * 3) / 4 > 49 * 1073741824) ∧
+    (15705000000 * 3 + (69030000000 * 3) / 4 ≤ 93 * 1073741824 ∧ 93 + 20 = 113) := by
   decide
 
 end QCPF.HypergridPascalGrayAndAnchoring

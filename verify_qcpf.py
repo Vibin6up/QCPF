@@ -36,21 +36,53 @@ BANNED_LEAN_TOKENS = (
     "implemented_by",
     "native_decide",
     "bv_decide",
+    "csimp",
+    "opaque",
+    "elab",
+    "macro",
+    "macro_rules",
+    "syntax",
     "set_option",
     "partial",
+    "initialize",
+    "builtin_initialize",
+)
+
+BANNED_LEAN_PATTERNS = (
+    r"\blocal\s+instance\b",
+    r"\battribute\s*\[[^\]]*instance[^\]]*\]",
+    r"#eval\b",
+    r"\bimport\s+Lean\b",
 )
 
 ALLOWED_LEAN_AXIOMS = frozenset({"propext", "Quot.sound", "Classical.choice"})
 
 
 def strip_lean_comments(txt: str) -> str:
-    """Strip nested Lean 4 block comments (`/- ... -/`) and line comments (`-- ...`)."""
+    """Strip nested Lean 4 block comments (`/- ... -/`) and line comments (`-- ...`), preserving string literals."""
     out: List[str] = []
     i = 0
     n = len(txt)
     depth = 0
+    in_str = False
     while i < n:
+        ch = txt[i]
         ch2 = txt[i : i + 2]
+        if depth == 0 and in_str:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(txt[i + 1])
+                i += 2
+                continue
+            if ch == '"':
+                in_str = False
+            i += 1
+            continue
+        if depth == 0 and ch == '"':
+            in_str = True
+            out.append(ch)
+            i += 1
+            continue
         if ch2 == "/-":
             depth += 1
             i += 2
@@ -61,7 +93,7 @@ def strip_lean_comments(txt: str) -> str:
             j = txt.find("\n", i)
             i = n if j == -1 else j
         elif depth == 0:
-            out.append(txt[i])
+            out.append(ch)
             i += 1
         else:
             i += 1
@@ -96,13 +128,34 @@ def verify_spec_lock(
         return {"ok": False, "reason": "files/theorems key mismatch in SPEC_LOCK.json"}
 
     lake_roots = _extract_lakefile_roots(target_dir)
-    if lake_roots:
-        expected_roots = {fn.replace(".lean", "") for fn in files_map.keys()}
-        if set(lake_roots) != expected_roots:
-            return {
-                "ok": False,
-                "reason": f"lakefile roots mismatch: extra={sorted(set(lake_roots) - expected_roots)} missing={sorted(expected_roots - set(lake_roots))}",
-            }
+    if not lake_roots:
+        return {"ok": False, "reason": "lakefile.lean missing or defines no roots"}
+    expected_roots = {fn.replace(".lean", "") for fn in files_map.keys()}
+    if set(lake_roots) != expected_roots:
+        return {
+            "ok": False,
+            "reason": f"lakefile roots mismatch: extra={sorted(set(lake_roots) - expected_roots)} missing={sorted(expected_roots - set(lake_roots))}",
+        }
+
+    # Verify meta_files (lakefile.lean & lean-toolchain) digests & ban custom elaborator args
+    meta_files = lock.get("meta_files", {})
+    for mname in ("lakefile.lean", "lean-toolchain"):
+        mp = target_dir / mname
+        if not mp.exists():
+            return {"ok": False, "reason": f"missing {mname}"}
+        if mname in meta_files:
+            msha = hashlib.sha256(mp.read_bytes()).hexdigest()
+            if msha != meta_files[mname]:
+                return {"ok": False, "reason": f"SHA-256 mismatch on {mname}"}
+    lf_code = strip_lean_comments((target_dir / "lakefile.lean").read_text(encoding="utf-8"))
+    for banned in BANNED_LEAN_TOKENS:
+        if re.search(rf"\b{banned}\b", lf_code):
+            return {"ok": False, "reason": f"banned token '{banned}' in lakefile.lean"}
+    for pat in BANNED_LEAN_PATTERNS:
+        if re.search(pat, lf_code):
+            return {"ok": False, "reason": f"banned pattern '{pat}' in lakefile.lean"}
+    if "moreLeanArgs" in lf_code:
+        return {"ok": False, "reason": "forbidden moreLeanArgs override in lakefile.lean"}
 
     total_theorems = 0
     for fname, expected_sha in files_map.items():
@@ -116,14 +169,20 @@ def verify_spec_lock(
         for banned in BANNED_LEAN_TOKENS:
             if re.search(rf"\b{banned}\b", code_only):
                 return {"ok": False, "reason": f"banned token '{banned}' in {fname}"}
+        for pat in BANNED_LEAN_PATTERNS:
+            if re.search(pat, code_only):
+                return {"ok": False, "reason": f"banned pattern '{pat}' in {fname}"}
         if require_theorems:
             expected_thms = [str(t) for t in theorems_map.get(fname, [])]
             for tname in expected_thms:
                 if not re.search(rf"\btheorem\s+{re.escape(tname)}\b", code_only):
                     return {"ok": False, "reason": f"missing theorem '{tname}' in {fname}"}
                 total_theorems += 1
-            # Reject unlocked public theorems
-            public_thms = re.findall(r"(?m)^theorem\s+([A-Za-z0-9_']+)\b", code_only)
+            # Reject unlocked public theorems (including indented, protected, or attributed)
+            public_thms = re.findall(
+                r"(?m)^\s*(?:@\[[^\]]*\]\s*)*(?:protected\s+)?theorem\s+([A-Za-z0-9_']+)\b",
+                code_only,
+            )
             extra = sorted(set(public_thms) - set(expected_thms))
             if extra:
                 return {"ok": False, "reason": f"unlocked theorem(s) {extra} in {fname}"}
@@ -268,16 +327,24 @@ def quat_mul(a, b):
     )
 
 
-def cayley_rotor_batch(w):
-    """Zero-SFU SU(2) Cayley rotor from Lie vector w (..., 3), overflow-safe at ||w|| -> inf."""
+def cayley_rotor_batch(w, max_norm_sq: float | None = None):
+    """Zero-SFU SU(2) Cayley rotor from Lie vector w (..., 3), overflow-safe and cone-clampable."""
     import torch
 
-    w2 = (w * w).sum(dim=-1, keepdim=True)
+    w_eff = w
+    w2 = (w_eff * w_eff).sum(dim=-1, keepdim=True)
+    if max_norm_sq is not None:
+        cap = float(max_norm_sq)
+        if cap > 0.0:
+            over = torch.isfinite(w2) & (w2 > cap)
+            scale = torch.where(over, torch.sqrt(cap / w2.clamp_min(1e-18)), torch.ones_like(w2))
+            w_eff = w_eff * scale
+            w2 = (w_eff * w_eff).sum(dim=-1, keepdim=True)
     finite_mask = torch.isfinite(w2) & (w2 < 1e18)
     w2_safe = torch.where(finite_mask, w2, torch.zeros_like(w2))
     inv_d = 1.0 / (1.0 + w2_safe)
     rot_w = torch.where(finite_mask, (1.0 - w2_safe) * inv_d, -torch.ones_like(w2))
-    rot_xyz = torch.where(finite_mask, 2.0 * w * inv_d, torch.zeros_like(w))
+    rot_xyz = torch.where(finite_mask, 2.0 * w_eff * inv_d, torch.zeros_like(w_eff))
     return torch.cat([rot_w, rot_xyz], dim=-1)
 
 

@@ -57,15 +57,13 @@ Anisotropic 3D-to-2D Ising decoupling (`arXiv:2612.31314v1` §3.1 & Appendix E):
    into the subcritical 2D laminar regime.
 -/
 theorem appendix_e_anisotropic_3d_to_2d_decoupling_kummer_parity_and_onsager_gap
-    (h2d cz kz : Int) (p1 p2 p3 : Bool) (betaStack : Int) :
+    (h2d cz kz : Int) (p1 p2 p3 : Bool) :
     (h2d + (0 : Int) * cz = h2d) ∧
     (h2d + kz * cz - h2d = kz * cz) ∧
     (kummerSum3 (if p1 then 1 else 0) (if p2 then 1 else 0) (if p3 then 1 else 0) =
       if !p1 && !p2 && !p3 then 8 else 0) ∧
-    ((221654 : Int) < 440687 ∧ 440687 < 2 * 221654) ∧
-    (221654 < betaStack → betaStack < 440687 →
-      221654 < betaStack ∧ betaStack < 440687) := by
-  refine ⟨by omega, by omega, ?_, by omega, fun h1 h2 => ⟨h1, h2⟩⟩
+    ((221654 : Int) < 440687 ∧ 440687 < 2 * 221654) := by
+  refine ⟨by omega, by omega, ?_, by omega⟩
   cases p1 <;> cases p2 <;> cases p3 <;> decide
 
 /-! ### 2. Body-Diagonal [1,1,1] 3-Parent Causal Sheet Stencil & Contraction -/
@@ -168,10 +166,8 @@ theorem signed_balanced_kronecker_single_word_polynomial_bit_packing
     (hc0l : -H ≤ c0) (hc0u : c0 < H)
     (hc1l : -H ≤ c1) (hc1u : c1 < H)
     (hc2l : -H ≤ c2) (hc2u : c2 < H)
-    (hc3l : -H ≤ c3) (hc3u : c3 < H)
     (hp0l : -H ≤ a0 * b0) (hp0u : a0 * b0 < H)
-    (hp1l : -H ≤ a0 * b1 + a1 * b0) (hp1u : a0 * b1 + a1 * b0 < H)
-    (hp2l : -H ≤ a1 * b1) (hp2u : a1 * b1 < H) :
+    (hp1l : -H ≤ a0 * b1 + a1 * b0) (hp1u : a0 * b1 + a1 * b0 < H) :
     let R := 2 * H
     let P := c0 + R * (c1 + R * (c2 + R * c3))
     let step0 := balExtract H P
@@ -183,7 +179,6 @@ theorem signed_balanced_kronecker_single_word_polynomial_bit_packing
     (step0.1 = c0 ∧ step1.1 = c1 ∧ step2.1 = c2 ∧ step2.2 = c3) ∧
     (q0.1 = a0 * b0 ∧ q1.1 = a0 * b1 + a1 * b0 ∧ q1.2 = a1 * b1) := by
   dsimp only
-  have _ := And.intro (And.intro hc3l hc3u) (And.intro hp2l hp2u)
   have hs0 := balExtract_exact H c0 (c1 + 2 * H * (c2 + 2 * H * c3)) hH hc0l hc0u
   have hs1 := balExtract_exact H c1 (c2 + 2 * H * c3) hH hc1l hc1u
   have hs2 := balExtract_exact H c2 c3 hH hc2l hc2u
@@ -239,7 +234,7 @@ and monotone finite ZPD DAG termination:
 -/
 theorem additive_log_rollout_minimax_d7_cut_and_monotone_zpd_dag_termination
     (L0 d1 d2 alt1 alt2 : Int) (dim N M k : Nat)
-    (hM : M < N) (hk : 1 ≤ k) (hbound : M + k ≤ N) :
+    (hdim : 1 ≤ dim) (hk : 1 ≤ k) (hbound : M + k ≤ N) :
     ((L0 + d1 + d2) - d2 - d1 = L0) ∧
     (d1 + d2 > alt1 + alt2 → L0 + d1 + d2 > L0 + alt1 + alt2) ∧
     (Nat.min (dim - 1) 6 < 6 ↔ dim < 7) ∧
@@ -405,7 +400,7 @@ associative Witness lever-balance monoid with exact 3D Lagrange-Steiner rest-mas
 theorem dehaene_j_space_centered_k_cone_triad_and_associative_witness_lever
     (w0 w1 w2 w3 shift x jp g : Int)
     (a1 a2 g1 g2 b1 b2 : Int)
-    (ha1 : 0 ≤ a1) (ha2 : 0 ≤ a2) (hg1 : 0 ≤ g1) (hg2 : 0 ≤ g2)
+    (hg1 : 0 ≤ g1) (hg2 : 0 ≤ g2)
     (hcomp1 : a1 * g1 = 0) (hcomp2 : a2 * g2 = 0)
     (hb1 : 0 ≤ b1) (hb2 : 0 ≤ b2)
     (p q r : MassPoint3)
@@ -422,7 +417,6 @@ theorem dehaene_j_space_centered_k_cone_triad_and_associative_witness_lever
        (m1 * z1 + m2 * z2) * (m1 * z1 + m2 * z2))
     let rhs := m1 * m2 * ((x1 - x2) * (x1 - x2) + (y1 - y2) * (y1 - y2) + (z1 - z2) * (z1 - z2))
     (lhs = rhs ∧ 0 ≤ rhs) := by
-  have _ := And.intro ha1 ha2
   have hkkt : 0 ≤ g1 * (b1 - a1) + g2 * (b2 - a2) := by
     have h1 : g1 * (b1 - a1) = g1 * b1 := by
       rw [Int.mul_sub, Int.mul_comm g1 a1, hcomp1]; omega

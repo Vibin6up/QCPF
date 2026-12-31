@@ -303,16 +303,15 @@ def ahpStep (m k phi : Int) : Int := (m - k) * phi + k * 50
     torus equator (50), and post-burst AHP smoothly recycles collapsed slots back toward 50. -/
 theorem toroidal_throat_symmetric_poles_and_ahp_recirculation
     (phi drive m k : Int)
-    (hlo : 4 ≤ phi) (hhi : phi ≤ 96) (hkpos : 0 < k) (hkm : k ≤ m) (hgt50 : 50 < phi) :
+    (hlo : 4 ≤ phi) (hhi : phi ≤ 96) (hkpos : 0 < k) (hkm : k ≤ m) :
     wQuad100 100 * drive = 0 ∧
     wQuad100 (100 - phi) = wQuad100 phi ∧
     384 ≤ wQuad100 phi ∧
     wQuad100 50 = 2500 ∧
     ahpStep m k 50 = 50 * m ∧
     ahpStep m k phi - 50 * m = (m - k) * (phi - 50) ∧
-    50 * m ≤ ahpStep m k phi ∧
-    ahpStep m k phi < m * phi := by
-  refine ⟨by simp [wQuad100], ?_, ?_, by decide, ?_, ?_, ?_, ?_⟩
+    (50 < phi → 50 * m ≤ ahpStep m k phi ∧ ahpStep m k phi < m * phi) := by
+  refine ⟨by simp [wQuad100], ?_, ?_, by decide, ?_, ?_, ?_⟩
   · unfold wQuad100
     simp only [Int.sub_eq_add_neg, Int.neg_add, Int.neg_neg, Int.mul_add, Int.add_mul,
       Int.mul_neg, Int.neg_mul, Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
@@ -332,19 +331,19 @@ theorem toroidal_throat_symmetric_poles_and_ahp_recirculation
     simp only [Int.sub_eq_add_neg, Int.mul_add, Int.add_mul, Int.mul_neg, Int.neg_mul,
       Int.neg_neg, Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
     omega
-  · have hnn : 0 ≤ (m - k) * (phi - 50) := Int.mul_nonneg (by omega) (by omega)
+  · intro hgt50
+    have hnn : 0 ≤ (m - k) * (phi - 50) := Int.mul_nonneg (by omega) (by omega)
     have hid : ahpStep m k phi - 50 * m = (m - k) * (phi - 50) := by
       unfold ahpStep
       simp only [Int.sub_eq_add_neg, Int.mul_add, Int.add_mul, Int.mul_neg, Int.neg_mul,
         Int.neg_neg, Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
       omega
-    omega
-  · have hpos : 0 < k * (phi - 50) := Int.mul_pos hkpos (by omega)
-    have hid : m * phi - ahpStep m k phi = k * (phi - 50) := by
+    have hpos : 0 < k * (phi - 50) := Int.mul_pos hkpos (by omega)
+    have hid2 : m * phi - ahpStep m k phi = k * (phi - 50) := by
       unfold ahpStep
       simp only [Int.sub_eq_add_neg, Int.mul_add, Int.add_mul, Int.mul_neg, Int.neg_mul,
         Int.neg_neg, Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
       omega
-    omega
+    exact ⟨by omega, by omega⟩
 
 end QCPF.HarmonicChordAndNestedCavity

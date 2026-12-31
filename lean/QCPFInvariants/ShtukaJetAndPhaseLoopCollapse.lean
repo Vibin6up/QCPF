@@ -330,23 +330,61 @@ theorem nonsingular_su2_phase_loop_holonomy_gate_and_focus_current_alignment :
     exact ⟨heq, by omega⟩
   · intro eAct eSt eTr eDmp wCol; omega
 
+def replicateBranch : Nat → Int → List Int
+  | 0, _ => []
+  | k + 1, w => w :: replicateBranch k w
+
+def sumBranch : List Int → Int
+  | [] => 0
+  | w :: ws => w + sumBranch ws
+
+def maxClusterPool : List Int → Int
+  | [] => 0
+  | [w] => w
+  | w :: u :: ws =>
+    let m := maxClusterPool (u :: ws)
+    if m ≤ w then w else m
+
+private theorem sumBranch_replicate (k : Nat) (w : Int) :
+    sumBranch (replicateBranch k w) = (k : Int) * w := by
+  induction k with
+  | zero => simp [replicateBranch, sumBranch]
+  | succ n ih =>
+    simp only [replicateBranch, sumBranch, ih]
+    rw [show ((n + 1 : Nat) : Int) = (n : Int) + 1 by omega, Int.add_mul, Int.one_mul]
+    omega
+
+private theorem maxClusterPool_replicate : ∀ (k : Nat) (w : Int),
+    1 ≤ k → maxClusterPool (replicateBranch k w) = w
+  | 0, _, hk => by omega
+  | 1, w, _ => rfl
+  | k + 2, w, _ => by
+    have ih := maxClusterPool_replicate (k + 1) w (by omega)
+    simp only [replicateBranch, maxClusterPool] at ih ⊢
+    rw [ih]
+    simp
+
 /-- Theorem 5 (Clone-Invariant Branchial Overlap Clustering & Superposed Branch Separation):
     (a) Naive clone-sum voting allows k identical clones of a weaker branch wA < wB to flip
-        the winner (witness: wA=2, wB=5, k=3 => 6 > 5).
-    (b) Branchial connected-component cluster pooling assigns clone-count-invariant weight
-        wA < wB regardless of clone multiplicity k >= 1.
+        the winner (witness: wA=2, wB=5, k=3 => sumBranch = 6 > 5).
+    (b) Recursive max-dedup branchial connected-component cluster pooling assigns exact
+        clone-count-invariant weight wA < wB for every clone multiplicity k >= 1.
     (c) Orthogonal superposed futures (<psiA, psiB> = 0) retain zero cross-overlap,
         preserving 2 distinct branch clusters without premature collapse. -/
 theorem branchial_clone_invariance_and_multi_cluster_superposition_separation :
     (3 * (2 : Int) > 5 ∧ (2 : Int) < 5) ∧
-    (∀ (k wA wB : Int), 1 ≤ k → 0 < wA → wA < wB →
-      let clusterPool := fun (_clones : Int) (w : Int) => w
-      clusterPool k wA < clusterPool 1 wB) ∧
+    (∀ (k : Nat) (wA wB : Int), 1 ≤ k → 0 < wA → wA < wB →
+      sumBranch (replicateBranch k wA) = (k : Int) * wA ∧
+      maxClusterPool (replicateBranch k wA) = wA ∧
+      maxClusterPool (replicateBranch k wA) < maxClusterPool (replicateBranch 1 wB)) ∧
     (∀ (psiA psiB : Vec4), dot4 psiA psiB = 0 → 0 < normSq4 psiA → 0 < normSq4 psiB →
       dot4 psiA psiB * dot4 psiA psiB = 0 ∧ 0 < normSq4 psiA * normSq4 psiB) := by
   refine ⟨by decide, ?_, ?_⟩
-  · intro k wA wB _ _ hlt
-    exact hlt
+  · intro k wA wB hk _ hlt
+    have hs := sumBranch_replicate k wA
+    have hA := maxClusterPool_replicate k wA hk
+    have hB : maxClusterPool (replicateBranch 1 wB) = wB := rfl
+    exact ⟨hs, hA, by omega⟩
   · intro psiA psiB horth ha hb
     rw [horth]
     exact ⟨by decide, Int.mul_pos ha hb⟩

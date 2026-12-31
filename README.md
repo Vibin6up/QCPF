@@ -152,7 +152,7 @@ python3 verify_qcpf.py
 # 2. Run all 24 standalone tests (Modules 1–27, full-stack closed-loop benchmark & hygiene)
 PYTHONPATH=. python3 -m unittest discover -s tests -v
 
-# 3. Run the unified QCPF v2.2.0 full-stack RTX 3090 / CPU benchmark + all 3 Chuklanov controls
+# 3. Run the unified QCPF v2.3.0 full-stack RTX 3090 / CPU benchmark + all 3 Chuklanov controls
 PYTHONPATH=. python3 benchmarks/bench_qcpf_full_stack.py
 ```
 
@@ -166,7 +166,7 @@ PYTHONPATH=. python3 benchmarks/bench_qcpf_full_stack.py
 | [`docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md`](docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md) | Clean-room `Sprints Q7–Q17+` (`Holofield v4.0–v5.1`) & `Sprints M5/T1–T3/v1.1–v1.2` (`Mote v0.5–v1.2`) handoff addendum: Modules 13–27 including Genomic-Ternary `768 B` / `0.75 B/cell`, Ozaki `MP-2S`, `2K-1` Hypergrid, Pascal Lax Gray, I8 packing/cubature/plasticity-safety, Quaternionic Hopf `S^4`, `MinCyc S^4`, Fermat-`65537` jet-ring, `24`-bucket Clifford, biphasic combinator tesseract & 3D laminar Lamb-helicity vorticity. |
 | [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib, zero-`native_decide` Lean `v4.14.0` proofs (`27` modules, `175` theorems) and `SPEC_LOCK.json`. |
 | [`verify_qcpf.py`](verify_qcpf.py) | Standalone `SPEC_LOCK.json` / `lake build` / live `#print axioms` verifier and overflow-safe PyTorch `SU(2)` helpers. |
-| [`benchmarks/bench_qcpf_full_stack.py`](benchmarks/bench_qcpf_full_stack.py) | Unified closed-loop `QCPF v2.2.0` GPU/CPU benchmark + all 3 Chuklanov matched-byte de-quantized controls. |
+| [`benchmarks/bench_qcpf_full_stack.py`](benchmarks/bench_qcpf_full_stack.py) | Unified closed-loop `QCPF v2.3.0` GPU/CPU benchmark + all 3 Chuklanov matched-byte de-quantized controls (real computed Markov, signed 84-node `Delta_5` cubature, dynamic viscous check, zero per-tick `.item()` syncs). |
 | [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `24`-test suite covering Lean lock, pure-kernel axiom audit, 4-mode+`native_decide` anti-vacuity, RTX 3090/CPU stress, Modules 1–27, full-stack benchmark & link hygiene. |
 | [`CITATION.cff`](CITATION.cff) · [`NOTICE`](NOTICE) · [`LICENSE`](LICENSE) | Machine-readable citation metadata, clean-room attributions, and Apache-2.0 license. |
 
@@ -179,11 +179,11 @@ PYTHONPATH=. python3 benchmarks/bench_qcpf_full_stack.py
   author      = {Rainwater, Michael},
   title       = {Biphasic Spinor--Soliton Possibility Fields: Unifying Classical Soliton Mechanics, Modular Cnoidal Gauge Forks, Open-Quantum Lindblad Collapse, and Bilateral Ephaptic Neurodynamics in Bounded-Memory Neural Networks},
   institution = {6upLabs / Vibin6up},
-  number      = {QCPF-v2.2.0},
+  number      = {QCPF-v2.3.0},
   year        = {2026},
   month       = dec,
-  note        = {GitHub Release v2.2.0; 27 zero-Mathlib, zero-native_decide Lean 4.14.0 modules (175 pure-kernel theorems), 24 verification suites, and unified full-stack benchmark},
-  url         = {https://github.com/Vibin6up/QCPF/releases/tag/v2.2.0}
+  note        = {GitHub Release v2.3.0; 27 zero-Mathlib, zero-native_decide Lean 4.14.0 modules (175 pure-kernel theorems, adversarial red-team tightened, meta_files locked), 24 verification suites, and unified full-stack benchmark},
+  url         = {https://github.com/Vibin6up/QCPF/releases/tag/v2.3.0}
 }
 ```
 

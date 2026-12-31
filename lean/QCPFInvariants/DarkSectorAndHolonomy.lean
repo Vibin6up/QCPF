@@ -87,10 +87,18 @@ theorem closed_loop_return_ne_erasure :
       { w := 16, x := 0, y := 0, z := 0 } := by
   decide
 
-/-- Jia saddle-escape step-angle cone: clamping ||w||^2 <= 1 guarantees cos(theta/2) >= 0 (|theta| <= pi/2 < pi). -/
+/-- Jia saddle-escape step-angle cone: clamping ||w||^2 <= 1 guarantees cos(theta/2) >= 0
+    (i.e. SO(3) rotation |theta| <= pi, keeping Cayley rotors on the positive-scalar hemisphere). -/
 theorem jia_cone_half_pi_safe (w2_num w2_den : Int)
     (hpos : 0 ≤ w2_num) (hden : 0 < w2_den) (hclamp : w2_num ≤ w2_den) :
-    0 ≤ w2_den - w2_num ∧ w2_den ≤ w2_den + w2_num ∧ 0 < w2_den + w2_num := by
+    0 ≤ w2_den - w2_num ∧
+    w2_den ≤ w2_den + w2_num ∧
+    0 < w2_den + w2_num ∧
+    (∀ wx wy wz : Int, wx * wx + wy * wy + wz * wz ≤ 1 → 0 ≤ (cayleyNum wx wy wz).w) := by
+  refine ⟨by omega, by omega, by omega, ?_⟩
+  intro wx wy wz hle
+  unfold cayleyNum
+  dsimp only
   omega
 
 -- Concrete anti-vacuity witnesses

@@ -177,13 +177,33 @@ theorem joint_quartic_lg4_exact_gradient_and_lyapunov
     overshoot for every spike x and k >= 0 while preserving strictly positive denominator
     1 <= 1 + alpha * k * q4; raw explicit cubic at (k=1, x=2) overshoots to -6 (|x1|^2 > |x0|^2). -/
 theorem rational_saturating_phi4_cures_period2_overshoot
-    (x k alpha q4 : Int) (hpos : 0 ≤ alpha * k * q4) :
+    (x k alpha q4 : Int) (hk : 0 ≤ k) (hpos : 0 ≤ alpha * k * q4) :
     x * (1 + k * x * x) - k * x * x * x = x ∧
     (x * (1 + k * x * x) - k * x * x * x) * x = x * x ∧
+    1 ≤ 1 + k * x * x ∧
+    x * x ≤ (x * (1 + k * x * x)) * (x * (1 + k * x * x)) ∧
     1 ≤ 1 + alpha * k * q4 ∧
     (2 - 1 * 2 * 2 * 2 : Int) = -6 ∧
     (2 * 2 : Int) < (-6) * (-6) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  have hx2_nn : 0 ≤ x * x := by
+    by_cases h : x < 0
+    · have hp : 0 ≤ (-x) * (-x) := Int.mul_nonneg (by omega) (by omega)
+      rw [Int.neg_mul_neg] at hp; exact hp
+    · exact Int.mul_nonneg (by omega) (by omega)
+  have hden_ge1 : 1 ≤ 1 + k * x * x := by
+    have hkxx : 0 ≤ k * (x * x) := Int.mul_nonneg hk hx2_nn
+    rw [Int.mul_assoc]; omega
+  have hno_over : x * x ≤ (x * (1 + k * x * x)) * (x * (1 + k * x * x)) := by
+    have hsq_ge1 : 1 ≤ (1 + k * x * x) * (1 + k * x * x) := by
+      have hm := Int.mul_le_mul hden_ge1 hden_ge1 (by decide : (0 : Int) ≤ 1) (by omega)
+      simpa using hm
+    have hmul := Int.mul_le_mul_of_nonneg_left hsq_ge1 hx2_nn
+    have hrew : (x * x) * ((1 + k * x * x) * (1 + k * x * x)) =
+        (x * (1 + k * x * x)) * (x * (1 + k * x * x)) := by
+      simp only [Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
+    rw [Int.mul_one, hrew] at hmul
+    exact hmul
+  refine ⟨?_, ?_, hden_ge1, hno_over, ?_, ?_, ?_⟩
   · simp only [Int.sub_eq_add_neg, Int.mul_add, Int.mul_one, Int.mul_comm, Int.mul_left_comm,
       Int.mul_assoc]
     omega

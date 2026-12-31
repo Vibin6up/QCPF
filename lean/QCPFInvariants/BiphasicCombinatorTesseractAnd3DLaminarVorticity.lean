@@ -201,7 +201,7 @@ private theorem stepSBI_preserves_evalM2 (env : Nat → Bool) {t t' : CTerm} (h 
       proving non-commutative permutation +C is unreachable from {S,B,I}.
     - Phase-II Collapse (W=1: +K): S K K x reduces in 2 steps to x via erased branch (K x). -/
 theorem nonerasing_w0_three_axis_conservation_cube_independence
-    (v : Nat) (env : Nat → Bool) (x y z : CTerm) (t t' : CTerm) :
+    (v : Nat) (env : Nat → Bool) (x t t' : CTerm) :
     (StepNoK t t' → hasVar v t = true → hasVar v t' = true) ∧
     (StepSK (.app (.app .K (.var 0)) (.var 1)) (.var 0) ∧
       hasVar 1 (.app (.app .K (.var 0)) (.var 1)) = true ∧ hasVar 1 (.var 0) = false) ∧
@@ -218,12 +218,11 @@ theorem nonerasing_w0_three_axis_conservation_cube_independence
       StepSK (.app (.app .K x) (.app .K x)) x) ∧
     (hasVar 1 (.app (.app (.app .C (.var 0)) (.var 1)) (.var 2)) = true ∧
       evalM2 (fun n => n == 1) (.app (.app (.app .B (.var 0)) (.var 1)) (.var 2)) =
-      evalM2 (fun n => n == 1) (.app (.var 0) (.app (.var 1) (.var 2))) ∧
-      y = y ∧ z = z) := by
+      evalM2 (fun n => n == 1) (.app (.var 0) (.app (.var 1) (.var 2)))) := by
   refine ⟨stepNoK_preserves_hasVar v, ⟨StepSK.k _ _, rfl, rfl⟩,
     stepSBC_preserves_isApp, ⟨StepNoK.i _, rfl, rfl⟩,
     stepSBI_preserves_evalM2 env, ⟨StepNoK.c _ _ _, rfl, rfl⟩,
-    ⟨StepSK.s _ _ _, StepSK.k _ _⟩, ⟨rfl, rfl, rfl, rfl⟩⟩
+    ⟨StepSK.s _ _ _, StepSK.k _ _⟩, ⟨rfl, rfl⟩⟩
 
 /-! ### 3. Pure-`S` Böhm-Tree Morphologies & `O(|t|)` Finite `S`-Algebra Soundness -/
 
@@ -451,7 +450,7 @@ private theorem le_of_pow4_le_nonneg {a b : Int} (ha : 0 ≤ a) (hb : 0 ≤ b)
     viscous absorption stability floor (C4 * E * Y <= nu^4 => S <= nu * Z, zero blowup). -/
 theorem polynomial_sos_young_34_14_and_3d_viscous_absorption_floor
     (u v S Y Z E nu C4 : Int)
-    (hS : 0 ≤ S) (hY : 0 ≤ Y) (hZ : 0 ≤ Z) (_hE : 0 ≤ E) (hnu : 0 ≤ nu) (hC4 : 0 ≤ C4)
+    (hS : 0 ≤ S) (hY : 0 ≤ Y) (hZ : 0 ≤ Z) (hnu : 0 ≤ nu) (hC4 : 0 ≤ C4)
     (hStretch : S * S * S * S ≤ C4 * (Y * Y * Y) * (Z * Z * Z))
     (hPoincare : Y * Y ≤ E * Z)
     (hSmallData : C4 * E * Y ≤ nu * nu * nu * nu) :
@@ -625,25 +624,32 @@ theorem principal_strain_eigenframe_krylov_chirality_volume_bound
 
 /-- Theorem 7: Lamb vector x = w x u is orthogonal to both w and u, satisfies exact norm
     |x|^2 = W*V - H^2 >= 0 (Beltrami helical soliton lock iff W*V = H^2), triple product
-    w x (w x u) = H*w - W*u, and weighted V4 Lamb-ellipse projection bound with exact gap
-    W*(a*F - b*J)^2. -/
+    w x (w x u) = H*w - W*u, unconditional transverse-plane V4 Lamb-ellipse identity
+    J^2 + W*F^2 = Xperp^2 * Dperp (zero assumed hEll hypothesis), and weighted projection
+    bound with exact gap W*(a*F - b*J)^2. -/
 theorem lamb_vector_helicity_ellipse_and_beltrami_soliton_lock
-    (w u : Vec3) (a b J F X D : Int)
-    (hWnn : 0 ≤ vNormSq w)
-    (hEll : J * J + vNormSq w * (F * F) = X * X * D) :
+    (w u : Vec3) (s1 s2 x1 x2 a b : Int) :
     let W := vNormSq w
     let V := vNormSq u
     let H := vDot w u
     let x := vCross w u
+    let Xperp := x1 * x1 + W * (x2 * x2)
+    let Dperp := s1 * s1 + W * (s2 * s2)
+    let c := x1 * x1 - W * (x2 * x2)
+    let d := 2 * x1 * x2
+    let J := s1 * c + W * s2 * d
+    let F := s2 * c - s1 * d
     vDot w x = 0 ∧
     vDot u x = 0 ∧
     vNormSq x = W * V - H * H ∧
     0 ≤ W * V - H * H ∧
     (vNormSq x = 0 ↔ W * V = H * H) ∧
     vCross w x = vSub (vScale H w) (vScale W u) ∧
+    J * J + W * (F * F) = (Xperp * Xperp) * Dperp ∧
     (a * J + b * W * F) * (a * J + b * W * F) + W * ((a * F - b * J) * (a * F - b * J)) =
-      (a * a + W * (b * b)) * (X * X * D) ∧
-    (a * J + b * W * F) * (a * J + b * W * F) ≤ (a * a + W * (b * b)) * (X * X * D) := by
+      (a * a + W * (b * b)) * ((Xperp * Xperp) * Dperp) ∧
+    (a * J + b * W * F) * (a * J + b * W * F) ≤
+      (a * a + W * (b * b)) * ((Xperp * Xperp) * Dperp) := by
   dsimp only
   have hOrthW : vDot w (vCross w u) = 0 := by
     cases w; cases u
@@ -670,19 +676,59 @@ theorem lamb_vector_helicity_ellipse_and_beltrami_soliton_lock
       Int.sub_eq_add_neg, Int.mul_add, Int.add_mul, Int.neg_mul, Int.mul_neg, Int.neg_neg,
       Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
     exact ⟨by omega, by omega, by omega⟩
-  let W := vNormSq w
-  have hProj :
-      (a * J + b * W * F) * (a * J + b * W * F) + W * ((a * F - b * J) * (a * F - b * J)) =
-      (a * a + W * (b * b)) * (J * J + W * (F * F)) := by
+  have hWnn : 0 ≤ vNormSq w := by
+    unfold vNormSq vDot
+    have h1 := sq_nonneg_int w.x
+    have h2 := sq_nonneg_int w.y
+    have h3 := sq_nonneg_int w.z
+    omega
+  have hDouble :
+      (x1 * x1 - vNormSq w * (x2 * x2)) * (x1 * x1 - vNormSq w * (x2 * x2)) +
+      vNormSq w * ((2 * x1 * x2) * (2 * x1 * x2)) =
+      (x1 * x1 + vNormSq w * (x2 * x2)) * (x1 * x1 + vNormSq w * (x2 * x2)) := by
+    have h2 : 2 * x1 * x2 = x1 * x2 + x1 * x2 := by rw [Int.mul_assoc, two_mul_eq]
+    rw [h2]
     simp only [Int.sub_eq_add_neg, Int.mul_add, Int.add_mul, Int.neg_mul, Int.mul_neg,
       Int.neg_neg, Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
     omega
-  rw [hEll] at hProj
-  have hGapNN : 0 ≤ W * ((a * F - b * J) * (a * F - b * J)) :=
+  have hBrahma : ∀ (W p1 p2 q1 q2 : Int),
+      (p1 * q1 + W * p2 * q2) * (p1 * q1 + W * p2 * q2) +
+      W * ((p2 * q1 - p1 * q2) * (p2 * q1 - p1 * q2)) =
+      (q1 * q1 + W * (q2 * q2)) * (p1 * p1 + W * (p2 * p2)) := by
+    intro W p1 p2 q1 q2
+    simp only [Int.sub_eq_add_neg, Int.mul_add, Int.add_mul, Int.neg_mul, Int.mul_neg,
+      Int.neg_neg, Int.mul_assoc, Int.mul_left_comm, Int.mul_comm]
+    omega
+  have hEll := hBrahma (vNormSq w) s1 s2 (x1 * x1 - vNormSq w * (x2 * x2)) (2 * x1 * x2)
+  rw [hDouble] at hEll
+  have hProj2 :
+      (a * (s1 * (x1 * x1 - vNormSq w * (x2 * x2)) + vNormSq w * s2 * (2 * x1 * x2)) +
+        b * vNormSq w * (s2 * (x1 * x1 - vNormSq w * (x2 * x2)) - s1 * (2 * x1 * x2))) *
+      (a * (s1 * (x1 * x1 - vNormSq w * (x2 * x2)) + vNormSq w * s2 * (2 * x1 * x2)) +
+        b * vNormSq w * (s2 * (x1 * x1 - vNormSq w * (x2 * x2)) - s1 * (2 * x1 * x2))) +
+      vNormSq w * ((a * (s2 * (x1 * x1 - vNormSq w * (x2 * x2)) - s1 * (2 * x1 * x2)) -
+        b * (s1 * (x1 * x1 - vNormSq w * (x2 * x2)) + vNormSq w * s2 * (2 * x1 * x2))) *
+      (a * (s2 * (x1 * x1 - vNormSq w * (x2 * x2)) - s1 * (2 * x1 * x2)) -
+        b * (s1 * (x1 * x1 - vNormSq w * (x2 * x2)) + vNormSq w * s2 * (2 * x1 * x2)))) =
+      (a * a + vNormSq w * (b * b)) *
+      ((x1 * x1 + vNormSq w * (x2 * x2)) * (x1 * x1 + vNormSq w * (x2 * x2)) *
+        (s1 * s1 + vNormSq w * (s2 * s2))) := by
+    have hp := hBrahma (vNormSq w) a b
+      (s1 * (x1 * x1 - vNormSq w * (x2 * x2)) + vNormSq w * s2 * (2 * x1 * x2))
+      (s2 * (x1 * x1 - vNormSq w * (x2 * x2)) - s1 * (2 * x1 * x2))
+    have hflip : ∀ p q : Int, (p - q) * (p - q) = (q - p) * (q - p) := fun p q => by
+      simp only [Int.sub_eq_add_neg, Int.mul_add, Int.add_mul, Int.neg_mul, Int.mul_neg,
+        Int.neg_neg, Int.mul_comm]
+      omega
+    rw [Int.mul_comm b (vNormSq w), hflip]
+    rw [hp, hEll]
+    exact Int.mul_comm _ _
+  have hGapNN : 0 ≤ vNormSq w * ((a * (s2 * (x1 * x1 - vNormSq w * (x2 * x2)) - s1 * (2 * x1 * x2)) -
+      b * (s1 * (x1 * x1 - vNormSq w * (x2 * x2)) + vNormSq w * s2 * (2 * x1 * x2))) *
+      (a * (s2 * (x1 * x1 - vNormSq w * (x2 * x2)) - s1 * (2 * x1 * x2)) -
+      b * (s1 * (x1 * x1 - vNormSq w * (x2 * x2)) + vNormSq w * s2 * (2 * x1 * x2)))) :=
     Int.mul_nonneg hWnn (sq_nonneg_int _)
-  refine ⟨hOrthW, hOrthU, hNormX, hNN, ⟨by omega, by omega⟩, hTriple, hProj, ?_⟩
-  change (a * J + b * W * F) * (a * J + b * W * F) ≤ (a * a + W * (b * b)) * (X * X * D)
-  omega
+  exact ⟨hOrthW, hOrthU, hNormX, hNN, ⟨by omega, by omega⟩, hTriple, hEll, hProj2, by omega⟩
 
 /-! ### 8. Pure-Kernel Exact Witnesses for V1, V2, V3 & V4 Trace-Free 3D Gradients -/
 

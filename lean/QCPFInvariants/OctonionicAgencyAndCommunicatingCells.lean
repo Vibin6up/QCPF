@@ -479,7 +479,7 @@ theorem born_marginal_preserving_transverse_steering_and_equator_slack_peak :
       ((s == s0) && (g s == g s0)) = (s == s0)) ∧
     (∀ (k p d : Int),
       (p + d) + (p - d) = 2 * p ∧
-      (0 ≤ k → 0 ≤ p → p ≤ 2 * k → 0 ≤ p + d → p + d ≤ 2 * k → 0 ≤ p - d → p - d ≤ 2 * k →
+      (0 ≤ p + d → p + d ≤ 2 * k → 0 ≤ p - d → p - d ≤ 2 * k →
         d ≤ p ∧ -d ≤ p ∧ d ≤ 2 * k - p ∧ -d ≤ 2 * k - p ∧ d ≤ k ∧ -d ≤ k ∧
         (p = 0 → d = 0) ∧ (p = 2 * k → d = 0))) ∧
     (∀ (k p : Int), 0 ≤ k →
@@ -498,7 +498,7 @@ theorem born_marginal_preserving_transverse_steering_and_equator_slack_peak :
     · simp [hs]
   · intro k p d
     refine ⟨by omega, ?_⟩
-    intro hk hp0 hp2 hpd0 hpd2 hmd0 hmd2
+    intro hpd0 hpd2 hmd0 hmd2
     exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
   · intro k p hk
     constructor <;> intro h <;> omega
@@ -572,26 +572,44 @@ structure J3OctState where
   x13 : Oct8
   deriving DecidableEq, Repr
 
-def rank1Proj1 (X : J3OctState) : J3OctState :=
-  { d1 := X.d1, d2 := 0, d3 := 0, x12 := oZero, x23 := oZero, x13 := oZero }
+/-- Diagonal 3x3 projector conjugation `P * X * P` on `3x3` Hermitian octonionic qutrit states. -/
+def applyDiagProj3 (p1 p2 p3 : Int) (X : J3OctState) : J3OctState :=
+  { d1 := p1 * X.d1 * p1
+    d2 := p2 * X.d2 * p2
+    d3 := p3 * X.d3 * p3
+    x12 := oScale (p1 * p2) X.x12
+    x23 := oScale (p2 * p3) X.x23
+    x13 := oScale (p1 * p3) X.x13 }
 
-def rank2Negate3 (X : J3OctState) : J3OctState :=
-  { d1 := X.d1, d2 := X.d2, d3 := 0, x12 := X.x12, x23 := oZero, x13 := oZero }
+private theorem oScale_zero (u : Oct8) : oScale 0 u = oZero := by
+  cases u with | mk lo hi =>
+  cases lo; cases hi
+  simp [oScale, qScale, oZero, qZero]
 
-def rank2Negate2 (X : J3OctState) : J3OctState :=
-  { d1 := X.d1, d2 := 0, d3 := X.d3, x12 := oZero, x23 := oZero, x13 := X.x13 }
+private theorem oScale_one (u : Oct8) : oScale 1 u = u := by
+  cases u with | mk lo hi =>
+  cases lo; cases hi
+  simp [oScale, qScale]
+
+def rank1Proj1 (X : J3OctState) : J3OctState := applyDiagProj3 1 0 0 X
+
+def rank2Negate3 (X : J3OctState) : J3OctState := applyDiagProj3 1 1 0 X
+
+def rank2Negate2 (X : J3OctState) : J3OctState := applyDiagProj3 1 0 1 X
 
 /-- Theorem 3 (Qutrit Rank-2 Coherent Negation Preserves Face vs. Rank-1 Erasure):
-    For any `3x3` Hermitian octonionic qutrit state `X`, a sharp rank-1 projection erases all
-    three off-diagonal 8D coherences in one step, whereas a rank-2 coherent negation filter
-    (`I_3 - Pi_3`) is idempotent and preserves the entire `x12` octonionic face. Two sequential
-    orthogonal rank-2 negations collapse cleanly onto rank-1. -/
+    For any `3x3` Hermitian octonionic qutrit state `X`, diagonal conjugation `P * X * P` by the
+    sharp rank-1 projector `diag(1,0,0)` erases all three off-diagonal 8D coherences in one step,
+    whereas rank-2 coherent negation `diag(1,1,0)` (`I_3 - Pi_3`) is idempotent and preserves the
+    entire `x12` octonionic face. Two sequential orthogonal rank-2 negations collapse to rank-1. -/
 theorem qutrit_rank2_coherent_negation_preserves_face_vs_rank1_erasure (X : J3OctState) :
     ((rank1Proj1 X).x12 = oZero ∧ (rank1Proj1 X).x23 = oZero ∧ (rank1Proj1 X).x13 = oZero) ∧
     (rank2Negate3 X).x12 = X.x12 ∧
     rank2Negate3 (rank2Negate3 X) = rank2Negate3 X ∧
     rank2Negate2 (rank2Negate3 X) = rank1Proj1 X := by
-  refine ⟨⟨rfl, rfl, rfl⟩, rfl, rfl, rfl⟩
+  cases X
+  simp only [rank1Proj1, rank2Negate3, rank2Negate2, applyDiagProj3,
+    Int.mul_zero, Int.zero_mul, Int.mul_one, Int.one_mul, oScale_zero, oScale_one, and_self]
 
 /-- Theorem 4 (Logarithmic 3->7 Fano Frame Lock, 480x Collapse & 7D Lagrange-Killing Identity):
     (a) The 3-axis Cayley triple `(e1, e2, e4)` generates all remaining imaginary units via
@@ -670,7 +688,7 @@ theorem shared_operator_communicating_cells_rank1_tract_vs_pooled_bottleneck :
 theorem zero_sfu_future_obligation_potential_epistemic_debt_monotonicity :
     (let vNum := fun (q : Int) (tie2 : Bool) => 300 * (q - 1) + if tie2 then 42 * q else 0
      vNum 1 false = 0 ∧ vNum 2 true = 384 ∧ ∀ c : Int, c < 384 → c + vNum 1 false < 0 + vNum 2 true) ∧
-    (∀ q1 q2 : Int, 1 ≤ q1 → q1 < q2 →
+    (∀ q1 q2 : Int, q1 < q2 →
       3 * (q1 - 1) * q2 < 3 * (q2 - 1) * q1 ∧
       3 * (q2 - 1) * q1 - 3 * (q1 - 1) * q2 = 3 * (q2 - q1)) ∧
     (∀ p1 p2 p3 m : Int, 0 ≤ p1 → 0 ≤ p2 → 0 ≤ p3 → p1 + p2 + p3 = m →
@@ -679,7 +697,7 @@ theorem zero_sfu_future_obligation_potential_epistemic_debt_monotonicity :
       3 * (m * m - (p1 * p1 + p2 * p2 + p3 * p3)) ≤ 2 * (m * m)) ∧
     (∀ m : Int, m * m - (m * m + 0 * 0 + 0 * 0) = 0) := by
   refine ⟨⟨by decide, by decide, by intro c hc; dsimp; omega⟩, ?_, ?_, ?_⟩
-  · intro q1 q2 h1 hlt
+  · intro q1 q2 hlt
     have hdiff : 3 * (q2 - 1) * q1 - 3 * (q1 - 1) * q2 = 3 * (q2 - q1) := by
       simp only [Int.sub_eq_add_neg, Int.mul_add, Int.add_mul, Int.mul_neg, Int.neg_mul,
         Int.mul_comm, Int.mul_left_comm, Int.mul_assoc]
@@ -724,7 +742,7 @@ theorem okham_reflected_second_arm_angular_momentum_scale_lock_and_binomial_tail
       delta2 * delta2 = e2 * e2 - (m * m) * (m * m) ∧
       delta2 * delta2 = (g * g) * (2 * (m * m) + g * g) ∧
       (0 ≤ x → 0 ≤ y → (delta2 = 0 ↔ x = y))) ∧
-    (∀ x y : Int, 0 < y → y < x → 2 * x * y < x * x + y * y) ∧
+    (∀ x y : Int, y < x → 2 * x * y < x * x + y * y) ∧
     ((1 - 4 + 6 - 4 + 1 : Int) = 0 ∧
      (0 - 4 * 1 + 6 * 2 - 4 * 3 + 4 : Int) = 0 ∧
      (0 - 4 * 1 + 6 * 4 - 4 * 9 + 16 : Int) = 0 ∧
@@ -800,7 +818,7 @@ theorem okham_reflected_second_arm_angular_momentum_scale_lock_and_binomial_tail
         rw [hfac] at hprod_ne
         exact False.elim (hprod_ne hd)
     · intro heq; subst heq; omega
-  · intro x y _ hlt
+  · intro x y hlt
     have hs : 0 < (x - y) * (x - y) := Int.mul_pos (by omega) (by omega)
     have hg : (x - y) * (x - y) = x * x + y * y - 2 * x * y := by
       rw [show (x - y) * (x - y) = x * x - x * y - y * x + y * y by

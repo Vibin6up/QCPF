@@ -18,7 +18,7 @@ limitations under the License.
 
 **Author:** Michael Rainwater  
 **Authoring Workspace:** [`Vibin6up/QCPF`](https://github.com/Vibin6up/QCPF) — Quantum–Classical Possibility Fields (Applied Implementation Workspace: `Vibin6up/Holofield`)  
-**Document Type:** Formal Unifying Theoretical Paper (Release `v2.2.0` — Complete 27-Module / 175-Theorem Pure-Kernel Lock for `Holofield v5.1+` & `Mote v1.2`)  
+**Document Type:** Formal Unifying Theoretical Paper (Release `v2.3.0` — Adversarial Red-Team Tightened 27-Module / 175-Theorem Pure-Kernel Lock for `Holofield v5.3+` & `Mote v1.3`)  
 **Date:** December 30, 2026  
 **Companion Implementation Specifications (in `Vibin6up/Holofield`):** [`MISSION.md`](https://github.com/Vibin6up/Holofield/blob/main/MISSION.md) · [`BLUEPRINT.md`](https://github.com/Vibin6up/Holofield/blob/main/BLUEPRINT.md) · [`QUANTUM_HOLOFIELD_MASTER_BUILD.md`](https://github.com/Vibin6up/Holofield/blob/main/QUANTUM_HOLOFIELD_MASTER_BUILD.md)  
 **Epistemic Status:** Strictly functional mathematical unification and testable computational priors. Makes **zero** claims of machine consciousness and **zero** claims of unshielded macroscopic ionic qubits in wet biological cortex.  
@@ -512,7 +512,7 @@ Completing `QCPF v2.0.0`, [`HypergridPascalGrayAndAnchoring.lean`](../lean/QCPFI
 3. **Clamped Lower-Triangular PL Shear Bijection (`arXiv:2612.47110v1`, Ch. 22.3):** Division-free unitriangular shears $x_i \mapsto x_i + \sum_{j<i} s_{ij}\,\mathrm{clamp}_{[-r,r]}(x_j)$ are exact two-sided bijections bounding collar displacement inside $[-r, r]$ to restore generic flag-transversality on piecewise-linear polytopes for 1-step cortical sheaf gluing.
 4. **Source-Positive DAG Anchoring & Wave-Front Schedule Invariance (`arXiv:2612.47110v1`, Ch. 6.4–6.6):** Strict positive depth descent rules out cycles and 3D disconnected floating subgraphs, while associative parallel wave-front layerings guarantee schedule-invariant reduction outputs.
 5. **Characteristic-`2` Center-Collapse Obstruction vs. Odd-Radix Ternary (`TPColor/categorical-local-langlands-conjecture`, `PGL2AtTwo` principle):** Mod-`2` merges the scalar identity into traceless $\mathfrak{sl}_2$ (`tr(I_2) = 0 mod 2`), turning every trace-zero $2\times 2$ matrix degenerate ($\mathrm{tr}(M^2) - \det M \equiv 0 \pmod 2$), whereas odd-radix Genomic-Ternary (`mod 3`, `2` invertible) preserves `tr(I_2) = 2 != 0`; 2-block parabolic Koszul parity sign $(-1)^{p_2(x+p_1)}$ is a strict involution.
-6. **Overnight `192 GiB` Full-`NF4` `86.11B` & Single-PC `128 GiB` `86.11B` Unlocks:** Full lossless `6 B/n` `NF4` across all `17.08B` cortical/subcortical neurons + `0.75 B/cell` `69.03B` cerebellum (`128.30 GiB`) exceeds `64 + 64` available RAM (`~109 GiB`) but fits inside `128 + 64 = 192 GiB` (`~173 GiB` available) with **`~44 GiB` free headroom**; meanwhile, solo single-PC `86.11B` Genomic-Ternary (`88.25 GiB`) fits inside a single `128 GiB` `6upLabs PC` (`~113 GiB` available) with **`~24 GiB` free headroom**.
+6. **Overnight `192 GiB` Full-`NF4` `86.11B` & Single-PC `128 GiB` `86.11B` Unlocks:** Full lossless `6 B/n` `NF4` across all `17.08B` cortical/subcortical neurons + `0.75 B/cell` `69.03B` cerebellum (`128.30 GiB`) exceeds `64 + 64` available RAM (`~109 GiB`) but fits inside `128 + 64 = 192 GiB` (`~173 GiB` available) with **`~44 GiB` free headroom**; meanwhile, solo single-PC `86.11B` Genomic-Ternary (`1× 3090`, `20.5 GiB` VRAM = `1.375B` hot, `15.705B` warm cortical + `69.03B` cerebellum = **`92.10 GiB <= 93 GiB`**) fits inside a single `128 GiB` `6upLabs PC` (`~113 GiB` available) with **`~20 GiB` free headroom**.
 
 ### 6.14 Half-Address Zero-Carry Packing, Plasticity Safety, 84-Node `Δ_5` Cubature, Bilateral Quaternionic Hopf `S^4`, `MinCyc S^4` & Fermat-`65537` Jet-Ring (`QCPF v2.1.0`)
 
@@ -744,11 +744,11 @@ This work builds directly on open research and clean-room conceptual foundations
   author      = {Rainwater, Michael},
   title       = {Biphasic Spinor--Soliton Possibility Fields: Unifying Classical Soliton Mechanics, Modular Cnoidal Gauge Forks, Open-Quantum Lindblad Collapse, and Bilateral Ephaptic Neurodynamics in Bounded-Memory Neural Networks},
   institution = {6upLabs / Vibin6up},
-  number      = {QCPF-v2.2.0},
+  number      = {QCPF-v2.3.0},
   year        = {2026},
   month       = dec,
-  note        = {GitHub Release v2.2.0; 27 zero-Mathlib, zero-native_decide Lean 4.14.0 modules (175 pure-kernel theorems), 24 verification suites, and unified full-stack benchmark},
-  url         = {https://github.com/Vibin6up/QCPF/releases/tag/v2.2.0}
+  note        = {GitHub Release v2.3.0; 27 zero-Mathlib, zero-native_decide Lean 4.14.0 modules (175 pure-kernel theorems, adversarial red-team tightened, meta_files locked), 24 verification suites, and unified full-stack benchmark},
+  url         = {https://github.com/Vibin6up/QCPF/releases/tag/v2.3.0}
 }
 ```
 

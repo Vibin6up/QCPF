@@ -131,21 +131,18 @@ def eProj (w : Int × Int) : Int × Int := (w.1, 0)
 def augProj (w : Int × Int) : Int × Int := (0, w.2)
 
 theorem augmentation_ideal_vacuum_guard_zero_hallucination_and_exact_differential
-    (w : Int × Int) (kd kh : Int)
+    (w : Int × Int)
     (d h : Int × Int → Int × Int)
     (hdVac : d (1, 0) = (0, 0))
-    (hdNoVac : ∀ u, (d u).1 = 0) :
+    (hdNoVac : ∀ u, (d u).1 = 0)
+    (hh0 : h (0, 0) = (0, 0)) :
     (eProj (eProj w) = eProj w ∧
      augProj (augProj w) = augProj w ∧
      eProj (augProj w) = (0, 0)) ∧
-    (kd * (augProj w).2 = kd * w.2 ∧ kh * (augProj w).2 = kh * w.2) ∧
-    ((d (h (1, 0))).1 + (h (d (1, 0))).1 ≠ 1 ∨ (h (0, 0)).1 = 1) := by
-  refine ⟨⟨rfl, rfl, rfl⟩, ⟨rfl, rfl⟩, ?_⟩
-  by_cases hh : (h (0, 0)).1 = 1
-  · exact Or.inr hh
-  · left
-    rw [hdVac, hdNoVac]
-    omega
+    ((d (h (1, 0))).1 + (h (d (1, 0))).1 ≠ 1) := by
+  refine ⟨⟨rfl, rfl, rfl⟩, ?_⟩
+  rw [hdVac, hh0, hdNoVac]
+  decide
 
 /-! ### 7. Transport-Before-Averaging, Skew Phase Lock, Schur Offset & Non-Nilpotent Resolvent -/
 

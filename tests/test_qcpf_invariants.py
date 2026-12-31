@@ -100,6 +100,32 @@ class TestQCPFInvariants(unittest.TestCase):
             code_only = re.sub(r"--.*", "", code_with_placeholder)
             self.assertIsNotNone(re.search(r"\bsorry\b", code_only))
 
+            # 2b. String-literal "/-" comment-stripper immunity + opaque/elab/#eval/lakefile tamper rejection
+            for label, snippet in (
+                ("str_escape", '\ndef trap : String := "/-"\ntheorem planted_esc : 1 = 1 := by native_decide\n'),
+                ("opaque", "\nopaque badOpaque : Nat\n"),
+                ("eval", "\n#eval 1 + 1\n"),
+                ("elab", "\nelab \"bad\" : tactic => pure ()\n"),
+            ):
+                nd_mod.write_text(orig + snippet, encoding="utf-8")
+                lk = json.loads((tmp / "SPEC_LOCK.json").read_text(encoding="utf-8"))
+                lk["files"]["CnoidalQuadrature.lean"] = hashlib.sha256(nd_mod.read_bytes()).hexdigest()
+                if "planted_esc" in snippet:
+                    lk["theorems"]["CnoidalQuadrature.lean"] = lk["theorems"]["CnoidalQuadrature.lean"] + ["planted_esc"]
+                (tmp / "SPEC_LOCK.json").write_text(json.dumps(lk), encoding="utf-8")
+                chk = verify_spec_lock(lean_dir=tmp, require_theorems=True, require_olean=False)
+                self.assertFalse(chk["ok"], f"Failed to reject {label}: {chk}")
+            # lakefile.lean tamper rejection via meta_files SHA-256
+            cq.write_text(orig, encoding="utf-8")
+            (tmp / "SPEC_LOCK.json").write_text(json.dumps(lock), encoding="utf-8")
+            lf_path = tmp / "lakefile.lean"
+            lf_orig = lf_path.read_text(encoding="utf-8")
+            lf_path.write_text(lf_orig + "\n-- tampered\n", encoding="utf-8")
+            lf_res = verify_spec_lock(lean_dir=tmp, require_theorems=True, require_olean=False)
+            self.assertFalse(lf_res["ok"])
+            self.assertIn("lakefile.lean", str(lf_res["reason"]))
+            lf_path.write_text(lf_orig, encoding="utf-8")
+
             # 3. Missing theorem detection even when SHA-256 is re-signed
             renamed = orig.replace("theorem stereographic_quadrature_unit", "theorem stereographic_renamed", 1)
             cq.write_text(renamed, encoding="utf-8")
