@@ -11,7 +11,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Standalone Lean 4.14.0 SPEC_LOCK verifier & pure-PyTorch SU(2) reference helpers for QCPF."""
+"""Standalone Lean 4.14.0 SPEC_LOCK + pure-kernel axiom verifier & pure-PyTorch SU(2) helpers for QCPF."""
 
 from __future__ import annotations
 
@@ -22,10 +22,61 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Dict
+from typing import Dict, List
 
 REPO_ROOT: Path = Path(__file__).resolve().parent
 DEFAULT_LEAN_DIR: Path = REPO_ROOT / "lean" / "QCPFInvariants"
+
+BANNED_LEAN_TOKENS = (
+    "sorry",
+    "admit",
+    "axiom",
+    "unsafe",
+    "extern",
+    "implemented_by",
+    "native_decide",
+    "bv_decide",
+    "set_option",
+    "partial",
+)
+
+ALLOWED_LEAN_AXIOMS = frozenset({"propext", "Quot.sound", "Classical.choice"})
+
+
+def strip_lean_comments(txt: str) -> str:
+    """Strip nested Lean 4 block comments (`/- ... -/`) and line comments (`-- ...`)."""
+    out: List[str] = []
+    i = 0
+    n = len(txt)
+    depth = 0
+    while i < n:
+        ch2 = txt[i : i + 2]
+        if ch2 == "/-":
+            depth += 1
+            i += 2
+        elif ch2 == "-/" and depth > 0:
+            depth -= 1
+            i += 2
+        elif depth == 0 and ch2 == "--":
+            j = txt.find("\n", i)
+            i = n if j == -1 else j
+        elif depth == 0:
+            out.append(txt[i])
+            i += 1
+        else:
+            i += 1
+    return "".join(out)
+
+
+def _extract_lakefile_roots(target_dir: Path) -> List[str]:
+    lf = target_dir / "lakefile.lean"
+    if not lf.exists():
+        return []
+    code = strip_lean_comments(lf.read_text(encoding="utf-8"))
+    m = re.search(r"roots\s*:=\s*#\[([^\]]*)\]", code, flags=re.DOTALL)
+    if not m:
+        return []
+    return re.findall(r"`([A-Za-z0-9_]+)", m.group(1))
 
 
 def verify_spec_lock(
@@ -33,7 +84,7 @@ def verify_spec_lock(
     require_theorems: bool = True,
     require_olean: bool = False,
 ) -> Dict[str, object]:
-    """Verify Lean 4.14.0 SPEC_LOCK.json SHA-256 digests, banned tokens, theorems & .olean builds."""
+    """Verify Lean 4.14.0 SPEC_LOCK.json digests, banned tokens, roots, theorems & .olean mtimes."""
     target_dir = DEFAULT_LEAN_DIR if lean_dir is None else Path(lean_dir)
     lock_path = target_dir / "SPEC_LOCK.json"
     if not lock_path.exists():
@@ -41,6 +92,18 @@ def verify_spec_lock(
     lock = json.loads(lock_path.read_text(encoding="utf-8"))
     files_map = lock.get("files", {})
     theorems_map = lock.get("theorems", {})
+    if set(files_map.keys()) != set(theorems_map.keys()):
+        return {"ok": False, "reason": "files/theorems key mismatch in SPEC_LOCK.json"}
+
+    lake_roots = _extract_lakefile_roots(target_dir)
+    if lake_roots:
+        expected_roots = {fn.replace(".lean", "") for fn in files_map.keys()}
+        if set(lake_roots) != expected_roots:
+            return {
+                "ok": False,
+                "reason": f"lakefile roots mismatch: extra={sorted(set(lake_roots) - expected_roots)} missing={sorted(expected_roots - set(lake_roots))}",
+            }
+
     total_theorems = 0
     for fname, expected_sha in files_map.items():
         fp = target_dir / fname
@@ -49,23 +112,27 @@ def verify_spec_lock(
         actual = hashlib.sha256(fp.read_bytes()).hexdigest()
         if actual != expected_sha:
             return {"ok": False, "reason": f"SHA-256 mismatch on {fname}"}
-        txt = fp.read_text(encoding="utf-8")
-        no_block = re.sub(r"/-.*?-/", "", txt, flags=re.DOTALL)
-        code_only = re.sub(r"--.*", "", no_block)
-        for banned in ("sorry", "admit", "axiom", "unsafe", "extern", "implemented_by"):
+        code_only = strip_lean_comments(fp.read_text(encoding="utf-8"))
+        for banned in BANNED_LEAN_TOKENS:
             if re.search(rf"\b{banned}\b", code_only):
                 return {"ok": False, "reason": f"banned token '{banned}' in {fname}"}
         if require_theorems:
-            for tname in theorems_map.get(fname, []):
-                if not re.search(rf"\btheorem\s+{re.escape(str(tname))}\b", code_only):
+            expected_thms = [str(t) for t in theorems_map.get(fname, [])]
+            for tname in expected_thms:
+                if not re.search(rf"\btheorem\s+{re.escape(tname)}\b", code_only):
                     return {"ok": False, "reason": f"missing theorem '{tname}' in {fname}"}
                 total_theorems += 1
+            # Reject unlocked public theorems
+            public_thms = re.findall(r"(?m)^theorem\s+([A-Za-z0-9_']+)\b", code_only)
+            extra = sorted(set(public_thms) - set(expected_thms))
+            if extra:
+                return {"ok": False, "reason": f"unlocked theorem(s) {extra} in {fname}"}
         if require_olean:
             olean = target_dir / ".lake" / "build" / "lib" / fname.replace(".lean", ".olean")
             if not olean.exists():
                 return {"ok": False, "reason": f"missing compiled artifact {olean.name}"}
-    if set(files_map.keys()) != set(theorems_map.keys()):
-        return {"ok": False, "reason": "files/theorems key mismatch in SPEC_LOCK.json"}
+            if olean.stat().st_mtime + 1e-3 < fp.stat().st_mtime:
+                return {"ok": False, "reason": f"stale compiled artifact {olean.name}"}
     return {
         "ok": True,
         "files": len(files_map),
@@ -83,8 +150,74 @@ def find_lake() -> str | None:
     return str(elan) if elan.exists() else None
 
 
-def run_lean_lake_build(lean_dir: str | Path | None = None) -> Dict[str, object]:
-    """Run offline Lean `lake build` and validate SPEC_LOCK.json + compiled .olean artifacts."""
+def verify_clean_axioms(lean_dir: str | Path | None = None) -> Dict[str, object]:
+    """Run live `#print axioms` on every public theorem in SPEC_LOCK.json via `lake env lean --stdin`."""
+    target_dir = DEFAULT_LEAN_DIR if lean_dir is None else Path(lean_dir)
+    lake = find_lake()
+    if lake is None:
+        return {"ok": False, "reason": "lake not installed"}
+    lock = json.loads((target_dir / "SPEC_LOCK.json").read_text(encoding="utf-8"))
+    theorems_map = lock.get("theorems", {})
+    lines: List[str] = []
+    expected_count = 0
+    for fname in sorted(theorems_map.keys()):
+        mod = fname.replace(".lean", "")
+        lines.append(f"import {mod}")
+    for fname in sorted(theorems_map.keys()):
+        mod = fname.replace(".lean", "")
+        for tname in theorems_map[fname]:
+            lines.append(f"#print axioms QCPF.{mod}.{tname}")
+            expected_count += 1
+    env = {**os.environ, "PATH": f"{Path(lake).parent}:{os.environ.get('PATH', '')}"}
+    proc = subprocess.run(
+        [lake, "env", "lean", "--stdin"],
+        cwd=str(target_dir),
+        env=env,
+        input="\n".join(lines) + "\n",
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if proc.returncode != 0:
+        return {
+            "ok": False,
+            "reason": "axiom audit failed",
+            "stdout": proc.stdout,
+            "stderr": proc.stderr,
+        }
+    # Normalize Lean's line-wrapping inside `[...]` axiom lists before regex matching.
+    merged_lines: List[str] = []
+    for raw in proc.stdout.splitlines():
+        s = raw.strip()
+        if not s:
+            continue
+        if merged_lines and not s.startswith("'"):
+            merged_lines[-1] = merged_lines[-1] + " " + s
+        else:
+            merged_lines.append(s)
+
+    bad: List[Dict[str, object]] = []
+    seen = 0
+    for line in merged_lines:
+        m_dep = re.match(r"'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]", line)
+        m_none = re.match(r"'([^']+)'\s+does not depend on any axioms", line)
+        if m_dep:
+            seen += 1
+            ax = [a.strip() for a in m_dep.group(2).split(",") if a.strip()]
+            disallowed = [a for a in ax if a not in ALLOWED_LEAN_AXIOMS]
+            if disallowed:
+                bad.append({"theorem": m_dep.group(1), "disallowed": disallowed})
+        elif m_none:
+            seen += 1
+    if seen != expected_count:
+        return {"ok": False, "reason": f"axiom count mismatch: seen={seen} expected={expected_count}"}
+    if bad:
+        return {"ok": False, "reason": f"disallowed axioms detected: {bad[:5]}", "bad": bad}
+    return {"ok": True, "audited_theorems": seen, "allowed_axioms": sorted(ALLOWED_LEAN_AXIOMS)}
+
+
+def run_lean_lake_build(lean_dir: str | Path | None = None, audit_axioms: bool = True) -> Dict[str, object]:
+    """Run offline Lean `lake build`, validate SPEC_LOCK.json + .olean artifacts, and audit axioms."""
     target_dir = DEFAULT_LEAN_DIR if lean_dir is None else Path(lean_dir)
     lake = find_lake()
     if lake is None:
@@ -106,7 +239,16 @@ def run_lean_lake_build(lean_dir: str | Path | None = None) -> Dict[str, object]
             "stdout": proc.stdout,
             "stderr": proc.stderr,
         }
-    return verify_spec_lock(lean_dir=target_dir, require_theorems=True, require_olean=True)
+    res = verify_spec_lock(lean_dir=target_dir, require_theorems=True, require_olean=True)
+    if not res.get("ok") or not audit_axioms:
+        return res
+    ax = verify_clean_axioms(lean_dir=target_dir)
+    res["clean_axioms"] = bool(ax.get("ok"))
+    res["audited_theorems"] = ax.get("audited_theorems", 0)
+    if not ax.get("ok"):
+        res["ok"] = False
+        res["reason"] = ax.get("reason", "axiom audit failed")
+    return res
 
 
 def quat_mul(a, b):
@@ -127,22 +269,30 @@ def quat_mul(a, b):
 
 
 def cayley_rotor_batch(w):
-    """Zero-SFU SU(2) Cayley rotor from Lie vector w (..., 3)."""
+    """Zero-SFU SU(2) Cayley rotor from Lie vector w (..., 3), overflow-safe at ||w|| -> inf."""
     import torch
 
     w2 = (w * w).sum(dim=-1, keepdim=True)
-    inv_d = 1.0 / (1.0 + w2)
-    return torch.cat([(1.0 - w2) * inv_d, 2.0 * w * inv_d], dim=-1)
+    finite_mask = torch.isfinite(w2) & (w2 < 1e18)
+    w2_safe = torch.where(finite_mask, w2, torch.zeros_like(w2))
+    inv_d = 1.0 / (1.0 + w2_safe)
+    rot_w = torch.where(finite_mask, (1.0 - w2_safe) * inv_d, -torch.ones_like(w2))
+    rot_xyz = torch.where(finite_mask, 2.0 * w * inv_d, torch.zeros_like(w))
+    return torch.cat([rot_w, rot_xyz], dim=-1)
 
 
 def cayley_fiber_rotor(t):
-    """Zero-SFU right U(1) Hopf fiber rotor from scalar tangent parameter t (...)."""
+    """Zero-SFU right U(1) Hopf fiber rotor from scalar tangent parameter t (...), overflow-safe."""
     import torch
 
     t2 = t * t
-    inv_d = 1.0 / (1.0 + t2)
+    finite_mask = torch.isfinite(t2) & (t2 < 1e18)
+    t2_safe = torch.where(finite_mask, t2, torch.zeros_like(t2))
+    inv_d = 1.0 / (1.0 + t2_safe)
     zeros = torch.zeros_like(t)
-    return torch.stack([(1.0 - t2) * inv_d, zeros, zeros, 2.0 * t * inv_d], dim=-1)
+    rw = torch.where(finite_mask, (1.0 - t2_safe) * inv_d, -torch.ones_like(t2))
+    rz = torch.where(finite_mask, 2.0 * t * inv_d, zeros)
+    return torch.stack([rw, zeros, zeros, rz], dim=-1)
 
 
 def hopf_project_s2(q):
@@ -161,6 +311,6 @@ def hopf_project_s2(q):
 
 
 if __name__ == "__main__":
-    result = run_lean_lake_build()
+    result = run_lean_lake_build(audit_axioms=True)
     print(json.dumps(result, indent=2))
     raise SystemExit(0 if result.get("ok") else 1)

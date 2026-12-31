@@ -741,12 +741,59 @@ def distinctTorusCells (w1 w2 steps : Nat) : Nat :=
 /-- Theorem 6 (Clifford-Torus Ergodic Coverage vs. Rational Chord Lock): coprime Vernier
     windings (1, 5) visit all 16/16 {+1,-1}^4 tesseract orthants in 16 ticks, whereas
     rational frequency locks collapse onto sparse 4/16 or 8/16 closed torus knots. -/
+private def checkCellStep (w1 w2 : Nat) (acc : List Nat) (t : Nat) : List Nat :=
+  addUniqueNat acc (torusCell16 w1 w2 t)
+
+private theorem distinctTorusCells_eq_check (w1 w2 steps : Nat) :
+    distinctTorusCells w1 w2 steps = ((List.range steps).foldl (checkCellStep w1 w2) []).length := rfl
+
 theorem clifford_torus_coprime_ergodic_orthant_coverage_vs_rational_chord_lock :
     distinctTorusCells 1 5 16 = 16 ∧
     distinctTorusCells 1 1 64 = 4 ∧
     distinctTorusCells 2 4 64 = 8 ∧
     distinctTorusCells 4 8 64 = 4 := by
-  native_decide
+  have h15 : distinctTorusCells 1 5 16 = 16 := by decide
+  have hper16 : ∀ w1 w2 t : Nat, torusCell16 w1 w2 (t + 16) = torusCell16 w1 w2 t := by
+    intro w1 w2 t
+    unfold torusCell16
+    have h1 : (t + 16) * w1 % 16 = t * w1 % 16 := by
+      rw [Nat.add_mul, Nat.add_mod, show 16 * w1 % 16 = 0 by simp, Nat.add_zero, Nat.mod_mod]
+    have h2 : (t + 16) * w2 % 16 = t * w2 % 16 := by
+      rw [Nat.add_mul, Nat.add_mod, show 16 * w2 % 16 = 0 by simp, Nat.add_zero, Nat.mod_mod]
+    rw [h1, h2]
+  have hadd_id : ∀ (acc : List Nat) (x : Nat), acc.contains x = true → addUniqueNat acc x = acc := by
+    intro acc x hx; unfold addUniqueNat; rw [if_pos hx]
+  have hsame16 : ∀ w1 w2 : Nat,
+      (∀ t : Nat, t < 16 → ((List.range 16).foldl (checkCellStep w1 w2) []).contains (torusCell16 w1 w2 t) = true) →
+      ∀ k : Nat, (List.range (16 + k)).foldl (checkCellStep w1 w2) [] =
+                 (List.range 16).foldl (checkCellStep w1 w2) [] := by
+    intro w1 w2 hcov k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [show 16 + (k + 1) = (16 + k) + 1 by omega, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ih]
+      unfold checkCellStep
+      have hmod : torusCell16 w1 w2 (16 + k) = torusCell16 w1 w2 (k % 16) := by
+        have hstep : ∀ q r : Nat, torusCell16 w1 w2 (r + 16 * q) = torusCell16 w1 w2 r := by
+          intro q r
+          induction q with
+          | zero => simp
+          | succ q ihq =>
+            rw [show r + 16 * (q + 1) = (r + 16 * q) + 16 by omega, hper16, ihq]
+        have hdiv := Nat.div_add_mod k 16
+        rw [show 16 + k = k % 16 + 16 * (k / 16 + 1) by omega, hstep]
+      rw [hmod]
+      exact hadd_id _ _ (hcov (k % 16) (Nat.mod_lt k (by omega)))
+  have hc11 : distinctTorusCells 1 1 64 = 4 := by
+    rw [distinctTorusCells_eq_check, show (64 : Nat) = 16 + 48 by decide, hsame16 1 1 (by decide) 48]
+    decide
+  have hc24 : distinctTorusCells 2 4 64 = 8 := by
+    rw [distinctTorusCells_eq_check, show (64 : Nat) = 16 + 48 by decide, hsame16 2 4 (by decide) 48]
+    decide
+  have hc48 : distinctTorusCells 4 8 64 = 4 := by
+    rw [distinctTorusCells_eq_check, show (64 : Nat) = 16 + 48 by decide, hsame16 4 8 (by decide) 48]
+    decide
+  exact ⟨h15, hc11, hc24, hc48⟩
 
 def seqLockAccept (seqBegin seqEnd : Nat) : Bool :=
   (seqBegin % 2 == 0) && (seqBegin == seqEnd)

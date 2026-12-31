@@ -45,7 +45,7 @@ theorem sta_gamma_clifford_relations :
     bladeProd 8 8 = (-1, 0) ∧
     (∀ i ∈ [1, 2, 4, 8], ∀ j ∈ [1, 2, 4, 8], i ≠ j →
       (bladeProd i j).2 = (bladeProd j i).2 ∧ (bladeProd i j).1 + (bladeProd j i).1 = 0) := by
-  native_decide
+  decide
 
 /-- The 3+1D volume pseudoscalar I = gamma_0 gamma_1 gamma_2 gamma_3 (mask 15) satisfies I^2 = -1
     purely from real spacetime geometry (zero ad-hoc sqrt(-1)), and relative spatial vectors
@@ -61,7 +61,9 @@ theorem sta_pseudoscalar_sq_neg_one :
     signedBladeProd3 (-1) 3 (-1) 5 (-1) 9 = (1, 15) := by
   decide
 
-/-- Spatial spinor subalgebra inside Cl+(1,3) (1 scalar + 3 spatial cube bivectors). -/
+/-- Spatial spinor subalgebra inside Cl+(1,3) (1 scalar + 3 spatial cube bivectors).
+    Note: STA bivectors B_k = I * sigma_k satisfy B_1 B_2 = -B_3 (opposite handedness to
+    Hamilton quaternion i * j = +k in SU2CayleyNorm; map i = -B_1, j = -B_2, k = -B_3). -/
 structure SpatialRotor where
   w : Int
   x : Int

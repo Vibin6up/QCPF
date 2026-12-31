@@ -32,5 +32,6 @@ lean_lib QCPFInvariants where
     `OzakiGramFreeGenomicTernaryAndGodement,
     `HypergridPascalGrayAndAnchoring,
     `HalfAddressZeroCarryAndPlasticitySafety,
-    `QuaternionicHopfMinCycAndFermatJetRing
+    `QuaternionicHopfMinCycAndFermatJetRing,
+    `BiphasicCombinatorTesseractAnd3DLaminarVorticity
   ]

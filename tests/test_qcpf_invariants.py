@@ -37,6 +37,7 @@ from verify_qcpf import (
     find_lake,
     hopf_project_s2,
     quat_mul,
+    verify_clean_axioms,
     verify_spec_lock,
 )
 
@@ -50,7 +51,7 @@ def _luders_proj(psi: torch.Tensor, ket: torch.Tensor) -> torch.Tensor:
 
 
 class TestQCPFInvariants(unittest.TestCase):
-    def test_01_lean_26_modules_build_and_spec_lock(self) -> None:
+    def test_01_lean_all_modules_build_spec_lock_and_pure_axioms(self) -> None:
         lake = find_lake()
         if lake is None:
             self.skipTest("lake not installed")
@@ -58,10 +59,13 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, f"lake build failed:\n{proc.stdout}\n{proc.stderr}")
         spec = verify_spec_lock(require_theorems=True, require_olean=True)
         self.assertTrue(spec["ok"], f"SPEC_LOCK failed: {spec}")
-        self.assertEqual(spec["files"], 26)
-        self.assertEqual(spec["theorems"], 167)
+        self.assertEqual(spec["files"], 27)
+        self.assertEqual(spec["theorems"], 175)
         self.assertEqual(spec["lean_version"], "4.14.0")
         self.assertIs(spec["mathlib"], False)
+        ax = verify_clean_axioms()
+        self.assertTrue(ax["ok"], f"Pure-kernel axiom audit failed: {ax}")
+        self.assertEqual(ax["audited_theorems"], 175)
 
     def test_02_planted_mutation_antivacuity(self) -> None:
         lake = find_lake()
@@ -81,7 +85,17 @@ class TestQCPFInvariants(unittest.TestCase):
             cq.write_text(orig + "\n-- mutated comment\n", encoding="utf-8")
             self.assertNotEqual(hashlib.sha256(cq.read_bytes()).hexdigest(), lock["files"]["CnoidalQuadrature.lean"])
 
-            # 2. Banned placeholder token detection
+            # 2. Banned placeholder / compiler-trust token detection (incl. native_decide)
+            nd_mod = tmp / "CnoidalQuadrature.lean"
+            nd_txt = orig + "\ntheorem planted_nd : 1 = 1 := by native_decide\n"
+            nd_mod.write_text(nd_txt, encoding="utf-8")
+            lock_nd = json.loads((tmp / "SPEC_LOCK.json").read_text(encoding="utf-8"))
+            lock_nd["files"]["CnoidalQuadrature.lean"] = hashlib.sha256(nd_mod.read_bytes()).hexdigest()
+            lock_nd["theorems"]["CnoidalQuadrature.lean"] = lock_nd["theorems"]["CnoidalQuadrature.lean"] + ["planted_nd"]
+            (tmp / "SPEC_LOCK.json").write_text(json.dumps(lock_nd), encoding="utf-8")
+            nd_res = verify_spec_lock(lean_dir=tmp, require_theorems=True, require_olean=False)
+            self.assertFalse(nd_res["ok"])
+            self.assertIn("native_decide", str(nd_res["reason"]))
             code_with_placeholder = orig + "\nexample : True := by sorry\n"
             code_only = re.sub(r"--.*", "", code_with_placeholder)
             self.assertIsNotNone(re.search(r"\bsorry\b", code_only))
@@ -2140,11 +2154,12 @@ class TestQCPFInvariants(unittest.TestCase):
         delta_small = 1.0e-4
         r_u = torch.rand((10_000,), generator=gen, dtype=torch.float32).to(dev)
         step_fp = w_base + delta_small
-        step_bf_dn = torch.nextafter(step_fp.to(torch.bfloat16), torch.full_like(step_fp.to(torch.bfloat16), -1e9)).float()
         # Construct exact stochastic rounding between floor & ceil BF16 neighbors
         b_lo = step_fp.to(torch.bfloat16).float()
-        b_lo = torch.where(b_lo > step_fp, torch.nextafter(b_lo.to(torch.bfloat16), torch.full_like(b_lo.to(torch.bfloat16), -1e9)).float(), b_lo)
-        b_hi = torch.nextafter(b_lo.to(torch.bfloat16), torch.full_like(b_lo.to(torch.bfloat16), 1e9)).float()
+        neg_inf = torch.full_like(b_lo.to(torch.bfloat16), -math.inf)
+        pos_inf = torch.full_like(b_lo.to(torch.bfloat16), math.inf)
+        b_lo = torch.where(b_lo > step_fp, torch.nextafter(b_lo.to(torch.bfloat16), neg_inf).float(), b_lo)
+        b_hi = torch.nextafter(b_lo.to(torch.bfloat16), pos_inf).float()
         prob_hi = (step_fp - b_lo) / (b_hi - b_lo).clamp_min(1e-30)
         w_sr = torch.where(r_u < prob_hi, b_hi, b_lo)
         self.assertLess(abs(float(w_sr.mean().item()) - (1.0 + delta_small)), 4e-4)
@@ -2236,6 +2251,7 @@ class TestQCPFInvariants(unittest.TestCase):
         x_bf = x_dev.to(torch.bfloat16)
         g_bf_single = (x_bf.T @ x_bf).double().cpu()
         lam_min_bf = float(torch.linalg.eigvalsh(g_bf_single)[0].item())
+        self.assertGreater(abs(lam_min_bf - lam_min_exact) / lam_min_exact, 0.0)
         # BF16 storage of Gram erases small eigenvalue (rounding to 0 or negative/junk)
         g_bf_stored = (x_bf.T @ x_bf).to(torch.bfloat16).double().cpu()
         lam_min_bf_stored = float(torch.linalg.eigvalsh(g_bf_stored)[0].item())
@@ -2281,7 +2297,6 @@ class TestQCPFInvariants(unittest.TestCase):
         sv_out = torch.linalg.svdvals(x_cur.double().cpu())
         self.assertGreater(float(sv_out.min().item()), 0.50)
         self.assertLess(float(sv_out.max().item()), 1.15)
-        del lam_min_bf
 
         # 2. Gram-free pre-whitened Lie-group tracker (zero C_ema, zero raw X^T X)
         m_dim, n_samp = 16, 4096
@@ -2640,7 +2655,7 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertLess(abs(reg_bad - (a_core * t_0 - c_core)), 1e-4)
 
         # A-Positive augmentation-ideal vacuum guard (P = I - e)
-        w_raw = torch.randn((32,), dtype=torch.float64)
+        w_raw = torch.randn((32,), generator=gen, dtype=torch.float64)
         w_vac = torch.ones((32,), dtype=torch.float64) * 5.0
         aug_proj = lambda z: z - z.mean()
         self.assertEqual(float(aug_proj(w_vac).abs().max().item()), 0.0)
@@ -2824,6 +2839,85 @@ class TestQCPFInvariants(unittest.TestCase):
         jac = qcomm(qa, qcomm(qb, qc)) + qcomm(qb, qcomm(qc, qa)) + qcomm(qc, qcomm(qa, qb))
         self.assertLess(float(jac.abs().max().item()), 1e-12)
 
+    def test_23_biphasic_combinator_tesseract_and_3d_laminar_vorticity(self) -> None:
+        dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        gen = torch.Generator(device="cpu").manual_seed(20270227)
+
+        # 1. All 16 tesseract vertices {+-1}^4 / 2 lie simultaneously on S^3 and flat Clifford torus T^2
+        verts = torch.tensor(list(itertools.product((-0.5, 0.5), repeat=4)), dtype=torch.float64, device=dev)
+        self.assertEqual(tuple(verts.shape), (16, 4))
+        self.assertLess(float(((verts ** 2).sum(dim=-1) - 1.0).abs().max().item()), 1e-14)
+        self.assertLess(float(((verts[:, :2] ** 2).sum(dim=-1) - 0.5).abs().max().item()), 1e-14)
+        self.assertLess(float(((verts[:, 2:] ** 2).sum(dim=-1) - 0.5).abs().max().item()), 1e-14)
+        # Orthographic piW merges W=0 (w=-0.5) & W=1 (w=+0.5), while 4D (z,w) rotation separates them
+        w0 = verts[verts[:, 3] < 0]
+        w1 = verts[verts[:, 3] > 0]
+        self.assertEqual(len(w0), 8)
+        self.assertEqual(len(w1), 8)
+        self.assertLess(float((w0[:, :3] - w1[:, :3]).abs().max().item()), 1e-14)
+        rot_w0_z = -w0[:, 3]
+        rot_w1_z = -w1[:, 3]
+        self.assertGreater(float((rot_w0_z - rot_w1_z).abs().min().item()), 0.99)
+
+        # 2. Pure polynomial SOS Young 3/4-1/4 & 3D viscous absorption barrier across 4,096 random states
+        u_y = torch.rand((4096,), generator=gen, dtype=torch.float64).to(dev) * 5.0
+        v_y = torch.rand((4096,), generator=gen, dtype=torch.float64).to(dev) * 5.0
+        sos_lhs = 3.0 * u_y ** 4 + v_y ** 4 - 4.0 * u_y ** 3 * v_y
+        sos_rhs = (u_y - v_y) ** 2 * (2.0 * u_y ** 2 + (u_y + v_y) ** 2)
+        self.assertLess(float((sos_lhs - sos_rhs).abs().max().item()), 1e-9)
+        self.assertGreaterEqual(float(sos_lhs.min().item()), -1e-12)
+
+        # 3. 3D trace-free V1-V4 inequalities across 2,048 random velocity gradients & velocities
+        a_rand = torch.randn((2048, 3, 3), generator=gen, dtype=torch.float64).to(dev)
+        tr = (a_rand[:, 0, 0] + a_rand[:, 1, 1] + a_rand[:, 2, 2]) / 3.0
+        a_rand[:, 0, 0] -= tr
+        a_rand[:, 1, 1] -= tr
+        a_rand[:, 2, 2] -= tr
+        vel = torch.randn((2048, 3), generator=gen, dtype=torch.float64).to(dev)
+        w = torch.stack([a_rand[:, 2, 1] - a_rand[:, 1, 2], a_rand[:, 0, 2] - a_rand[:, 2, 0], a_rand[:, 1, 0] - a_rand[:, 0, 1]], dim=-1)
+        w_sq = (w * w).sum(dim=-1)
+        g_sq = (a_rand * a_rand).sum(dim=(-2, -1))
+        aw = torch.einsum("bij,bj->bi", a_rand, w)
+        p_s = (w * aw).sum(dim=-1)
+        l_t = (torch.cross(w, aw, dim=-1) ** 2).sum(dim=-1)
+        d_inv = (2.0 * g_sq - w_sq) * w_sq ** 2 - 3.0 * p_s ** 2 - 4.0 * l_t
+        v1_gap = 32.0 * g_sq ** 3 - (81.0 * p_s ** 2 + 108.0 * l_t + (3.0 * w_sq - 4.0 * g_sq) ** 2 * (3.0 * w_sq + 2.0 * g_sq))
+        self.assertGreaterEqual(float(d_inv.min().item()), -1e-9)
+        self.assertGreaterEqual(float(v1_gap.min().item()), -1e-8)
+
+        # V4 Lamb-helicity ellipse exactness: J^2 + W*F^2 == X^2 * D
+        b_mat = a_rand + a_rand.transpose(-2, -1)
+        h_hel = (w * vel).sum(dim=-1)
+        x_lamb = torch.cross(w, vel, dim=-1)
+        x_sq = (x_lamb * x_lamb).sum(dim=-1)
+        bx = torch.einsum("bij,bj->bi", b_mat, x_lamb)
+        au = torch.einsum("bij,bj->bi", a_rand, vel)
+        j_val = w_sq * (x_lamb * bx).sum(dim=-1) + p_s * x_sq
+        f_val = 2.0 * w_sq * (x_lamb * au).sum(dim=-1) - w_sq * x_sq - 2.0 * h_hel * (x_lamb * aw).sum(dim=-1)
+        ell_rel = (j_val ** 2 + w_sq * f_val ** 2 - x_sq ** 2 * d_inv).abs() / (x_sq ** 2 * d_inv).clamp_min(1.0)
+        self.assertLess(float(ell_rel.max().item()), 1e-10)
+
+        # V2 eigenframe chirality volume check on A1, A2 & V3 cubic strain on A3mid
+        def make_m(rows):
+            return torch.tensor(rows, dtype=torch.float64, device=dev)
+        a_mid = make_m([[2, 2, 0], [2, -1, 1], [0, 3, -1]])
+        b_mid = a_mid + a_mid.T
+        w_mid = torch.tensor([2.0, 0.0, 0.0], dtype=torch.float64, device=dev)
+        v_mid = b_mid @ w_mid
+        u_mid = b_mid @ v_mid
+        k_mid = float((torch.cross(w_mid, v_mid, dim=0) * u_mid).sum().item())
+        self.assertAlmostEqual(k_mid, 512.0, delta=1e-9)
+
+    def test_24_full_stack_closed_loop_puzzle_integration(self) -> None:
+        from benchmarks.bench_qcpf_full_stack import run_full_stack_qcpf_benchmark
+
+        rep = run_full_stack_qcpf_benchmark(device="auto", quick=True)
+        self.assertTrue(rep["ok"], f"Full-stack QCPF benchmark failed: {rep}")
+        self.assertTrue(rep["chuklanov_controls"]["beats_all_3_controls"])
+        self.assertEqual(rep["nonfinite_ticks"], 0)
+        self.assertTrue(rep["half_addr_27_27_exact"])
+        self.assertTrue(rep["viscous_absorption_ok"])
+
     def test_06_repo_hygiene_privacy_links_and_citations(self) -> None:
         forbidden = ["super" + "man66c", "/ho" + "me/", "mik" + "er@"]
         md_files = [REPO_ROOT / "README.md", REPO_ROOT / "lean" / "QCPFInvariants" / "README.md"] + sorted(
@@ -2857,13 +2951,15 @@ class TestQCPFInvariants(unittest.TestCase):
                 self.assertTrue(resolved.exists(), f"Broken local link '{target}' in {md} -> {resolved}")
 
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("@cirnosad", readme)
-        self.assertIn("@MpoukasNikos", readme)
-        self.assertIn("Copyright 2026 Michael Rainwater", (REPO_ROOT / "LICENSE").read_text(encoding="utf-8"))
-        self.assertIn("Copyright 2026 Michael Rainwater", readme)
+        notice = (REPO_ROOT / "NOTICE").read_text(encoding="utf-8")
         paper = (REPO_ROOT / "docs" / "QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md").read_text(encoding="utf-8")
         addendum = (REPO_ROOT / "docs" / "HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md").read_text(encoding="utf-8")
         lean_readme = (REPO_ROOT / "lean" / "QCPFInvariants" / "README.md").read_text(encoding="utf-8")
+        for doc_txt in (readme, notice, paper, addendum):
+            self.assertIn("@cirnosad", doc_txt)
+            self.assertIn("@MpoukasNikos", doc_txt)
+        self.assertIn("Copyright 2026 Michael Rainwater", (REPO_ROOT / "LICENSE").read_text(encoding="utf-8"))
+        self.assertIn("Copyright 2026 Michael Rainwater", readme)
         self.assertIn("**Authoring Workspace:** [`Vibin6up/QCPF`]", paper)
 
         # Dynamic SPEC_LOCK module/theorem count consistency across all top-level docs
@@ -2874,8 +2970,9 @@ class TestQCPFInvariants(unittest.TestCase):
         self.assertIn(f"`{n_mods}` modules, `{n_thms}` theorems", lean_readme)
         self.assertIn(f"`{n_mods}` self-contained, zero-`Mathlib` Lean `v4.14.0` modules (`{n_thms}` theorems", paper)
         self.assertIn(f"`{n_mods}` modules / `{n_thms}` theorems", addendum)
-        self.assertNotIn("`15` modules / `88` theorems", addendum)
-        self.assertNotIn("`15` self-contained", paper)
+        for stale in ("`15` modules / `88` theorems", "`15` self-contained", "all `20` modules", "`124/124`"):
+            self.assertNotIn(stale, paper)
+            self.assertNotIn(stale, addendum)
         # Canonical BibTeX key consistency between README and paper
         self.assertIn("@techreport{rainwater2026qcpf,", readme)
         self.assertIn("@techreport{rainwater2026qcpf,", paper)

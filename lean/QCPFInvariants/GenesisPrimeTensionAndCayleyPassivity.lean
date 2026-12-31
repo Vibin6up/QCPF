@@ -25,7 +25,57 @@ theorem method2_zero_tension_iff_prime_witness :
     ((List.range 117).all (fun i =>
       let n := i + 4
       isTrialPrime n || 1 ≤ method2DivHits n)) = true := by
-  native_decide
+  have hCheckA : ∀ a k : Nat, (∀ j : Nat, j < k →
+      (let n := a + j + 2; (method2DivHits n == 0) == isTrialPrime n) = true) →
+      ((List.range k).all (fun j =>
+        let n := a + j + 2; (method2DivHits n == 0) == isTrialPrime n)) = true := by
+    intro a k h; rw [List.all_eq_true]; intro j hj; exact h j (List.mem_range.mp hj)
+  have hCheckB : ∀ (p : Nat → Bool),
+      (∀ i, i < 119 → p i = true) → (List.range 119).all p = true := by
+    intro p h; rw [List.all_eq_true]; intro i hi; exact h i (List.mem_range.mp hi)
+  have hCheckC : ∀ (p : Nat → Bool),
+      (∀ i, i < 117 → p i = true) → (List.range 117).all p = true := by
+    intro p h; rw [List.all_eq_true]; intro i hi; exact h i (List.mem_range.mp hi)
+  let pA := fun i => let n := i + 2; (method2DivHits n == 0) == isTrialPrime n
+  let pB := fun i => let n := i + 4; isTrialPrime n || 1 ≤ method2DivHits n
+  have segA : ∀ lo len : Nat, ((List.range len).all (fun j => pA (lo + j))) = true →
+      ∀ i, lo ≤ i → i < lo + len → pA i = true := by
+    intro lo len hs i h1 h2
+    have hmem : i - lo ∈ List.range len := List.mem_range.mpr (by omega)
+    have hval := (List.all_eq_true.mp hs) (i - lo) hmem
+    rwa [show lo + (i - lo) = i by omega] at hval
+  have segB : ∀ lo len : Nat, ((List.range len).all (fun j => pB (lo + j))) = true →
+      ∀ i, lo ≤ i → i < lo + len → pB i = true := by
+    intro lo len hs i h1 h2
+    have hmem : i - lo ∈ List.range len := List.mem_range.mpr (by omega)
+    have hval := (List.all_eq_true.mp hs) (i - lo) hmem
+    rwa [show lo + (i - lo) = i by omega] at hval
+  have a0 := segA 0 20 (by decide)
+  have a1 := segA 20 20 (by decide)
+  have a2 := segA 40 20 (by decide)
+  have a3 := segA 60 20 (by decide)
+  have a4 := segA 80 20 (by decide)
+  have a5 := segA 100 19 (by decide)
+  have b0 := segB 0 20 (by decide)
+  have b1 := segB 20 20 (by decide)
+  have b2 := segB 40 20 (by decide)
+  have b3 := segB 60 20 (by decide)
+  have b4 := segB 80 20 (by decide)
+  have b5 := segB 100 17 (by decide)
+  exact ⟨hCheckB pA (fun i hi =>
+      if h : i < 20 then a0 i (by omega) h
+      else if h : i < 40 then a1 i (by omega) h
+      else if h : i < 60 then a2 i (by omega) h
+      else if h : i < 80 then a3 i (by omega) h
+      else if h : i < 100 then a4 i (by omega) h
+      else a5 i (by omega) (by omega)),
+    hCheckC pB (fun i hi =>
+      if h : i < 20 then b0 i (by omega) h
+      else if h : i < 40 then b1 i (by omega) h
+      else if h : i < 60 then b2 i (by omega) h
+      else if h : i < 80 then b3 i (by omega) h
+      else if h : i < 100 then b4 i (by omega) h
+      else b5 i (by omega) (by omega))⟩
 
 def mobius12 : Nat → Int
   | 1 => 1 | 2 => -1 | 3 => -1 | 4 => 0 | 5 => -1 | 6 => 1
@@ -51,7 +101,7 @@ theorem mobius_kalmar_dual_resolvents_exact :
     ((List.range 12).map (fun i => applyProperDiv (-1) kalmar12 (i + 1)) =
       [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]) ∧
     kalmar12 6 = 3 ∧ kalmar12 2 * kalmar12 3 = 1 := by
-  native_decide
+  decide
 
 def localSpanEnergy5 (kappa0 kLoc lamVac p_m2 p_m1 p0 p1 p2 : Int) : Int :=
   kappa0 * (p0 * p0) +
@@ -99,7 +149,7 @@ theorem lps_eight_primes_four_squares_ramanujan :
         qNormSq4 w x y z == p &&
         qSqNormSq4 w x y z == p * p &&
         0 < (p + 1) * (p + 1) - 4 * p) = true := by
-  native_decide
+  decide
 
 structure Cpx where
   re : Int

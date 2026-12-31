@@ -2,14 +2,14 @@ cff-version: 1.2.0
 message: "If you use QCPF in research or engineering, please cite it as below."
 title: "QCPF: Quantum-Classical Possibility Fields — Assembling and Formally Verifying Spinor-Soliton, Modular Cnoidal, Open-Quantum GKSL, Spacetime-Algebra, and Bilateral Neurodynamical Foundations for Bounded-Memory Neural Networks"
 type: software
-version: "2.1.0"
+version: "2.2.0"
 authors:
   - family-names: Rainwater
     given-names: Michael
 date-released: 2026-12-30
 license: Apache-2.0
 repository-code: "https://github.com/Vibin6up/QCPF"
-url: "https://github.com/Vibin6up/QCPF/releases/tag/v2.1.0"
+url: "https://github.com/Vibin6up/QCPF/releases/tag/v2.2.0"
 abstract: >-
   QCPF assembles and formally verifies algebraic, geometric, open-quantum, and
   neurodynamical invariants connecting relativistic soliton envelopes, modular
@@ -48,10 +48,16 @@ abstract: >-
   bilateral quaternionic Hopf S^3 x S^3 -> S^4 readout with mod-12 Heisenberg
   non-split torsion, zero-SFU Poincare-ball MinCyc S^4 single-pole vacuum
   pinning & feedback-safe rank N = deg + 2*wt, Weil finite-jet truncation with
-  division-free Fermat-65537 CSR jet-ring products, and 24-bucket Clifford
-  grade-phase contraction into a bounded-memory neural architecture. Ships 26
-  zero-Mathlib Lean v4.14.0 modules (167 theorems, zero sorry/admit/axiom,
-  SHA-256 SPEC_LOCK.json) and a 22-test GPU/CPU numerical verification suite.
+  division-free Fermat-65537 CSR jet-ring products, 24-bucket Clifford
+  grade-phase contraction, 16-vertex 4D combinator tesseract on S^3 and the
+  flat Clifford torus T^2 ({S,B,C,I} non-erasing W=0 cube vs +K W=1 collapse),
+  O(|t|) finite S-algebra productive-arbor soundness, 2D-vs-3D laminar
+  vortex-stretching dichotomy, polynomial SOS Young 3/4-1/4 & 3D viscous
+  absorption floor, eigenframe Krylov chirality bounds, and the V4 Lamb-vector /
+  helicity soliton-steering ellipse into a bounded-memory neural architecture.
+  Ships 27 zero-Mathlib, zero-native_decide Lean v4.14.0 modules (175 pure-kernel
+  theorems, SHA-256 SPEC_LOCK.json, live #print axioms audit), a 24-test
+  GPU/CPU numerical suite, and a unified full-stack closed-loop benchmark.
 keywords:
   - quantum-cognition
   - geometric-algebra
@@ -70,10 +76,10 @@ preferred-citation:
   authors:
     - family-names: Rainwater
       given-names: Michael
-  version: "2.1.0"
+  version: "2.2.0"
   year: 2026
   month: 12
   license: Apache-2.0
   institution:
     name: "6upLabs / Vibin6up"
-  url: "https://github.com/Vibin6up/QCPF/blob/v2.1.0/docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md"
+  url: "https://github.com/Vibin6up/QCPF/blob/v2.2.0/docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md"

@@ -61,7 +61,7 @@ Grateful acknowledgment as well to the researchers and open-source builders whos
 - **[@tomdcore](https://x.com/tomdcore) (Tomás Correia / [`OpenStriker`](https://github.com/Toolbloxindex/OpenStriker))**, **Denis Sachek ([`SpinorMind`](https://github.com/SachekDenis/SpinorMind))**, **[`evaccorp/MarsMV4`](https://github.com/evaccorp/MarsMV4)**, **[`mbzuai-oryx/LoopedWSP`](https://github.com/mbzuai-oryx/LoopedWSP)** (`arXiv:2612.41432`), **JetBrains Research ([`jet-complexity/ai-complexity-notes`](https://github.com/jet-complexity/ai-complexity-notes))**, and **Isaac Gibbs & Emmanuel J. Candès** (NeurIPS 2021) — cited via `Helion`.
 - **James Jackson ([`SymbioteOS`](https://github.com/jacksonjp0311-gif/symbioteos))** — cited via `Holofield`.
 
-See Section 9 of [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md) for the complete 150+ entry bibliography.
+See Section 9 of [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md) for the complete 265+ entry bibliography.
 
 ---
 
@@ -79,9 +79,9 @@ Full derivations live in [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](d
 
 ## Pre-Implementation Bugs & Refinements Caught by Formalizing in Lean 4
 
-Translating the assembled equations into exact integer/polynomial proofs in Lean `v4.14.0` caught **eleven concrete hardware-critical refinements** before any CUDA kernel was written:
+Translating the assembled equations into exact integer/polynomial proofs in Lean `v4.14.0` caught **thirteen concrete hardware-critical refinements** before any CUDA kernel was written:
 
-1. **Single-Division Radial `sqrt` Trapping & 1-Tick Reflex Lag (`CnoidalQuadrature.lean`):** Replacing two-division `fmaxf` scaling with `(phi + 3*phi_new)/(3*phi + phi_new)` satisfies $\Phi(\Phi + 3\Phi_{\mathrm{new}})^2 - \Phi_{\mathrm{new}}(3\Phi + \Phi_{\mathrm{new}})^2 \equiv (\Phi - \Phi_{\mathrm{new}})^3$, trapping $\Phi_{\mathrm{actual}}$ inside `[0.04, 1.0]` forever with zero post-hoc clamping—while revealing that 1-tick exogenous pop-out (`0.04 -> 1.0`) requires a direct snap or 3 scalar sub-steps (`>= 0.9999`).
+1. **Single-Division Radial `sqrt` Trapping & 1-Tick Reflex Lag (`CnoidalQuadrature.lean`):** Replacing two-division `fmaxf` scaling with `(phi + 3*phi_new)/(3*phi + phi_new)` satisfies $\Phi(\Phi + 3\Phi_{\mathrm{new}})^2 - \Phi_{\mathrm{new}}(3\Phi + \Phi_{\mathrm{new}})^2 \equiv (\Phi - \Phi_{\mathrm{new}})^3$, trapping $\Phi_{\mathrm{actual}}$ inside `[0.04, 1.0]` mathematically (runtime Stage-II toroidal throat clamps symmetrically to `[0.04, 0.96]` per `HarmonicChordAndNestedCavity.lean` to keep $w_{\mathrm{quad}} > 0$) with zero post-hoc norm clamping—while revealing that 1-tick exogenous pop-out (`0.04 -> 1.0`) requires a direct snap or 3 scalar sub-steps (`>= 0.9999`).
 2. **8-Fold Zero-SFU Reciprocal Cubic Survival (`CompetingHazardAndQQ.lean`):** Caught that a clamped Padé(1,2) sketch for `1 - exp(-x)` reached `7.8%` error, jumped discontinuously at `x = 2.5`, and exceeded `1.0` above `x = 3`. Replaced with $S(x) = (6 / (6 + 6u + 3u^2 + u^3))^8$ ($u = x/8$): `1` division, `3` squarings, `0` SFUs, guaranteed $0 < S(x) \le 1$ on $[0, \infty)$, and measured worst-case error **`2.63e-4`** across `[0, 25]`.
 3. **Sub-Unit Lüders Non-Renormalization (`CompetingHazardAndQQ.lean`):** Proved Wang–Busemeyer `QQ == 0` holds universally on arbitrary sub-unit $\mathbb{C}^2$ Pauli–Madelung spinors *only* when intermediate cue projections act linearly without unit renormalization.
 4. **Hopf `S²` Dark-Sector Erasure & Jia Cone Margin (`DarkSectorAndHolonomy.lean`):** Proved `hopf_project_s2` erases both $\mathbb{Z}_2$ spinor sign and every right $U(1)$ fiber rotor, and verified the `S^3` half-angle bound $|\theta/2| \le \pi/2$ (`SO(3)` rotation $|\theta| \le \pi$ at $\|w\|_2^2 \le 1$, tightening to $|\theta| \le \pi/2$ — a full $\pi/2$ safety margin inside Jia's saddle-escape cone — at $\|w\|_2 \le \sqrt{2} - 1 \approx 0.4142$).
@@ -97,7 +97,7 @@ Translating the assembled equations into exact integer/polynomial proofs in Lean
 
 ---
 
-## Machine-Checked Lean `v4.14.0` Proof Suite (`26` Modules, `167` Theorems, Zero `Mathlib`)
+## Machine-Checked Lean `v4.14.0` Proof Suite (`27` Modules, `175` Theorems, Zero `Mathlib`, Zero `native_decide`)
 
 | Module | Thms | Certified Invariants |
 | :--- | :---: | :--- |
@@ -127,6 +127,7 @@ Translating the assembled equations into exact integer/polynomial proofs in Lean
 | [`HypergridPascalGrayAndAnchoring.lean`](lean/QCPFInvariants/HypergridPascalGrayAndAnchoring.lean) | `6` | 2D Hypergrid `t1 + t2 - 1` spanning-tree skeleton (`128.3×` on `[256]×[256]`) & depth-2 `canonChain2` recovery, `4×4` Pascal Lax Gray inverse & zero-shock neurogenesis stabilization, clamped PL shear bijection, source-positive DAG anchoring & wave-front invariance, char-2 center-collapse vs. odd mod-3 & Koszul sign, `192 GiB` Full-`NF4` / `128 GiB` solo `86.11B` unlocks |
 | [`HalfAddressZeroCarryAndPlasticitySafety.lean`](lean/QCPFInvariants/HalfAddressZeroCarryAndPlasticitySafety.lean) | `8` | Half-address split LUTs (`128×` / `2,048×`, `27 + 27` base-3) & 1-bit XOR parity recovery, offset-balanced unsigned zero-carry GEMM & `16,384`-MAC `L1` guard, base-`2^{32}` modular right-inverse certificate, Witt double-shear & division-free adjugate routing, `113.75×` orbit-shear compression & rank-1 radial volume Jacobian, `Start-Frozen` regulated-adapter parity, `A-Positive` vacuum guard, `Real-Branch` transport-before-averaging / skew phase lock / Schur / non-nilpotent resolvent & 84-node 3-warp exact degree-7 `Δ_5` cubature |
 | [`QuaternionicHopfMinCycAndFermatJetRing.lean`](lean/QCPFInvariants/QuaternionicHopfMinCycAndFermatJetRing.lean) | `4` | Bilateral quaternionic Hopf `S^3_L × S^3_R -> S^4` readout (`Z_2` retention & non-split `mod 12`/`120` Heisenberg torsion), zero-SFU Poincaré-ball `MinCyc S^4` single-pole vacuum pin & feedback-safe rank `N = deg + 2*wt`, Weil finite-jet truncation & division-free Fermat-`65537` CSR jet-ring `uint64` bound, `6×4 = 24`-bucket Clifford grade-phase contraction (`42.7×`) & Koszul binary Jacobi closure |
+| [`BiphasicCombinatorTesseractAnd3DLaminarVorticity.lean`](lean/QCPFInvariants/BiphasicCombinatorTesseractAnd3DLaminarVorticity.lean) | `8` | 16-vertex 4D tesseract on `S^3` & flat Clifford torus `T^2` (`W=0` `NoErase` vs `W=1` `+K`), `{S,B,C,I}` 3-axis conservation-law cube independence (`+C` swap required for reversible branching), pure-`S` Böhm-tree morphologies & `O(|t|)` finite `S`-algebra soundness, 2D-vs-3D vortex-stretching dichotomy, polynomial SOS Young `3/4–1/4` & 3D viscous absorption floor (`C4*E*Y <= nu^4`), eigenframe Krylov chirality bound (`27 K^2 <= Delta W^3`), Lamb-vector/helicity soliton-steering ellipse (`J^2 + W F^2 = X^2 D`) & V1–V4 trace-free 3D gradient witnesses |
 
 ---
 
@@ -145,11 +146,14 @@ If the empirical gates in [`Holofield`](https://github.com/Vibin6up/Holofield/bl
 Requires Lean `v4.14.0` (via `elan`) for `lake build`, and Python `3.11+` + PyTorch (CPU or CUDA) for the numerical stress suite:
 
 ```bash
-# 1. Build all 26 zero-Mathlib Lean modules & audit SPEC_LOCK.json (SHA-256, 167 theorems, 0 sorry)
+# 1. Build all 27 zero-Mathlib, zero-native_decide Lean modules & live #print axioms audit (175 theorems)
 python3 verify_qcpf.py
 
-# 2. Run all 22 standalone tests (Modules 1–26, I8 packing/cubature/safety, S^3×S^3->S^4 Hopf, MinCyc S^4, Fermat-65537 & hygiene)
+# 2. Run all 24 standalone tests (Modules 1–27, full-stack closed-loop benchmark & hygiene)
 PYTHONPATH=. python3 -m unittest discover -s tests -v
+
+# 3. Run the unified QCPF v2.2.0 full-stack RTX 3090 / CPU benchmark + all 3 Chuklanov controls
+PYTHONPATH=. python3 benchmarks/bench_qcpf_full_stack.py
 ```
 
 ---
@@ -158,11 +162,12 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
 
 | Path | Description |
 | :--- | :--- |
-| [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md) | Full 9-section unifying mathematical paper, formal proof ledger, and 150+ entry bibliography. |
-| [`docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md`](docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md) | Clean-room `Sprints Q7–Q17` (`Holofield v4.0–v5.1`) & `Sprints M5/T1–T3/v1.1` (`Mote v0.5–v1.1`) handoff addendum: Modules 13–26 including Genomic-Ternary `768 B` / `0.75 B/cell`, Ozaki `MP-2S`, `2K-1` Hypergrid, Pascal Lax Gray, I8 packing/cubature/plasticity-safety, Quaternionic Hopf `S^4`, `MinCyc S^4`, Fermat-`65537` jet-ring & `24`-bucket Clifford. |
-| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib Lean `v4.14.0` proofs (`26` modules, `167` theorems) and `SPEC_LOCK.json`. |
-| [`verify_qcpf.py`](verify_qcpf.py) | Standalone `SPEC_LOCK.json` / `lake build` verifier and pure-PyTorch `SU(2)` reference helpers. |
-| [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `22`-test suite covering Lean lock, 4-mode anti-vacuity, RTX 3090/CPU stress, Modules 1–26, I8/CQTS booster laws & link hygiene. |
+| [`docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md`](docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md) | Full 9-section unifying mathematical paper, formal proof ledger, and 265+ entry bibliography. |
+| [`docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md`](docs/HOLOFIELD_V4_CHIRAL_SOLITON_ADDENDUM.md) | Clean-room `Sprints Q7–Q17+` (`Holofield v4.0–v5.1`) & `Sprints M5/T1–T3/v1.1–v1.2` (`Mote v0.5–v1.2`) handoff addendum: Modules 13–27 including Genomic-Ternary `768 B` / `0.75 B/cell`, Ozaki `MP-2S`, `2K-1` Hypergrid, Pascal Lax Gray, I8 packing/cubature/plasticity-safety, Quaternionic Hopf `S^4`, `MinCyc S^4`, Fermat-`65537` jet-ring, `24`-bucket Clifford, biphasic combinator tesseract & 3D laminar Lamb-helicity vorticity. |
+| [`lean/QCPFInvariants/`](lean/QCPFInvariants/README.md) | Self-contained zero-Mathlib, zero-`native_decide` Lean `v4.14.0` proofs (`27` modules, `175` theorems) and `SPEC_LOCK.json`. |
+| [`verify_qcpf.py`](verify_qcpf.py) | Standalone `SPEC_LOCK.json` / `lake build` / live `#print axioms` verifier and overflow-safe PyTorch `SU(2)` helpers. |
+| [`benchmarks/bench_qcpf_full_stack.py`](benchmarks/bench_qcpf_full_stack.py) | Unified closed-loop `QCPF v2.2.0` GPU/CPU benchmark + all 3 Chuklanov matched-byte de-quantized controls. |
+| [`tests/test_qcpf_invariants.py`](tests/test_qcpf_invariants.py) | `24`-test suite covering Lean lock, pure-kernel axiom audit, 4-mode+`native_decide` anti-vacuity, RTX 3090/CPU stress, Modules 1–27, full-stack benchmark & link hygiene. |
 | [`CITATION.cff`](CITATION.cff) · [`NOTICE`](NOTICE) · [`LICENSE`](LICENSE) | Machine-readable citation metadata, clean-room attributions, and Apache-2.0 license. |
 
 ---
@@ -174,11 +179,11 @@ PYTHONPATH=. python3 -m unittest discover -s tests -v
   author      = {Rainwater, Michael},
   title       = {Biphasic Spinor--Soliton Possibility Fields: Unifying Classical Soliton Mechanics, Modular Cnoidal Gauge Forks, Open-Quantum Lindblad Collapse, and Bilateral Ephaptic Neurodynamics in Bounded-Memory Neural Networks},
   institution = {6upLabs / Vibin6up},
-  number      = {QCPF-v2.1.0},
+  number      = {QCPF-v2.2.0},
   year        = {2026},
   month       = dec,
-  note        = {GitHub Release v2.1.0; 26 zero-Mathlib Lean 4.14.0 modules (167 theorems) and 22 verification suites},
-  url         = {https://github.com/Vibin6up/QCPF/releases/tag/v2.1.0}
+  note        = {GitHub Release v2.2.0; 27 zero-Mathlib, zero-native_decide Lean 4.14.0 modules (175 pure-kernel theorems), 24 verification suites, and unified full-stack benchmark},
+  url         = {https://github.com/Vibin6up/QCPF/releases/tag/v2.2.0}
 }
 ```
 

@@ -71,7 +71,26 @@ theorem gf2_disjoint_xor_swizzle_bijection_and_smem_bank_conflict_free :
     distinctBankGroups 8 true = 8 ∧
     distinctBankGroups 16 true = 8 ∧
     distinctBankGroups 32 true = 8 := by
-  native_decide
+  have hSwz : ((List.range 256).all (fun i => (swz256 i < 256) && (swz256 (swz256 i) == i))) = true := by
+    let p := fun i => (swz256 i < 256) && (swz256 (swz256 i) == i)
+    have seg : ∀ lo len : Nat, ((List.range len).all (fun j => p (lo + j))) = true →
+        ∀ i, lo ≤ i → i < lo + len → p i = true := by
+      intro lo len hs i h1 h2
+      have hmem : i - lo ∈ List.range len := List.mem_range.mpr (by omega)
+      have hval := (List.all_eq_true.mp hs) (i - lo) hmem
+      rwa [show lo + (i - lo) = i by omega] at hval
+    have s0 := seg 0 64 (by decide)
+    have s1 := seg 64 64 (by decide)
+    have s2 := seg 128 64 (by decide)
+    have s3 := seg 192 64 (by decide)
+    rw [List.all_eq_true]
+    intro i hi
+    have hlt := List.mem_range.mp hi
+    if h : i < 64 then exact s0 i (by omega) h
+    else if h : i < 128 then exact s1 i (by omega) h
+    else if h : i < 192 then exact s2 i (by omega) h
+    else exact s3 i (by omega) hlt
+  exact ⟨hSwz, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide, by decide⟩
 
 structure Quat4 where
   w : Int
@@ -167,7 +186,7 @@ theorem masked_modular_shift_halves_average_score_energy
     ([5, 7, 11, 13].all (fun p =>
       decide (0 < maskedModEnergy p) && decide (2 * maskedModEnergy p = unmaskedModEnergy p))) = true := by
   dsimp only
-  refine ⟨?_, ?_, ?_, by native_decide⟩
+  refine ⟨?_, ?_, ?_, by decide⟩
   · have hpair : ∀ u : Int, (u + u) * (u + u) = 4 * (u * u) := by
       intro u
       have h4 : ∀ x : Int, 4 * x = x + x + x + x := by intro x; omega
@@ -211,7 +230,7 @@ theorem leave_one_digit_out_three_side_two_thirds_coverage_and_blind_shift :
     ([0, 1, 2].all (fun d =>
       !sideReads d d &&
       [0, 1, 2].all (fun s => if s != d then sideReads s d else true))) = true := by
-  native_decide
+  decide
 
 def farGraphTelescopingSum (c : Nat → Int) : Nat → Int
   | 0 => 0

@@ -714,7 +714,7 @@ theorem zero_sfu_future_obligation_potential_epistemic_debt_monotonicity :
         `e2 = m^2 + g^2`, `delta2^2 = e2^2 - m^4 = g^2 * (2*m^2 + g^2)`, and `delta2 = 0 <-> x = y`
         for `x, y ≥ 0` (locking multi-scale balance, vs. `2*x*y < x^2 + y^2` off balance).
     (b) Order-4 Euler-binomial finite differences annihilate all polynomials of degree `≤ 3`, with
-        exact tail weights `(15, 11, 4, 1)` summing over binomial coefficients. -/
+        exact tail weights `(15, 11, 5, 1)` summing over binomial coefficients. -/
 theorem okham_reflected_second_arm_angular_momentum_scale_lock_and_binomial_tail :
     (∀ x y m : Int, 2 * x * y = m * m →
       let e2 := x * x + y * y

@@ -76,7 +76,8 @@ private theorem cube_nonpos_of_nonpos {d : Int} (hd : d ≤ 0) : d * d * d ≤ 0
 private theorem cube_nonneg_of_nonneg {d : Int} (hd : 0 ≤ d) : 0 ≤ d * d * d :=
   Int.mul_nonneg (sq_nonneg d) hd
 
-/-- Growth interval trapping (phi <= phi_new): phi <= phi_actual <= phi_new (never overshoots W8A8 ceiling 1). -/
+/-- Growth interval trapping (phi <= phi_new): phi <= phi_actual <= phi_new (never overshoots W8A8 ceiling 1;
+    runtime Stage-II toroidal throat clamps symmetrically to [0.04, 0.96] per HarmonicChordAndNestedCavity). -/
 theorem pade_sqrt_growth_trapped (phi phi_new : Int) (hp : 0 < phi) (hle : phi ≤ phi_new) :
     phi * ((3 * phi + phi_new) * (3 * phi + phi_new)) ≤
       phi * ((phi + 3 * phi_new) * (phi + 3 * phi_new)) ∧

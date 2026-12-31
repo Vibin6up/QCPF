@@ -47,7 +47,7 @@ theorem jitter_washout_selective_comb_release :
     activeCombCount 1 = 8 ∧ activeVernierSpan 1 = 111546435 ∧
     activeCombCount 3 = 6 ∧ activeVernierSpan 3 = 7436429 ∧
     activeCombCount 12 = 0 ∧ activeVernierSpan 12 = 1 := by
-  native_decide
+  decide
 
 def pllStep (m k omega omegaTrue : Int) : Int :=
   (m - k) * omega + k * omegaTrue
@@ -93,7 +93,30 @@ theorem mod12_counter_rotating_shells_isolate_primes :
         (n % 12 == 1 || n % 12 == 5 || n % 12 == 7 || n % 12 == 11) &&
         (n % 2 != 0) && (n % 3 != 0)
       else true)) = true := by
-  native_decide
+  rw [List.all_eq_true]
+  intro i hi
+  have hlt := List.mem_range.mp hi
+  have hPrimeMod : ∀ n : Nat, 5 ≤ n → (n % 2 ≠ 0) → (n % 3 ≠ 0) →
+      (n % 12 == 1 || n % 12 == 5 || n % 12 == 7 || n % 12 == 11) = true := by
+    intro n _ h2 h3
+    have : n % 12 = 1 ∨ n % 12 = 5 ∨ n % 12 = 7 ∨ n % 12 = 11 := by omega
+    rcases this with h | h | h | h <;> simp [h]
+  by_cases hp : isPrimeNat (i + 5) = true
+  · simp only [hp, ite_true]
+    have hnotdvd : ∀ d : Nat, 2 ≤ d → d < i + 5 → (i + 5) % d ≠ 0 := by
+      intro d hd1 hd2
+      have hAll := (Bool.and_eq_true _ _).mp hp |>.2
+      have hmem : d - 2 ∈ List.range (i + 5 - 2) := List.mem_range.mpr (by omega)
+      have hv := (List.all_eq_true.mp hAll) (d - 2) hmem
+      have hdeq : d - 2 + 2 = d := by omega
+      rw [hdeq] at hv
+      simpa using hv
+    have h2 : (i + 5) % 2 ≠ 0 := hnotdvd 2 (by omega) (by omega)
+    have h3 : (i + 5) % 3 ≠ 0 := hnotdvd 3 (by omega) (by omega)
+    rw [hPrimeMod (i + 5) (by omega) h2 h3]
+    simp only [Bool.true_and, Bool.and_eq_true, bne_iff_ne, ne_eq]
+    exact ⟨h2, h3⟩
+  · simp [hp]
 
 structure Quat4 where
   w : Int

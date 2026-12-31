@@ -220,6 +220,20 @@ Key Foundational References & Conceptual Acknowledgments:
         2026): Koszul binary commutator Jacobi sufficiency.
       * Giotopoulos, G., Khavkine, I., Sati, H., & Schreiber, U. (SIGMA 22:124,
         Dec 27, 2026): finite Weil-jet factorization of smooth maps on J^inf.
+  - Davis, N. E. (sigilante/lean-ski, MIT, Dec 2026); Barendregt, H.,
+    Endrullis, J., Klop, J. W., & Waldmann, J. ("Dance of the Starlings",
+    2022); Schonfinkel, M. (1924); Curry, H. B., & Feys, R. (1958); Smullyan,
+    R. (1985): non-erasing {S,B,C,I} 3-axis conservation-law cube as the W=0
+    slice of the 4D combinator tesseract (+K as W=1 collapse) and O(|t|)
+    finite S-algebra soundness (note: sigilante/paper-combinators has default
+    copyright and is cited strictly as academic literature; zero code/prose copied).
+  - Dunn, J. (@staccoverflow, staccDOTsol/navier-stokes-3d-core-lean, MIT,
+    Dec 30, 2026); Beltrami, E. (1889); Lamb, H. (1932); Leray, J. (1934);
+    Ladyzhenskaya, O. (1969): finite-dimensional 2D-vs-3D vortex-stretching
+    dichotomy, polynomial SOS Young inequality & 3D viscous absorption floor,
+    eigenframe Krylov chirality volume bounds, and V4 Lamb-vector/helicity
+    ellipse (clean-room reference; zero code copied; zero Clay Millennium
+    global regularity claims).
 
-Full bibliography (175+ verified citations) is maintained in
+Full bibliography (265+ verified citations) is maintained in
 docs/QUANTUM_CLASSICAL_POSSIBILITY_FIELD_PAPER.md Section 9.

@@ -11,20 +11,20 @@ def rnsPeriod : Nat := 3 * 5 * 7 * 11 * 13 * 17 * 19 * 23
 
 /-- Exact product of the 8 odd prime clock moduli {3, 5, 7, 11, 13, 17, 19, 23}. -/
 theorem rns_period_exact : rnsPeriod = 111546435 := by
-  native_decide
+  decide
 
 /-- Exact LCM matches the full product because all 8 moduli are pairwise co-prime primes. -/
 theorem rns_lcm_exact :
     Nat.lcm 3 (Nat.lcm 5 (Nat.lcm 7 (Nat.lcm 11 (Nat.lcm 13 (Nat.lcm 17 (Nat.lcm 19 23)))))) =
       111546435 := by
-  native_decide
+  decide
 
 /-- Minimum product of any 6 of the 8 odd prime moduli {3, 5, 7, 11, 13, 17, 19, 23}. -/
 def rrnsCorePeriod : Nat := 3 * 5 * 7 * 11 * 13 * 17
 
 /-- Core Redundant-RNS (RRNS) horizon supporting 2-prime erasure / 1-prime corruption recovery. -/
 theorem rrns_min_six_prime_period : rrnsCorePeriod = 255255 := by
-  native_decide
+  decide
 
 private theorem dvd_sub_of_mod_eq {a b m : Nat} (hle : b ≤ a) (h : a % m = b % m) :
     m ∣ (a - b) := by
@@ -101,13 +101,13 @@ private theorem crt_zero_of_all_mod_eq {d : Nat} (hlt : d < 111546435)
     (d3 : 3 ∣ d) (d5 : 5 ∣ d) (d7 : 7 ∣ d) (d11 : 11 ∣ d)
     (d13 : 13 ∣ d) (d17 : 17 ∣ d) (d19 : 19 ∣ d) (d23 : 23 ∣ d) :
     d = 0 := by
-  have b1 : (2 : Int) * 3 + (-1 : Int) * 5 = 1 := by native_decide
-  have b2 : (1 : Int) * 15 + (-2 : Int) * 7 = 1 := by native_decide
-  have b3 : (2 : Int) * 105 + (-19 : Int) * 11 = 1 := by native_decide
-  have b4 : (6 : Int) * 1155 + (-533 : Int) * 13 = 1 := by native_decide
-  have b5 : (-4 : Int) * 15015 + (3533 : Int) * 17 = 1 := by native_decide
-  have b6 : (-2 : Int) * 255255 + (26869 : Int) * 19 = 1 := by native_decide
-  have b7 : (-6 : Int) * 4849845 + (1265177 : Int) * 23 = 1 := by native_decide
+  have b1 : (2 : Int) * 3 + (-1 : Int) * 5 = 1 := by decide
+  have b2 : (1 : Int) * 15 + (-2 : Int) * 7 = 1 := by decide
+  have b3 : (2 : Int) * 105 + (-19 : Int) * 11 = 1 := by decide
+  have b4 : (6 : Int) * 1155 + (-533 : Int) * 13 = 1 := by decide
+  have b5 : (-4 : Int) * 15015 + (3533 : Int) * 17 = 1 := by decide
+  have b6 : (-2 : Int) * 255255 + (26869 : Int) * 19 = 1 := by decide
+  have b7 : (-6 : Int) * 4849845 + (1265177 : Int) * 23 = 1 := by decide
   have d15 : 15 ∣ d := mul_dvd_of_bezout 2 (-1) b1 d3 d5
   have d105 : 105 ∣ d := mul_dvd_of_bezout 1 (-2) b2 d15 d7
   have d1155 : 1155 ∣ d := mul_dvd_of_bezout 2 (-19) b3 d105 d11
@@ -184,7 +184,10 @@ private theorem maskProd8_ge_255255 :
     ∀ (b3 b5 b7 b11 b13 b17 b19 b23 : Bool),
       6 ≤ maskCount8 b3 b5 b7 b11 b13 b17 b19 b23 →
       255255 ≤ maskProd8 b3 b5 b7 b11 b13 b17 b19 b23 := by
-  native_decide
+  intro b3 b5 b7 b11 b13 b17 b19 b23 h
+  cases b3 <;> cases b5 <;> cases b7 <;> cases b11 <;>
+    cases b13 <;> cases b17 <;> cases b19 <;> cases b23 <;>
+    simp [maskCount8, maskProd8] at h ⊢
 
 private theorem step_opt_dvd {acc bigM p d : Nat} (a b : Int) (bp : Bool)
     (hdivM : acc ∣ bigM)
@@ -209,13 +212,13 @@ theorem rrns_any_6_of_8_collision_free (t1 t2 : Nat)
     (h1 : t1 < 255255) (h2 : t2 < 255255)
     (h6 : 6 ≤ agreeCount8 t1 t2) :
     t1 = t2 := by
-  have b1 : (2 : Int) * 3 + (-1 : Int) * 5 = 1 := by native_decide
-  have b2 : (1 : Int) * 15 + (-2 : Int) * 7 = 1 := by native_decide
-  have b3 : (2 : Int) * 105 + (-19 : Int) * 11 = 1 := by native_decide
-  have b4 : (6 : Int) * 1155 + (-533 : Int) * 13 = 1 := by native_decide
-  have b5 : (-4 : Int) * 15015 + (3533 : Int) * 17 = 1 := by native_decide
-  have b6 : (-2 : Int) * 255255 + (26869 : Int) * 19 = 1 := by native_decide
-  have b7 : (-6 : Int) * 4849845 + (1265177 : Int) * 23 = 1 := by native_decide
+  have b1 : (2 : Int) * 3 + (-1 : Int) * 5 = 1 := by decide
+  have b2 : (1 : Int) * 15 + (-2 : Int) * 7 = 1 := by decide
+  have b3 : (2 : Int) * 105 + (-19 : Int) * 11 = 1 := by decide
+  have b4 : (6 : Int) * 1155 + (-533 : Int) * 13 = 1 := by decide
+  have b5 : (-4 : Int) * 15015 + (3533 : Int) * 17 = 1 := by decide
+  have b6 : (-2 : Int) * 255255 + (26869 : Int) * 19 = 1 := by decide
+  have b7 : (-6 : Int) * 4849845 + (1265177 : Int) * 23 = 1 := by decide
   have helper : ∀ {a b : Nat}, b ≤ a → a < 255255 → 6 ≤ agreeCount8 a b → a - b = 0 := by
     intro a b hle ha hcnt
     let c3 : Bool := a % 3 == b % 3
@@ -297,6 +300,6 @@ theorem rrns_single_error_unique_correction (t1 t2 r3 r5 r7 r11 r13 r17 r19 r23 
   exact rrns_any_6_of_8_collision_free t1 t2 h1 h2 h6
 
 -- Anti-vacuity concrete witness
-example : (12345678 : Nat) < rnsPeriod := by native_decide
+example : (12345678 : Nat) < rnsPeriod := by decide
 
 end QCPF.RNSClockPeriod

@@ -60,7 +60,7 @@ def frobTrace (p : Nat) : Int := (p : Int) - (countEllipticAffine p : Int)
     Frobenius traces a_p = p - #E_aff(F_p) match the weight-2 CM cusp form f in S_2(Gamma_0(32)). -/
 theorem elliptic_x3_minus_x_modular_rns_primes :
     [3, 5, 7, 11, 13, 17, 19, 23].map frobTrace = [0, -2, 0, 0, 6, 2, 0, 0] := by
-  native_decide
+  decide
 
 /-- ATG 3x4 Rectangle Indeterminacy: every 3-observer subset has half-perimeter (3+4+5)/2 = 6
     (exact star tree 2+1+3 = 6), while the 4-observer convex hull has half-perimeter 7 and
@@ -156,6 +156,6 @@ theorem leggett_garg_classical_vs_cayley_spinor :
      let k_lg_num : Int := 2 * cos1_num * cos1_den - cos2_num
      let k_lg_den : Int := cos1_den * cos1_den
      k_lg_num = 6337 ∧ k_lg_den = 4225 ∧ k_lg_den < k_lg_num) := by
-  native_decide
+  decide
 
 end QCPF.ModularLanglandsAndContextuality
